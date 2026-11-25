@@ -1,6 +1,6 @@
 # Comparação de preços · P1 · Conector do Pingo Doce
 
-**Estado:** aprovado (2026-11-25); T1 e T2 feitas; falta escolher os produtos seguidos e a T3. Uma migração (tabelas e agendamento), uma Edge Function e testes em Deno; sem mudanças na app Flutter. Depois de aprovado, as tarefas avançam sem pedir aprovação (decisão 0005).
+**Estado:** aprovado (2026-11-25); T1 e T2 feitas; 18 produtos seguidos inseridos; próximo: T3. Uma migração (tabelas e agendamento), uma Edge Function e testes em Deno; sem mudanças na app Flutter. Depois de aprovado, as tarefas avançam sem pedir aprovação (decisão 0005).
 
 **Objetivo:** ter, no Supabase, o preço atual de uma lista de produtos do Pingo Doce, atualizado uma vez por dia por uma Edge Function, isolado do resto da app. A app ainda não mostra nada (isso é o P2).
 
@@ -55,6 +55,7 @@ Decisões do utilizador (2026-11-25): loja **Pingo Doce** (opção A); aceita o 
 - Depois: `get_advisors` sem avisos novos; confirmar as extensões e o `cron.job`.
 
 ## T3 · Primeira execução e verificação [ ]
+- Produtos seguidos (2026-11-25, opção A do utilizador): 18 em `produtos_online_seguidos`, escolhidos pelos artigos mais comprados no Pingo Doce e procurados no `sitemap` (2 pedidos). 6 certos (brócolos 495691, cogumelos marron 976438, pão de forma familiar Bimbo 777269, pensos super PD 940387, frutos silvestres congelados PD 773780, sal rosa dos Himalaias 876953) e 6 pares a desfazer depois da primeira execução: banana 43218/267720, ovos L solo 889025/889026, atum em óleo 649509/753720, espinafres 350891/906394, bechamel 753015 (PD)/348858 (Parmalat), feijão-verde 42856/538981. Sem página própria ou sem correspondência: salmão em posta, salada alentejana, folhado, café expresso, queijada, menu frango, tomate cherry 250 g, ração Friskies Balance, queijo Terra Nostra barra.
 - Chamar a função uma vez (painel ou `pg_net`) e ver nos logs: pedidos feitos, tempos, CPU; em `produtos_online`, os ≈10 produtos com preço, `obtido_em` e `valido_ate`.
 - Comparar 3 preços com o site, à mão.
 - No dia seguinte: o agendamento correu sozinho (`cron.job_run_details`).

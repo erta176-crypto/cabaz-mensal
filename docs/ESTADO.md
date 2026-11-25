@@ -3,7 +3,7 @@
 *Atualizado em 2026-11-25. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-Nenhuma em curso. Ver Próximo.
+**Comparação de preços · P1 · Conector do Pingo Doce:** T1 e T2 feitas (função publicada, migração aplicada, Vault e 18 produtos seguidos no servidor; commits locais, por enviar). Próximo: **T3** (primeira execução manual e verificação), depois T4 e o portão. [`comparacao-precos/P1-conector-pingo-doce.md`](comparacao-precos/P1-conector-pingo-doce.md)
 
 ## Feito
 - **Fase 16 · Leitor do Intermarché:** concluída (portão a 2026-11-25; [`planning/fase-16.md`](planning/fase-16.md)). Talões em papel do Intermarché por fotografia (feito com um só exemplo; casos por ver em `notas.md`).
@@ -37,9 +37,7 @@ Nenhuma em curso. Ver Próximo.
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço.
 
 ## Próximo
-Escolher entre:
-- o P1 da comparação de preços (primeiro conector; [`comparacao-precos/`](comparacao-precos/));
-- um ponto de [`planning/notas.md`](planning/notas.md), por exemplo os diálogos da Fase 5 com o telemóvel deitado ou atualizar pacotes.
+Acabar o P1 (T3, T4, portão). Depois, escolher entre o P2 (ecrã Comparar) e um ponto de [`planning/notas.md`](planning/notas.md), por exemplo os diálogos da Fase 5 com o telemóvel deitado ou atualizar pacotes.
 
 ## Pendentes sem fase
 - Ligar a "Leaked Password Protection" no Supabase (Authentication → Policies). É o único aviso que os advisors ainda dão.
