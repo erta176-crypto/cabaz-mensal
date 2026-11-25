@@ -1,6 +1,6 @@
 # Comparação de preços · P1 · Conector do Pingo Doce
 
-**Estado:** aprovado (2026-11-25); T1 feita. Uma migração (tabelas e agendamento), uma Edge Function e testes em Deno; sem mudanças na app Flutter. Depois de aprovado, as tarefas avançam sem pedir aprovação (decisão 0005).
+**Estado:** aprovado (2026-11-25); T1 feita; T2 à espera dos passos do utilizador. Uma migração (tabelas e agendamento), uma Edge Function e testes em Deno; sem mudanças na app Flutter. Depois de aprovado, as tarefas avançam sem pedir aprovação (decisão 0005).
 
 **Objetivo:** ter, no Supabase, o preço atual de uma lista de produtos do Pingo Doce, atualizado uma vez por dia por uma Edge Function, isolado do resto da app. A app ainda não mostra nada (isso é o P2).
 
@@ -35,6 +35,17 @@ Decisões do utilizador (2026-11-25): loja **Pingo Doce** (opção A); aceita o 
 - Prova manual, no PC, com **uma** página real (`deno run`), sem gravar nada: o preço lido é o da página.
 
 ## T2 · Migração [ ]
+- Escrita (2026-11-25): `supabase/migrations/20261127000000_p1_produtos_online.sql` (tabelas, RLS só de leitura, `pg_cron` e `pg_net`, agendamento às 04:30 UTC, numa transação; "como desfazer" em comentário). O agendamento usa a chave `anon` (JWT, passa na verificação da função), guardada no Vault como `anon_key`; nunca no repositório.
+- A função passou a recusar correr se a última tentativa foi há menos de 12 h (`podeCorrer`, com teste): quem tiver a chave pública não consegue pô-la a fazer pedidos ao site mais de duas vezes por dia. 13 testes Deno.
+- Passos do utilizador, por esta ordem: (1) Vault: `project_url` e `anon_key`; (2) publicar a função `precos-pingo-doce` (painel → Edge Functions → Deploy a new function → editor: `index.ts` e `ler.ts`); (3) aplicar a migração; (4) inserir os produtos seguidos (SQL abaixo, com os URLs escolhidos no site).
+- Produtos seguidos:
+  ```sql
+  insert into public.produtos_online_seguidos (cadeia, codigo, url)
+  select 'pingo-doce', substring(u from '-(\d+)\.html$'), u
+  from unnest(array[
+    'https://www.pingodoce.pt/home/produtos/…-<id>.html'
+  ]) as u;
+  ```
 - `supabase/migrations/2026112xxxxxxx_p1_produtos_online.sql`: as duas tabelas (D2), RLS (só `select` para `authenticated`; sem políticas de escrita: a função usa a chave secreta), índices, `create extension` de `pg_cron` e `pg_net`, e o agendamento diário (D5) a ler a chave do Vault.
 - Passos para o utilizador: guardar a chave no Vault, aplicar a migração, publicar a função, inserir os ≈10 produtos seguidos (SQL pronto, com URLs que ele escolhe).
 - Depois: `get_advisors` sem avisos novos; confirmar as extensões e o `cron.job`.

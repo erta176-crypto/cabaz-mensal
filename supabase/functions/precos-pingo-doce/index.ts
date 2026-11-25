@@ -7,6 +7,7 @@ import {
   escolherPorAtualizar,
   lerProduto,
   linhaParaGravar,
+  podeCorrer,
   type Seguido,
   urlPermitido,
 } from './ler.ts';
@@ -61,6 +62,14 @@ Deno.serve(async () => {
       'produtos_online?select=codigo,tentado_em&cadeia=eq.pingo-doce',
     )
   ).json();
+  if (!podeCorrer(lidos.map((l) => l.tentado_em), new Date())) {
+    // Já correu há menos de 12 h: não se fazem pedidos ao site.
+    const recusado = { recusado: 'Já correu há menos de 12 horas' };
+    console.log(JSON.stringify(recusado));
+    return new Response(JSON.stringify(recusado), {
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
   const tentados = Object.fromEntries(
     lidos.filter((l) => l.tentado_em).map((l) => [l.codigo, l.tentado_em!]),
   );

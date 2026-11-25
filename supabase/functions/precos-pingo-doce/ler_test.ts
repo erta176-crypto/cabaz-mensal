@@ -6,6 +6,7 @@ import {
   escolherPorAtualizar,
   lerProduto,
   linhaParaGravar,
+  podeCorrer,
   urlPermitido,
 } from './ler.ts';
 
@@ -229,5 +230,17 @@ Deno.test('linhaParaGravar: código da página diferente do seguido é erro', ()
   igual(
     linhaParaGravar('1805', 'u', lido, agora).erro,
     'A página é de outro produto (999)',
+  );
+});
+
+Deno.test('podeCorrer: só se a última tentativa foi há 12 h ou mais', () => {
+  const agora = new Date('2026-11-26T04:30:00Z');
+  igual(podeCorrer([], agora), true);
+  igual(podeCorrer([null, null], agora), true);
+  igual(podeCorrer(['2026-11-25T04:30:00Z', null], agora), true);
+  igual(podeCorrer(['2026-11-25T16:30:00Z'], agora), true);
+  igual(
+    podeCorrer(['2026-11-25T04:30:00Z', '2026-11-25T16:31:00Z'], agora),
+    false,
   );
 });

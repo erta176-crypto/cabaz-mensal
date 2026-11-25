@@ -196,3 +196,22 @@ export function linhaParaGravar(
     erro,
   };
 }
+
+/** Intervalo mínimo entre execuções (D3: 1 vez por dia, com folga). */
+const INTERVALO_HORAS = 12;
+
+/**
+ * A função pode ser chamada por quem tiver a chave pública: só corre se a
+ * última tentativa ([tentados]: tentado_em de cada produto) foi há
+ * [INTERVALO_HORAS] ou mais.
+ */
+export function podeCorrer(
+  tentados: (string | null)[],
+  agora: Date,
+): boolean {
+  const ultima = tentados
+    .filter((t): t is string => t !== null)
+    .map((t) => new Date(t).getTime())
+    .reduce((a, b) => Math.max(a, b), 0);
+  return agora.getTime() - ultima >= INTERVALO_HORAS * 3_600_000;
+}
