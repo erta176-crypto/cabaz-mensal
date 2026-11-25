@@ -101,8 +101,17 @@ Deno.serve(async () => {
     });
     if (r.status === 403 || r.status === 429) {
       // O site pediu para parar: não se insiste nesta execução.
+      // Fica registado, para a proteção das 12 h valer também neste caso.
       resumo.parou = `HTTP ${r.status}`;
       await r.body?.cancel();
+      await gravar({
+        cadeia: 'pingo-doce',
+        codigo: s.codigo,
+        url: s.url,
+        tentado_em: new Date().toISOString(),
+        erro: `HTTP ${r.status}: o site pediu para parar`,
+      });
+      resumo.erros++;
       break;
     }
     if (r.status !== 200) {

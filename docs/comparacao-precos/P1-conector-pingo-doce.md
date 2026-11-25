@@ -37,6 +37,8 @@ Decisões do utilizador (2026-11-25): loja **Pingo Doce** (opção A); aceita o 
 ## T2 · Migração [ ]
 - Escrita (2026-11-25): `supabase/migrations/20261127000000_p1_produtos_online.sql` (tabelas, RLS só de leitura, `pg_cron` e `pg_net`, agendamento às 04:30 UTC, numa transação; "como desfazer" em comentário). O agendamento usa a chave `anon` (JWT, passa na verificação da função), guardada no Vault como `anon_key`; nunca no repositório.
 - A função passou a recusar correr se a última tentativa foi há menos de 12 h (`podeCorrer`, com teste): quem tiver a chave pública não consegue pô-la a fazer pedidos ao site mais de duas vezes por dia. 13 testes Deno.
+- A pedido do utilizador (2026-11-25), a função foi publicada por mim com o `deploy_edge_function` do MCP (versão 1, `verify_jwt` ligado), em vez de pelo painel (muda a D6 só neste passo). O Vault e a migração ficam com o utilizador: o Vault leva uma chave (não a escrevo eu) e o `apply_migration` está recusado nas permissões (decisão 0002).
+- Antes de publicar, corrigido: com 403/429 a função parava sem registar a tentativa, e a proteção das 12 h não a travava; agora regista o erro nesse produto.
 - Passos do utilizador, por esta ordem: (1) Vault: `project_url` e `anon_key`; (2) publicar a função `precos-pingo-doce` (painel → Edge Functions → Deploy a new function → editor: `index.ts` e `ler.ts`); (3) aplicar a migração; (4) inserir os produtos seguidos (SQL abaixo, com os URLs escolhidos no site).
 - Produtos seguidos:
   ```sql
