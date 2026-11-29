@@ -654,6 +654,33 @@ void main() {
       expect(t.takeException(), isNull);
     });
 
+    for (final (caso, tamanho, encolhe) in [
+      ('lista comprida', const Size(400, 800), true),
+      ('pouca altura', const Size(820, 360), false),
+    ]) {
+      testWidgets('$caso: com o cabeçalho fora, as linhas ficam abaixo da '
+          'barra de estado, sobre uma faixa azul', (t) async {
+        await abrir(
+          t,
+          tamanho,
+          filtros: pilulas,
+          encolhe: encolhe,
+          margemCima: 24,
+        );
+        await t.drag(find.text('linha 1'), const Offset(0, -600));
+        await t.pumpAndSettle();
+        expect(find.text('Este mês'), findsNothing);
+        expect(
+          t.getTopLeft(find.byType(NestedScrollView)).dy,
+          greaterThanOrEqualTo(24),
+        );
+        final faixa = find.byWidgetPredicate(
+          (w) => w is ColoredBox && w.color == CoresCabaz.claro.gradienteInicio,
+        );
+        expect(t.getRect(faixa), Rect.fromLTWH(0, 0, tamanho.width, 24));
+      });
+    }
+
     testWidgets('o botão flutuante esconde-se ao rolar para baixo e volta ao '
         'rolar para cima', (t) async {
       var tocado = 0;

@@ -461,8 +461,14 @@ class _PaginaState extends State<Pagina> {
   Widget build(BuildContext context) {
     final escopo = ShellScope.of(context);
     final faixa = escopo?.faixa;
-    CabecalhoPagina cabecalho({required bool sobreposto}) => CabecalhoPagina(
+    final cores = CoresCabaz.of(context);
+    final barraEstado = MediaQuery.paddingOf(context).top;
+    CabecalhoPagina cabecalho({
+      required bool sobreposto,
+      bool sobFaixa = false,
+    }) => CabecalhoPagina(
       key: _cabecalho,
+      sobFaixa: sobFaixa,
       titulo: widget.titulo,
       abrirMenu: escopo?.abrirMenu,
       irPainel: escopo?.irPainel,
@@ -516,14 +522,36 @@ class _PaginaState extends State<Pagina> {
                         Expanded(child: corpo),
                       ],
                     )
-                  : NestedScrollView(
-                      // Ao rolar para cima o cabeçalho volta primeiro, sem
-                      // ter de chegar ao topo da lista.
-                      floatHeaderSlivers: widget.encolheAoRolar,
-                      headerSliverBuilder: (_, _) => [
-                        SliverToBoxAdapter(child: cabecalho(sobreposto: false)),
+                  // O cabeçalho rola por baixo de uma faixa fixa: sem ela, as
+                  // linhas passavam por baixo da barra de estado.
+                  : Column(
+                      children: [
+                        SizedBox(
+                          width: double.infinity,
+                          height: barraEstado,
+                          child: ColoredBox(color: cores.gradienteInicio),
+                        ),
+                        Expanded(
+                          child: MediaQuery.removePadding(
+                            context: context,
+                            removeTop: true,
+                            child: NestedScrollView(
+                              // Ao rolar para cima o cabeçalho volta primeiro,
+                              // sem ter de chegar ao topo da lista.
+                              floatHeaderSlivers: widget.encolheAoRolar,
+                              headerSliverBuilder: (_, _) => [
+                                SliverToBoxAdapter(
+                                  child: cabecalho(
+                                    sobreposto: false,
+                                    sobFaixa: barraEstado > 0,
+                                  ),
+                                ),
+                              ],
+                              body: corpo,
+                            ),
+                          ),
+                        ),
                       ],
-                      body: corpo,
                     );
             },
           ),
@@ -577,6 +605,7 @@ class CabecalhoPagina extends StatelessWidget {
     required this.pesquisa,
     this.heroi,
     this.margemBaixo = 0,
+    this.sobFaixa = false,
   });
 
   final String titulo;
@@ -590,6 +619,10 @@ class CabecalhoPagina extends StatelessWidget {
   /// Azul a mais em baixo, por onde os cartões sobem.
   final double margemBaixo;
 
+  /// Por baixo da faixa da barra de estado: o gradiente passa a vertical,
+  /// para começar na cor da faixa em toda a largura.
+  final bool sobFaixa;
+
   @override
   Widget build(BuildContext context) {
     final cores = CoresCabaz.of(context);
@@ -598,8 +631,8 @@ class CabecalhoPagina extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          begin: sobFaixa ? Alignment.topCenter : Alignment.topLeft,
+          end: sobFaixa ? Alignment.bottomCenter : Alignment.bottomRight,
           colors: [cores.gradienteInicio, cores.gradienteFim],
         ),
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
