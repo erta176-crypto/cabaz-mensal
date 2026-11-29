@@ -1,6 +1,6 @@
 # Fase 19 · Sugerir a lista do mês pela média
 
-**Estado:** plano aprovado (2026-11-29). Respostas do utilizador: Q1 A, Q2 A, Q3 A, **Q4 B** e Q5 A. A compra da Lista de 23/10 é repetida e o utilizador elimina-a no Histórico (pré-requisito do bloco A). Blocos pela ordem A → B → C → D, um por conversa. Só o A tem migração, que o utilizador aplica no SQL Editor (decisão 0002). Depois de aprovado, os blocos avançam sem pedir aprovação (decisão 0005), mas cada um só começa depois de o revisor aprovar o anterior.
+**Estado:** concluída (portão confirmado pelo utilizador a 2026-11-29; publicada). Plano aprovado a 2026-11-29. Respostas do utilizador: Q1 A, Q2 A, Q3 A, **Q4 B** e Q5 A. A compra da Lista de 23/10 é repetida e o utilizador elimina-a no Histórico (pré-requisito do bloco A). Blocos pela ordem A → B → C → D, um por conversa. Só o A tem migração, que o utilizador aplica no SQL Editor (decisão 0002). Depois de aprovado, os blocos avançam sem pedir aprovação (decisão 0005), mas cada um só começa depois de o revisor aprovar o anterior.
 
 **Executor:** DeepSeek V4.1 Flash. **Revisor:** Claude Opus. Os papéis estão na secção 4.
 
@@ -353,7 +353,7 @@ Nunca `flutter test` no telemóvel, nunca `apply_migration` e nunca `git push`.
 
   Os testes existentes da Lista continuam verdes sem mudanças (exceto se um contar ícones no cabeçalho; nesse caso atualiza-se o número, sem apagar o teste).
 
-### D · Portão [ ]
+### D · Portão [x] (2026-11-29; build da web e APK release sem erros, APK instalado com `adb install -r`; o utilizador confirmou o portão no telemóvel e na web)
 - Verificação completa (secção 3, "Comum") e `flutter build web` e `flutter build apk --release`, sem erros.
 - APK instalado com `adb install -r` (o utilizador ou o revisor; nunca `flutter test` no telemóvel).
 - Visto pelo utilizador, no telemóvel e na web (`flutter run -d chrome`), em claro e escuro, abaixo e acima de 800 px e com letra a 200 %:
