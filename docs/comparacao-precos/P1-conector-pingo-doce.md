@@ -1,6 +1,6 @@
 # Comparação de preços · P1 · Conector do Pingo Doce
 
-**Estado:** aprovado (2026-11-25); T1 e T2 feitas; 18 produtos seguidos inseridos; próximo: T3. Uma migração (tabelas e agendamento), uma Edge Function e testes em Deno; sem mudanças na app Flutter. Depois de aprovado, as tarefas avançam sem pedir aprovação (decisão 0005).
+**Estado:** T1 a T4 feitas (2026-11-29); portão verificado, à espera da confirmação do utilizador. Uma migração (tabelas e agendamento), uma Edge Function e testes em Deno; sem mudanças na app Flutter. Depois de aprovado, as tarefas avançam sem pedir aprovação (decisão 0005).
 
 **Objetivo:** ter, no Supabase, o preço atual de uma lista de produtos do Pingo Doce, atualizado uma vez por dia por uma Edge Function, isolado do resto da app. A app ainda não mostra nada (isso é o P2).
 
@@ -54,13 +54,20 @@ Decisões do utilizador (2026-11-25): loja **Pingo Doce** (opção A); aceita o 
 - Passos para o utilizador: guardar a chave no Vault, aplicar a migração, publicar a função, inserir os ≈10 produtos seguidos (SQL pronto, com URLs que ele escolhe).
 - Depois: `get_advisors` sem avisos novos; confirmar as extensões e o `cron.job`.
 
-## T3 · Primeira execução e verificação [ ]
+## T3 · Primeira execução e verificação [x] (2026-11-29)
+- O agendamento correu sozinho 4 vezes (26 a 29/11, 04:30 UTC, todas `succeeded` em `cron.job_run_details`; resposta HTTP 200 no `net._http_response`). A chamada manual ficou dispensada: a de hoje seria recusada pela regra das 12 h e não acrescentava nada.
+- Execução de 29/11 nos logs: 18 seguidos, 18 pedidos, 16 atualizados, 2 erros, sem paragem (sem 403/429); 66,6 s de duração, 89 ms de CPU, ≈11 MB de memória. Intervalo entre pedidos (pelo `tentado_em`): mínimo 3,3 s, máximo 5,6 s. Limites de D3 cumpridos.
+- `produtos_online`: 16 com preço, `obtido_em` e `valido_ate` (+30 dias); 2 com `erro` "Preço não encontrado" (banana da Madeira 267720 e feijão-verde 538981): no site aparecem "Indisponível", sem preço. Comportamento certo.
+- 3 preços comparados com o site: pão de forma Bimbo 1,99 € (riscado 2,49 €, "Promoção até 30/11"), ovos L 12 un 3,19 €, béchamel Parmalat 2,14 € (riscado 2,38 €). Iguais aos gravados.
+- Variantes, escolhidas pelas compras no Pingo Doce (confirmado pelo utilizador): ficam banana importada 43218 (30 compras), ovos 12 un 889026, atum 85 g 753720, espinafres 170 g 906394, béchamel PD 200 ml 753015, feijão-verde ao peso 42856; saíram 267720, 889025, 649509, 350891, 348858, 538981 (das duas tabelas). Ficam 12 seguidos, os 12 com preço. `get_advisors`: só o aviso antigo da "Leaked Password Protection".
 - Produtos seguidos (2026-11-25, opção A do utilizador): 18 em `produtos_online_seguidos`, escolhidos pelos artigos mais comprados no Pingo Doce e procurados no `sitemap` (2 pedidos). 6 certos (brócolos 495691, cogumelos marron 976438, pão de forma familiar Bimbo 777269, pensos super PD 940387, frutos silvestres congelados PD 773780, sal rosa dos Himalaias 876953) e 6 pares a desfazer depois da primeira execução: banana 43218/267720, ovos L solo 889025/889026, atum em óleo 649509/753720, espinafres 350891/906394, bechamel 753015 (PD)/348858 (Parmalat), feijão-verde 42856/538981. Sem página própria ou sem correspondência: salmão em posta, salada alentejana, folhado, café expresso, queijada, menu frango, tomate cherry 250 g, ração Friskies Balance, queijo Terra Nostra barra.
 - Chamar a função uma vez (painel ou `pg_net`) e ver nos logs: pedidos feitos, tempos, CPU; em `produtos_online`, os ≈10 produtos com preço, `obtido_em` e `valido_ate`.
 - Comparar 3 preços com o site, à mão.
 - No dia seguinte: o agendamento correu sozinho (`cron.job_run_details`).
 
-## T4 · Documentação [ ]
+## T4 · Documentação [x] (2026-11-29)
+- Feito: decisão `0015-conector-pingo-doce.md`, `mapa.md` (migração `p1_produtos_online` e `supabase/functions/`), `sincronizacao.md` (tabelas globais fora da fila), `P0-modelo-dados.md` (nomes finais e o que fica para o P2), `ESTADO.md`.
+- Portão (2026-11-29): `deno test` 13/13; `dart format` 0 mudanças, `flutter analyze` sem avisos, `flutter test` 553 passam (1 saltado, o das fotografias reais sem `dados-privados/`). Execuções: só agendadas (4), a manual ficou dispensada (ver T3). A pausa do plano gratuito continua por confirmar.
 - Decisão nova `docs/decisions/0015-conector-pingo-doce.md` (D1, D3, D6: risco aceite, limites, publicação pelo utilizador); `mapa.md` (`supabase/functions/`, tabelas novas); `sincronizacao.md` (dados globais, fora da fila); `ESTADO.md`; este plano; `P0-modelo-dados.md` (nomes das tabelas e o que ficou para o P2).
 
 ## Portão

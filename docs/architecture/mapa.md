@@ -63,6 +63,10 @@
 - `fase4_orcamentos`: tabela `orcamentos` (mês, categoria ou total, valor; único por utilizador/mês/categoria) e `apagar_todos_dados` com orçamentos; `fase4_orcamentos_tempo_real`: tabela na publicação de tempo real.
 - `fase14_artigos_do_painel`: RPC `artigos_do_painel` (só leitura, `security invoker`; artigos de uma barra do Painel, com a soma igual à barra).
 - `fase15_eliminar_compra`: `compras.apagado_em`; `painel`, `historico_compras`, `artigos_do_painel` e `resumo_por_loja` ignoram as compras eliminadas.
+- `p1_produtos_online`: tabelas globais `produtos_online` (preço atual por `(cadeia, codigo)`, `obtido_em`, `valido_ate`, `erro`) e `produtos_online_seguidos` (URLs a ler), só leitura para `authenticated`; `pg_cron` e `pg_net`; agendamento diário da função `precos-pingo-doce` às 04:30 UTC, com o URL e a chave lidos do Vault (decisão 0015).
+
+## `supabase/functions/`
+- `precos-pingo-doce/`: Edge Function (Deno, sem pacotes) que lê as páginas de produto dos seguidos e grava em `produtos_online`, com os limites da decisão 0015. `ler.ts` (funções puras: ler a página, URL permitido, escolher os mais antigos, recusar antes de 12 h), `index.ts` (pedidos e `upsert` pelo REST com a chave secreta) e `ler_test.ts` (`deno test`).
 
 ## `supabase/verificacao/`
 - SQL só de leitura para correr no servidor: `fase14.sql` compara cada barra do `painel` com a soma de `artigos_do_painel` (tem de dar 0 diferentes); `fase15.sql` compara o `painel`, o `historico_compras` e o `resumo_por_loja` com uma contagem direta sem as compras eliminadas, e conta as eliminadas. Correr os dois depois de mexer em compras ou nas RPCs.

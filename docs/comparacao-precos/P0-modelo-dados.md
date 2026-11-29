@@ -118,6 +118,8 @@ Não cria tabelas de preços online, não cria Edge Functions, não liga `pg_cro
 
 ## 4. Esboço do P1 (só para validar que o P0 encaixa; não se cria agora)
 
+> **Feito no P1 (2026-11-29):** as tabelas ficaram `produtos_online` e `produtos_online_seguidos` (guardam o produto e o preço; colunas em `P1-conector-pingo-doce.md`, D2), sem `ean` (a página não o tem) e sem histórico. Ficam para o P2: a ligação a `precos_atuais`/`precosAtuaisDe` (pela pesquisa por nome, não pelo EAN), o histórico e a pausa do plano gratuito (continua por confirmar). Decisão 0015.
+
 | Tabela | Chave | Conteúdo |
 |---|---|---|
 | `precos_online` | `(cadeia, codigo_loja)` | `ean`, `nome`, `marca`, `quantidade`, `preco_cent`, `preco_ref_cent` (€/kg ou €/L), `promo_cent`, `promo_ate`, `obtido_em`, `valido_ate = obtido_em + 30 dias`. **Uma linha por produto e loja**, atualizada com `upsert`; nunca se acrescentam linhas |

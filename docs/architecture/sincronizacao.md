@@ -24,6 +24,7 @@ A app funciona sem rede. Toda a escrita passa pela cache local (drift) e por uma
 - Compras e linhas não estão na fila nem na cache (só no servidor). Eliminar um talão marca `compras.apagado_em` diretamente no servidor (só com rede; "Anular" volta a pôr `null`); as linhas seguem a compra. As RPCs, a vista `resumo_por_loja` e as leituras da app ignoram as eliminadas (Fase 15).
 - A chave `tema` em `estado` é do aparelho: não sincroniza e `limparTudo` mantém-na.
 - A cache do Painel (`estado`, chaves `painel:%`) não sincroniza; é apagada por `limparCache` (reinício) e por `limparTudo` (sair).
+- `produtos_online` e `produtos_online_seguidos` são globais (sem `user_id`) e só a Edge Function `precos-pingo-doce` escreve nelas: ficam fora da fila, da cache local e do `apagar_todos_dados`. A app ainda não as lê (P2; decisão 0015).
 
 ## Limites de tempo (pedidos ao Supabase)
 - Leituras curtas (`contarCompras`, `comprasDaLoja`, `locaisUsados`, `temDados`, `resumoPorLoja`, `resumoDados`): 10 s para a leitura. Esgotado ou erro de rede → "sem rede" (`lerComRede`).
