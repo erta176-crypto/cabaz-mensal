@@ -63,16 +63,16 @@ class FakeDadosRepository implements DadosRepository {
         lojaId: l['id'] as String,
         slug: l['slug'] as String,
         nome: l['nome'] as String,
-        nCompras: base
-            .t('compras')
-            .where((c) => c['loja_id'] == l['id'])
-            .length,
-        totalCent: base
-            .t('compras')
-            .where((c) => c['loja_id'] == l['id'])
+        nCompras: _contam(l['id']).length,
+        totalCent: _contam(l['id'])
             .fold(0, (s, c) => s + (c['total_cent'] as int)),
       ),
   ];
+
+  /// Como a vista resumo_por_loja: sem as compras à espera do talão.
+  Iterable<Map<String, dynamic>> _contam(Object? lojaId) => base
+      .t('compras')
+      .where((c) => c['loja_id'] == lojaId && c['espera_talao'] != true);
 
   @override
   Future<Map<String, int>> importarLote(Map<String, dynamic> payload) async => {
@@ -81,14 +81,16 @@ class FakeDadosRepository implements DadosRepository {
   };
 
   @override
-  Future<List<({String lojaId, String data, String? local, int totalCent})>>
-  comprasExistentes() async => [
+  Future<List<CompraGravada>> comprasExistentes() async => [
     for (final c in base.t('compras'))
       (
+        id: c['id'] as String,
         lojaId: c['loja_id'] as String,
         data: c['data'] as String,
         local: c['local'] as String?,
         totalCent: c['total_cent'] as int,
+        origem: c['origem'] as String,
+        esperaTalao: c['espera_talao'] == true,
       ),
   ];
 
@@ -101,6 +103,10 @@ class FakeDadosRepository implements DadosRepository {
 
   @override
   Future<void> reporCompra(String id) async => pedidosCompras.add('repor $id');
+
+  @override
+  Future<void> definirEsperaTalao(String id, bool valor) async =>
+      pedidosCompras.add('espera $id $valor');
 
   @override
   Future<ResumoDados> resumoDados() async => ResumoDados(

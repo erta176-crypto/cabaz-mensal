@@ -13,7 +13,7 @@
 - `compra.dart`: cálculos de Concluir compra.
 - `preferencias.dart`: preferências e gestos; `ModoTema` (Sistema/Claro/Escuro).
 - `orcamento.dart`: `Orcamento`, `idOrcamento` (uuid v5 determinístico), `nivel` (ok/quase/passou a 80 % e 100 %), `percentagemGasta`, `compararOrcamento`.
-- `estatisticas.dart`: períodos e filtros do Painel, `DadosPainel` (resultado da RPC `painel`), `BarraPainel`, `DetalhePainel` e `ArtigoDetalhe` (RPC `artigos_do_painel`), `CompraResumo` (RPC `historico_compras`), `mesesCompletos`, `categoriasTopo`, `porMes`, `localSemLoja` e `mesesDoGrafico` (Histórico).
+- `estatisticas.dart`: períodos e filtros do Painel, `DadosPainel` (resultado da RPC `painel`), `BarraPainel`, `DetalhePainel` e `ArtigoDetalhe` (RPC `artigos_do_painel`), `CompraResumo` (RPC `historico_compras`; `esperaTalao`), `mesesCompletos`, `categoriasTopo`, `porMes`, `localSemLoja` e `mesesDoGrafico` (Histórico).
 
 ## `lib/data/`: a única pasta que fala com o Supabase e com o drift
 - `repositorios.dart`: as interfaces e os erros `ErroDados` e `ErroSemResposta` (escrita que passou do tempo; a operação pode ter ficado gravada) (inclui `OrcamentosRepository`, implementado em `local/repositorios_locais.dart` sobre a tabela sincronizada `orcamentos`).
@@ -52,7 +52,7 @@
 - `definicoes`: conta, sincronização, `sairDaConta` (também usado pelo ecrã de bloqueio), interruptor do bloqueio (só onde o aparelho o permite), tema, gestos.
 - `historico/grafico_historico.dart`: `MiniGraficoMeses` (barras dos meses no cabeçalho do Histórico; tocar rola até ao mês) e `LogoLoja` (iniciais na cor da loja). Decisão 0016.
 - `painel`: Painel e estatísticas (filtros de período e loja; total no herói do cabeçalho e cartões por cima do azul; Compras, Média e Poupança; gráficos; aviso quando os dados vêm da cache; tocar numa loja ou categoria abre `folha_detalhe.dart` com os artigos); `graficos_painel.dart` (`HeroiPainel` e `AnelOrcamento`, `DonutLojas` e `PintorDonut`, `LinhasCategoria`; decisão 0016); `orcamento_cartao.dart` (cartão do orçamento do mês e diálogo "Editar orçamento").
-- `historico`: Histórico (filtros, pesquisa por artigo, alias, EAN ou texto do talão, lista por mês) e detalhe da compra (ao lado a partir de 800 px); `eliminar_talao.dart` ("⋮ → Eliminar talão", confirmação; "Anular" repõe).
+- `historico`: Histórico (filtros, pesquisa por artigo, alias, EAN ou texto do talão, lista por mês) e detalhe da compra (ao lado a partir de 800 px); `eliminar_talao.dart` ("⋮ → Eliminar talão", confirmação; "Anular" repõe; nas compras da Lista, "Contar sem talão" / "Esperar pelo talão"). Compras à espera do talão: marca "falta talão" (`MarcaFaltaTalao`) na linha e no detalhe, fora do total e do número do mês.
 - `estatisticas`: componentes de gráficos partilhados pelo Painel e pelo Ver artigo (`corDeHex` e `corDaLoja`, regra única da cor da loja: a guardada `#rrggbb`, senão a da cadeia pelo nome, senão `primary`; usada também na Lista, Histórico e Artigos; `coresCategoria`, fundo, realce e emoji de uma categoria pelo nome; `textoSobre` e `iniciaisLoja` para o logótipo da loja; `GraficoMeses` e `GraficoPreco` com `fl_chart`).
 
 ## `supabase/migrations/`
@@ -65,12 +65,13 @@
 - `fase14_artigos_do_painel`: RPC `artigos_do_painel` (só leitura, `security invoker`; artigos de uma barra do Painel, com a soma igual à barra).
 - `fase15_eliminar_compra`: `compras.apagado_em`; `painel`, `historico_compras`, `artigos_do_painel` e `resumo_por_loja` ignoram as compras eliminadas.
 - `p1_produtos_online`: tabelas globais `produtos_online` (preço atual por `(cadeia, codigo)`, `obtido_em`, `valido_ate`, `erro`) e `produtos_online_seguidos` (URLs a ler), só leitura para `authenticated`; `pg_cron` e `pg_net`; agendamento diário da função `precos-pingo-doce` às 04:30 UTC, com o URL e a chave lidos do Vault (decisão 0015).
+- `fase18_espera_talao`: `compras.espera_talao`; `painel`, `artigos_do_painel` e `resumo_por_loja` não contam as compras à espera; `historico_compras` devolve o campo; `concluir_compra` grava-o e os preços ficam `lista`; `importar_seed` grava-o; `importar_lote` aceita `substitui`.
 
 ## `supabase/functions/`
 - `precos-pingo-doce/`: Edge Function (Deno, sem pacotes) que lê as páginas de produto dos seguidos e grava em `produtos_online`, com os limites da decisão 0015. `ler.ts` (funções puras: ler a página, URL permitido, escolher os mais antigos, recusar antes de 12 h), `index.ts` (pedidos e `upsert` pelo REST com a chave secreta) e `ler_test.ts` (`deno test`).
 
 ## `supabase/verificacao/`
-- SQL só de leitura para correr no servidor: `fase14.sql` compara cada barra do `painel` com a soma de `artigos_do_painel` (tem de dar 0 diferentes); `fase15.sql` compara o `painel`, o `historico_compras` e o `resumo_por_loja` com uma contagem direta sem as compras eliminadas, e conta as eliminadas. Correr os dois depois de mexer em compras ou nas RPCs.
+- SQL só de leitura para correr no servidor: `fase14.sql` compara cada barra do `painel` com a soma de `artigos_do_painel` (tem de dar 0 diferentes); `fase15.sql` compara o `painel`, o `historico_compras` e o `resumo_por_loja` com uma contagem direta sem as compras eliminadas nem as à espera do talão, e conta as eliminadas; `fase18c.sql` faz o mesmo, confirma que o `historico_compras` devolve as à espera e conta essas compras e os preços `lista`. Correr os três depois de mexer em compras ou nas RPCs.
 
 ## `test/`
 - Servidor falso em memória e drift em memória (`test/sync/`). Nenhum teste usa o Supabase real.

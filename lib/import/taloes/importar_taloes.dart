@@ -57,6 +57,7 @@ class TalaoAnalisado {
     required this.loja,
     required this.estado,
     required this.linhas,
+    this.substitui,
   });
 
   final String ficheiro;
@@ -64,6 +65,9 @@ class TalaoAnalisado {
   final Loja loja;
   final EstadoTalao estado;
   final List<LinhaAnalisada> linhas;
+
+  /// Compra da Lista que este talão substitui (se a caixa ficar marcada).
+  final CompraExistente? substitui;
 }
 
 class NaoReconhecido {
@@ -193,8 +197,10 @@ analisarLidos(
 
     final chave =
         '${loja.id}|${t.numero ?? '${dataIso(t.data)}|${t.totalCent}'}';
+    // As compras da Lista não contam: o talão delas entra e substitui-as.
     final jaExiste = existentes.any(
       (e) =>
+          e.origem != 'lista' &&
           e.lojaId == loja.id &&
           dataIso(e.data) == dataIso(t.data) &&
           e.totalCent == t.totalCent,
@@ -232,7 +238,65 @@ analisarLidos(
       ),
     );
   }
-  return (taloes: taloes, naoReconhecidos: falhas);
+  return (
+    taloes: _comSubstituicoes(taloes, existentes),
+    naoReconhecidos: falhas,
+  );
+}
+
+/// Dá a cada talão que entra a compra da Lista que substitui: mesma loja,
+/// data a ± 1 dia; primeiro a data mais próxima e depois o total mais
+/// próximo. Cada compra serve um só talão, e os pares melhores do lote todo
+/// escolhem primeiro.
+List<TalaoAnalisado> _comSubstituicoes(
+  List<TalaoAnalisado> taloes,
+  List<CompraExistente> existentes,
+) {
+  int dias(DateTime a, DateTime b) => DateTime.utc(
+    a.year,
+    a.month,
+    a.day,
+  ).difference(DateTime.utc(b.year, b.month, b.day)).inDays.abs();
+  final pares = <({int i, CompraExistente c, int dias, int diferenca})>[
+    for (final (i, t) in taloes.indexed)
+      if (t.estado.importa)
+        for (final c in existentes)
+          if (c.origem == 'lista' &&
+              c.lojaId == t.loja.id &&
+              dias(c.data, t.talao.data) <= 1)
+            (
+              i: i,
+              c: c,
+              dias: dias(c.data, t.talao.data),
+              diferenca: (c.totalCent - t.talao.totalCent).abs(),
+            ),
+  ];
+  pares.sort((a, b) {
+    for (final r in [
+      a.dias.compareTo(b.dias),
+      a.diferenca.compareTo(b.diferenca),
+      a.i.compareTo(b.i),
+    ]) {
+      if (r != 0) return r;
+    }
+    return a.c.id.compareTo(b.c.id);
+  });
+  final porTalao = <int, CompraExistente>{};
+  final usadas = <String>{};
+  for (final p in pares) {
+    if (!porTalao.containsKey(p.i) && usadas.add(p.c.id)) porTalao[p.i] = p.c;
+  }
+  return [
+    for (final (i, t) in taloes.indexed)
+      TalaoAnalisado(
+        ficheiro: t.ficheiro,
+        talao: t.talao,
+        loja: t.loja,
+        estado: t.estado,
+        linhas: t.linhas,
+        substitui: porTalao[i],
+      ),
+  ];
 }
 
 /// Texto de talão a guardar como alias depois de importar.
@@ -242,11 +306,13 @@ typedef AliasNovo = ({String lojaId, String texto, String artigoId});
 /// ([EstadoTalao.importa]); [escolhas] (por [chaveEscolha]) trocam o artigo
 /// de uma linha. [aliases]: os textos que não ligavam a nenhum artigo
 /// (novos ou ligados à mão), para gravar depois de importar — da próxima
-/// vez ligam sozinhos, mesmo que o artigo mude de nome.
+/// vez ligam sozinhos, mesmo que o artigo mude de nome. Os ficheiros em
+/// [naoSubstituir] entram sem substituir a compra da Lista.
 ({LoteImportacao lote, List<AliasNovo> aliases}) loteDosTaloes(
   List<TalaoAnalisado> taloes,
   Map<String, EscolhaArtigo> escolhas,
   Catalogo cat, {
+  Set<String> naoSubstituir = const {},
   String Function()? novoId,
 }) {
   final lote = LoteImportacao();
@@ -282,6 +348,9 @@ typedef AliasNovo = ({String lojaId, String texto, String artigoId});
   for (final t in taloes.where((t) => t.estado.importa)) {
     final compraId = r.novoId();
     final data = dataIso(t.talao.data);
+    if (t.substitui case final c? when !naoSubstituir.contains(t.ficheiro)) {
+      lote.substitui.add(c.id);
+    }
     lote.compras.add({
       'id': compraId,
       'loja_id': t.loja.id,

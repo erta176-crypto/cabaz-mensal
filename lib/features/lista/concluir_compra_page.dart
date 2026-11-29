@@ -77,6 +77,9 @@ class _ConcluirCompraPageState extends ConsumerState<ConcluirCompraPage> {
   DateTime _data = DateTime.now();
   bool _aGravar = false;
 
+  /// Desligado: a compra fica à espera do talão.
+  bool _contarJa = false;
+
   @override
   void initState() {
     super.initState();
@@ -125,6 +128,7 @@ class _ConcluirCompraPageState extends ConsumerState<ConcluirCompraPage> {
       data: _data,
       linhas: linhas,
       totalTalaoCent: centDeTexto(_totalTalao.text),
+      esperaTalao: !_contarJa,
     );
     setState(() => _aGravar = true);
     try {
@@ -134,7 +138,9 @@ class _ConcluirCompraPageState extends ConsumerState<ConcluirCompraPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            online
+            compra.esperaTalao
+                ? 'Compra guardada; conta quando importares o talão.'
+                : online
                 ? 'Compra de ${formatarCent(compra.totalCent)} gravada.'
                 : 'Compra de ${formatarCent(compra.totalCent)} guardada; é '
                       'enviada quando houver rede.',
@@ -329,7 +335,16 @@ class _ConcluirCompraPageState extends ConsumerState<ConcluirCompraPage> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Contar já, sem esperar pelo talão'),
+                  value: _contarJa,
+                  onChanged: _aGravar
+                      ? null
+                      : (v) => setState(() => _contarJa = v),
+                ),
+                const SizedBox(height: 8),
                 FilledButton.icon(
                   onPressed: _aGravar || !completas
                       ? null

@@ -99,6 +99,7 @@ Map<String, dynamic> montarExportacao(
           'total_cent': c['total_cent'],
           'origem': c['origem'],
           'ficheiro': c['ficheiro'],
+          'espera_talao': c['espera_talao'] == true,
         },
     ],
     'linhas': [

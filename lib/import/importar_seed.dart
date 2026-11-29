@@ -126,6 +126,7 @@ PayloadImportacao montarPayload(SeedFicheiro f, {String Function()? novoId}) {
         poupancaCent: descontoPorCompra[c.id] ?? 0,
         origem: OrigemCompra.values.byName(c.origem),
         ficheiro: c.ficheiro,
+        esperaTalao: c.esperaTalao,
         rever: compraARever(
           totalCent: c.totalCent,
           somaLinhasCent: pagoPorCompra[c.id] ?? 0,
@@ -258,12 +259,18 @@ class ResultadoImportacao {
 }
 
 /// Compara o resumo do servidor (view resumo_por_loja) com os totais de
-/// controlo do ficheiro.
+/// controlo do ficheiro. [aEsperaCent] (por slug) é o que o controlo soma
+/// mas a vista não conta: as compras à espera do talão.
 List<VerificacaoLoja> verificarControlo(
   SeedControlo? controlo,
-  List<ResumoLoja> resumo,
-) {
-  final esperado = controlo?.totalPorLojaCent ?? const <String, int>{};
+  List<ResumoLoja> resumo, {
+  Map<String, int> aEsperaCent = const {},
+}) {
+  final esperado = {
+    for (final MapEntry(:key, :value)
+        in (controlo?.totalPorLojaCent ?? const <String, int>{}).entries)
+      key: value - (aEsperaCent[key] ?? 0),
+  };
   final vistos = <String>{};
   final r = <VerificacaoLoja>[
     for (final l in resumo)
@@ -313,7 +320,20 @@ class ImportadorSeed {
     // A cópia já está gravada: uma falha a ler o resumo não a desfaz.
     List<VerificacaoLoja>? lojas;
     try {
-      lojas = verificarControlo(ficheiro.controlo, await dados.resumoPorLoja());
+      // Na cópia, o id de uma loja é o slug.
+      final aEspera = <String, int>{};
+      for (final c in ficheiro.compras.where((c) => c.esperaTalao)) {
+        aEspera.update(
+          c.lojaId,
+          (s) => s + c.totalCent,
+          ifAbsent: () => c.totalCent,
+        );
+      }
+      lojas = verificarControlo(
+        ficheiro.controlo,
+        await dados.resumoPorLoja(),
+        aEsperaCent: aEspera,
+      );
     } catch (_) {
       lojas = null;
     }

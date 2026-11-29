@@ -149,7 +149,7 @@ Ficheiros: `lib/features/estatisticas/grafico_preco.dart`, `test/ver_artigo_test
 - Testes: as duas opções ligadas; margem ≥ 8 % do intervalo; diálogo a 360 px com letra ×2 sem transbordos.
 - Telemóvel: Ver artigo; tocar no primeiro e no último ponto: dica inteira dentro do diálogo e ponto afastado da borda.
 
-### C · Compra concluída sem talão [ ] (migração)
+### C · Compra concluída sem talão [x] (migração; 2026-11-29, aplicada e verificada no servidor; por ver no telemóvel)
 Ficheiros:
 - `supabase/migrations/<data>_fase18_espera_talao.sql`, `supabase/verificacao/fase18c.sql`, `supabase/verificacao/fase15.sql`;
 - `lib/domain/{compra,estatisticas}.dart`;

@@ -308,6 +308,7 @@ class Compra {
     required this.origem,
     required this.ficheiro,
     required this.rever,
+    this.esperaTalao = false,
   });
 
   final String id;
@@ -319,6 +320,7 @@ class Compra {
   final OrigemCompra origem;
   final String? ficheiro;
   final bool rever;
+  final bool esperaTalao;
 
   Map<String, dynamic> toMap() => {
     'id': id,
@@ -330,6 +332,7 @@ class Compra {
     'origem': origem.name,
     'ficheiro': ficheiro,
     'rever': rever,
+    'espera_talao': esperaTalao,
   };
 }
 

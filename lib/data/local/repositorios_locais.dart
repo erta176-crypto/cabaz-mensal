@@ -481,7 +481,7 @@ class LocalComprasRepository implements ComprasRepository {
         for (final p in payload['precos'] as List) {
           await _base.gravarLinha('registos_preco', {
             ...(p as Map).cast<String, dynamic>(),
-            'origem': 'manual',
+            'origem': 'lista',
             'criado_em': agora,
             'apagado_em': null,
           });

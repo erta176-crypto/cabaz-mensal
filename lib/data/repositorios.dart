@@ -175,6 +175,17 @@ class ResumoDados {
   int get totalCent => lojas.fold(0, (s, l) => s + l.totalCent);
 }
 
+/// Compra já gravada no servidor, para a análise das importações.
+typedef CompraGravada = ({
+  String id,
+  String lojaId,
+  String data,
+  String? local,
+  int totalCent,
+  String origem,
+  bool esperaTalao,
+});
+
 /// Operações que vão sempre diretas ao servidor.
 abstract interface class DadosRepository {
   /// True se o utilizador já tem lojas, artigos ou compras.
@@ -201,14 +212,16 @@ abstract interface class DadosRepository {
 
   /// Compras já gravadas e não eliminadas (para detetar repetidas ao
   /// importar).
-  Future<List<({String lojaId, String data, String? local, int totalCent})>>
-  comprasExistentes();
+  Future<List<CompraGravada>> comprasExistentes();
 
   /// Elimina um talão (marca `apagado_em`; só com rede). Fase 15.
   Future<void> eliminarCompra(String id);
 
   /// Repõe um talão eliminado ("Anular"; só com rede). Fase 15.
   Future<void> reporCompra(String id);
+
+  /// Marca ou desmarca uma compra como à espera do talão (só com rede).
+  Future<void> definirEsperaTalao(String id, bool valor);
 }
 
 class EstadoSync {

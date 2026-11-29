@@ -18,6 +18,33 @@ String origemCompra(String origem) => switch (origem) {
   _ => origem,
 };
 
+/// Marca das compras à espera do talão (ícone e texto).
+class MarcaFaltaTalao extends StatelessWidget {
+  const MarcaFaltaTalao({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final cor = tema.colorScheme.primary;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.pending_actions, size: 16, color: cor),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            'falta talão',
+            style: tema.textTheme.bodySmall?.copyWith(
+              color: cor,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// Detalhe de uma compra: cabeçalho e linhas do talão (só com rede).
 class DetalheCompra extends ConsumerWidget {
   const DetalheCompra({super.key, required this.compra});
@@ -52,6 +79,11 @@ class DetalheCompra extends ConsumerWidget {
         if (compra.poupancaCent > 0)
           Text('Poupança: ${formatarCent(compra.poupancaCent)}'),
         Text(origemCompra(compra.origem)),
+        if (compra.esperaTalao)
+          const Padding(
+            padding: EdgeInsets.only(top: 4),
+            child: MarcaFaltaTalao(),
+          ),
         if (compra.rever)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -160,8 +192,8 @@ class DetalheCompra extends ConsumerWidget {
   }
 }
 
-/// O detalhe num ecrã próprio (telemóvel, < 800 px). Fecha com true quando
-/// o talão foi confirmado para eliminar (o Histórico elimina-o).
+/// O detalhe num ecrã próprio (telemóvel, < 800 px). Fecha com a ação do
+/// "⋮" (eliminar só depois de confirmado); o Histórico executa-a.
 class DetalheCompraPage extends ConsumerWidget {
   const DetalheCompraPage({super.key, required this.compra});
 
@@ -177,13 +209,17 @@ class DetalheCompraPage extends ConsumerWidget {
         title: Text(loja?.nome ?? 'Compra'),
         actions: [
           MenuTalao(
-            aoEliminar: () async {
-              final ok = await showDialog<bool>(
-                context: context,
-                builder: (_) =>
-                    DialogoEliminarTalao(compra: compra, loja: loja),
-              );
-              if (ok == true && context.mounted) Navigator.pop(context, true);
+            compra: compra,
+            aoEscolher: (acao) async {
+              if (acao == AcaoTalao.eliminar) {
+                final ok = await showDialog<bool>(
+                  context: context,
+                  builder: (_) =>
+                      DialogoEliminarTalao(compra: compra, loja: loja),
+                );
+                if (ok != true) return;
+              }
+              if (context.mounted) Navigator.pop(context, acao);
             },
           ),
         ],

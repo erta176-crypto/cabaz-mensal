@@ -38,8 +38,7 @@ class _Dados implements DadosRepository {
       aoImportarLote();
 
   @override
-  Future<List<({String lojaId, String data, String? local, int totalCent})>>
-  comprasExistentes() async => const [];
+  Future<List<CompraGravada>> comprasExistentes() async => const [];
 
   @override
   Future<ResumoDados> resumoDados() async =>

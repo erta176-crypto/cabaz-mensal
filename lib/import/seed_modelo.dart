@@ -69,7 +69,9 @@ class SeedCompra {
     required this.totalCent,
     required this.origem,
     required this.ficheiro,
+    this.esperaTalao = false,
   });
+  final bool esperaTalao;
   final String id;
   final String lojaId;
   final String? local;
@@ -269,6 +271,7 @@ class _Leitor {
         totalCent: _inteiro(m, 'total_cent', onde) ?? 0,
         origem: origem,
         ficheiro: _texto(m, 'ficheiro', onde, opcional: true),
+        esperaTalao: m['espera_talao'] as bool? ?? false,
       );
     });
     final linhas = _lista('linhas', (m, onde) {

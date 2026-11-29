@@ -32,8 +32,7 @@ List<CaixaOcr> _caixas(String texto) => [
 
 class _Dados implements DadosRepository {
   @override
-  Future<List<({String lojaId, String data, String? local, int totalCent})>>
-  comprasExistentes() async => const [];
+  Future<List<CompraGravada>> comprasExistentes() async => const [];
 
   @override
   Future<ResumoDados> resumoDados() async =>

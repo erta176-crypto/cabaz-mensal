@@ -321,6 +321,7 @@ class CompraResumo {
     required this.origem,
     required this.rever,
     required this.nLinhas,
+    this.esperaTalao = false,
   });
 
   final String id;
@@ -333,6 +334,9 @@ class CompraResumo {
   final bool rever;
   final int nLinhas;
 
+  /// Compra da Lista à espera do talão: aparece, mas não conta.
+  final bool esperaTalao;
+
   factory CompraResumo.fromMap(Map<String, dynamic> m) => CompraResumo(
     id: m['id'] as String,
     lojaId: m['loja_id'] as String,
@@ -343,6 +347,7 @@ class CompraResumo {
     origem: m['origem'] as String,
     rever: m['rever'] as bool,
     nLinhas: _int(m['n_linhas']),
+    esperaTalao: m['espera_talao'] as bool? ?? false,
   );
 }
 
@@ -395,10 +400,17 @@ List<DateTime> mesesDoGrafico(Periodo p, DateTime hoje) {
   return [for (var i = n - 1; i >= 0; i--) DateTime(fim.year, fim.month - i)];
 }
 
-/// Agrupa as compras (já ordenadas por data desc) por mês, mantendo a ordem.
-List<({DateTime mes, List<CompraResumo> compras, int totalCent})> porMes(
+/// Um mês do Histórico: todas as compras; o número e o total só contam as
+/// que não estão à espera do talão.
+typedef MesDoHistorico = ({
+  DateTime mes,
   List<CompraResumo> compras,
-) {
+  int nCompras,
+  int totalCent,
+});
+
+/// Agrupa as compras (já ordenadas por data desc) por mês, mantendo a ordem.
+List<MesDoHistorico> porMes(List<CompraResumo> compras) {
   final grupos = <DateTime, List<CompraResumo>>{};
   for (final c in compras) {
     (grupos[DateTime(c.data.year, c.data.month, 1)] ??= []).add(c);
@@ -408,7 +420,11 @@ List<({DateTime mes, List<CompraResumo> compras, int totalCent})> porMes(
       (
         mes: e.key,
         compras: e.value,
-        totalCent: e.value.fold<int>(0, (s, c) => s + c.totalCent),
+        nCompras: e.value.where((c) => !c.esperaTalao).length,
+        totalCent: e.value.fold<int>(
+          0,
+          (s, c) => c.esperaTalao ? s : s + c.totalCent,
+        ),
       ),
   ];
 }

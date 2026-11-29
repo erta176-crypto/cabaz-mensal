@@ -31,6 +31,8 @@ class PrevisualizacaoTaloes extends StatelessWidget {
     this.categorias = const [],
     this.aoEscolher,
     this.aoEditar,
+    this.naoSubstituir = const {},
+    this.aoSubstituir,
     this.fotos = const {},
     this.titulo = 'Talões (PDF)',
   });
@@ -56,6 +58,10 @@ class PrevisualizacaoTaloes extends StatelessWidget {
 
   /// Talão corrigido (linhas, linhas por reconhecer, total ou data).
   final void Function(String ficheiro, TalaoLido talao)? aoEditar;
+
+  /// Ficheiros com a caixa "Substitui a compra da Lista" desmarcada.
+  final Set<String> naoSubstituir;
+  final void Function(String ficheiro, bool substituir)? aoSubstituir;
 
   /// Caminho da fotografia de cada talão (para "Ver fotografia").
   final Map<String, String> fotos;
@@ -370,6 +376,20 @@ class PrevisualizacaoTaloes extends StatelessWidget {
         style: TextStyle(color: cor),
       ),
       children: [
+        if (t.substitui case final c?)
+          CheckboxListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(
+              'Substitui a compra da Lista de ${formatarData(c.data)} '
+              '(${formatarCent(c.totalCent)})',
+            ),
+            value: !naoSubstituir.contains(t.ficheiro),
+            onChanged: aoSubstituir == null || aGravar
+                ? null
+                : (v) => aoSubstituir!(t.ficheiro, v ?? false),
+          ),
         for (final (i, l) in t.linhas.indexed)
           ListTile(
             dense: true,

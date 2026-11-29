@@ -1,6 +1,7 @@
 -- Cabaz Mensal · Fase 15 · verificação (só leitura; não altera dados)
 -- Compara o que a app lê com uma contagem direta nas tabelas, só com as
--- compras não eliminadas (apagado_em is null):
+-- compras não eliminadas (apagado_em is null) e, desde a Fase 18, sem as que
+-- esperam pelo talão (espera_talao):
 --   - painel: total e n.º de compras ("este mês" e "tudo", sem e com loja);
 --   - historico_compras: n.º e soma das compras, nos mesmos filtros;
 --   - resumo_por_loja: n.º e total por loja.
@@ -41,6 +42,7 @@ direto as (
   left join public.compras c
     on c.user_id = auth.uid()
    and c.apagado_em is null
+   and not c.espera_talao
    and c.data between f.de and f.ate
    and (f.loja is null or c.loja_id = f.loja)
   group by f.periodo, f.loja
@@ -54,7 +56,8 @@ hist as (
          count(h.id) as n,
          coalesce(sum(h.total_cent), 0) as t
   from filtros f
-  left join lateral public.historico_compras(f.de, f.ate, f.loja) h on true
+  left join lateral public.historico_compras(f.de, f.ate, f.loja) h
+    on not h.espera_talao
   group by f.periodo, f.loja
 ),
 resumo_direto as (
@@ -63,6 +66,7 @@ resumo_direto as (
          coalesce(sum(c.total_cent), 0) as t
   from public.lojas l
   left join public.compras c on c.loja_id = l.id and c.apagado_em is null
+   and not c.espera_talao
   where l.apagado_em is null and l.user_id = auth.uid()
   group by l.id
 )

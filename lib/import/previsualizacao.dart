@@ -78,6 +78,9 @@ class LoteImportacao {
   /// Por "loja|artigo" (a chave natural da lista).
   final itens = <String, Map<String, dynamic>>{};
 
+  /// Ids das compras da Lista que os talões deste lote substituem.
+  final substitui = <String>[];
+
   bool get vazio =>
       categorias.isEmpty &&
       artigos.isEmpty &&
@@ -92,6 +95,7 @@ class LoteImportacao {
     'compras': compras,
     'linhas': linhas,
     'itens': itens.values.toList(),
+    'substitui': substitui,
   };
 }
 
@@ -102,8 +106,14 @@ class CompraExistente {
     required this.data,
     required this.local,
     required this.totalCent,
+    this.id = '',
+    this.origem = 'importacao',
+    this.esperaTalao = false,
   });
 
+  final String id;
+  final String origem;
+  final bool esperaTalao;
   final String lojaId;
   final DateTime data;
   final String? local;

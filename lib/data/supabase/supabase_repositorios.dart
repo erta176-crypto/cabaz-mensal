@@ -66,15 +66,17 @@ Map<String, List<Map<String, dynamic>>> semComprasEliminadas(
 
 /// Compras lidas do servidor → as que contam como já importadas (sem as
 /// eliminadas: um talão eliminado pode ser importado de novo).
-List<({String lojaId, String data, String? local, int totalCent})>
-comprasExistentesDe(List<Map<String, dynamic>> linhas) => [
+List<CompraGravada> comprasExistentesDe(List<Map<String, dynamic>> linhas) => [
   for (final c in linhas)
     if (c['apagado_em'] == null)
       (
+        id: c['id'] as String,
         lojaId: c['loja_id'] as String,
         data: c['data'] as String,
         local: c['local'] as String?,
         totalCent: (c['total_cent'] as num).toInt(),
+        origem: c['origem'] as String,
+        esperaTalao: c['espera_talao'] == true,
       ),
 ];
 
@@ -201,7 +203,11 @@ class SupabaseDadosRepository implements DadosRepository {
   Future<ResumoDados> resumoDados() => _ler(() async {
     final lojas = await resumoPorLoja();
     return ResumoDados(
-      nCompras: await _c.from('compras').count().isFilter('apagado_em', null),
+      nCompras: await _c
+          .from('compras')
+          .count()
+          .isFilter('apagado_em', null)
+          .eq('espera_talao', false),
       nArtigos: await _c.from('artigos').count().isFilter('apagado_em', null),
       lojas: lojas,
     );
@@ -218,12 +224,13 @@ class SupabaseDadosRepository implements DadosRepository {
       });
 
   @override
-  Future<List<({String lojaId, String data, String? local, int totalCent})>>
-  comprasExistentes() => _lerPorPaginas(() async {
+  Future<List<CompraGravada>> comprasExistentes() => _lerPorPaginas(() async {
     final linhas = await buscarTudo(
       _c,
       'compras',
-      colunas: 'id, loja_id, data, local, total_cent, apagado_em',
+      colunas:
+          'id, loja_id, data, local, total_cent, origem, espera_talao, '
+          'apagado_em',
       limite: limiteLeitura,
     );
     return comprasExistentesDe(linhas);
@@ -244,5 +251,12 @@ class SupabaseDadosRepository implements DadosRepository {
     () => _c.from('compras').update({'apagado_em': null}).eq('id', id),
     limite: limiteLeitura,
     semRede: 'Sem rede: liga-te para repor o talão.',
+  );
+
+  @override
+  Future<void> definirEsperaTalao(String id, bool valor) => lerComRede(
+    () => _c.from('compras').update({'espera_talao': valor}).eq('id', id),
+    limite: limiteLeitura,
+    semRede: 'Sem rede: liga-te para alterar a compra.',
   );
 }

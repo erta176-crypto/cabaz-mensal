@@ -57,6 +57,9 @@ void main() {
     VoidCallback? aoCancelar,
     Map<String, EscolhaArtigo> escolhas = const {},
     void Function(String chave, EscolhaArtigo? escolha)? aoEscolher,
+    List<TalaoAnalisado>? taloes,
+    Set<String> naoSubstituir = const {},
+    void Function(String ficheiro, bool substituir)? aoSubstituir,
   }) async {
     t.view.physicalSize = const Size(800, 2400);
     t.view.devicePixelRatio = 1;
@@ -67,7 +70,9 @@ void main() {
         home: Scaffold(
           body: SingleChildScrollView(
             child: PrevisualizacaoTaloes(
-              taloes: analise.taloes,
+              taloes: taloes ?? analise.taloes,
+              naoSubstituir: naoSubstituir,
+              aoSubstituir: aoSubstituir,
               naoReconhecidos: analise.naoReconhecidos,
               escolhas: escolhas,
               nomesArtigos: const {'a-bife': 'Bife de frango'},
@@ -218,5 +223,44 @@ void main() {
       await t.pumpAndSettle();
       expect(escolhas.single, (salada, null));
     });
+  });
+
+  testWidgets('caixa "Substitui a compra da Lista", marcada', (t) async {
+    final taloes = analisarTaloes(
+      [(ficheiro: 'lidl.pdf', texto: _f('lidl'))],
+      Catalogo(
+        lojas: const [Loja(id: 'lidl', slug: 'lidl', nome: 'Lidl')],
+        categorias: const [],
+        artigos: const [],
+      ),
+      [
+        CompraExistente(
+          id: 'c1',
+          lojaId: 'lidl',
+          data: DateTime(2026, 10, 3),
+          local: null,
+          totalCent: 1500,
+          origem: 'lista',
+        ),
+      ],
+    ).taloes;
+    final texto =
+        'Substitui a compra da Lista de '
+        '${formatarData(DateTime(2026, 10, 3))} (${formatarCent(1500)})';
+    final pedidos = <(String, bool)>[];
+    await abrir(t, taloes: taloes, aoSubstituir: (f, v) => pedidos.add((f, v)));
+    expect(find.text(texto), findsOneWidget);
+    final caixa = find.byType(CheckboxListTile);
+    expect(t.widget<CheckboxListTile>(caixa).value, isTrue);
+    await t.tap(find.text(texto));
+    expect(pedidos, [('lidl.pdf', false)]);
+
+    await abrir(t, taloes: taloes, naoSubstituir: {'lidl.pdf'});
+    expect(t.widget<CheckboxListTile>(caixa).value, isFalse);
+  });
+
+  testWidgets('sem compra da Lista não há caixa', (t) async {
+    await abrir(t);
+    expect(find.byType(CheckboxListTile), findsNothing);
   });
 }

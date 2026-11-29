@@ -29,6 +29,8 @@ CompraResumo _compra(
   int cent, {
   String? local,
   int poupanca = 0,
+  String origem = 'talao',
+  bool espera = false,
 }) => CompraResumo(
   id: id,
   lojaId: loja,
@@ -36,9 +38,10 @@ CompraResumo _compra(
   local: local,
   totalCent: cent,
   poupancaCent: poupanca,
-  origem: 'talao',
+  origem: origem,
   rever: false,
   nLinhas: 3,
+  esperaTalao: espera,
 );
 
 final _compras = [
@@ -101,6 +104,18 @@ class _Dados implements DadosRepository {
   Future<void> reporCompra(String id) async {
     pedidos.add('repor $id');
     eliminadas.remove(id);
+  }
+
+  /// Compras marcadas como à espera (id → último valor pedido).
+  final espera = <String, bool>{};
+
+  @override
+  Future<void> definirEsperaTalao(String id, bool valor) async {
+    if (semRede) {
+      throw const ErroDados('Sem rede: liga-te para alterar a compra.');
+    }
+    pedidos.add('espera $id $valor');
+    espera[id] = valor;
   }
 
   @override
@@ -379,6 +394,103 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Tentar outra vez'), findsOneWidget);
+  });
+
+  group('compra à espera do talão (Fase 18)', () {
+    late _Dados dados;
+
+    Future<void> abrirLista(
+      WidgetTester t, {
+      double largura = 400,
+      double letra = 1,
+    }) {
+      dados = _Dados();
+      final repo = _EstatisticasFalsas(
+        () async => [
+          _compra(
+            'e1',
+            'l1',
+            DateTime(2026, 10, 20),
+            4000,
+            origem: 'lista',
+            espera: dados.espera['e1'] ?? true,
+          ),
+          _compra('c2', 'l2', DateTime(2026, 10, 5), 1500),
+        ],
+      );
+      return abrir(t, repo, dados: dados, largura: largura, letra: letra);
+    }
+
+    Future<void> menu(WidgetTester t, int i) async {
+      await t.tap(find.byTooltip('Ações do talão').at(i));
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('marca "falta talão" e fica fora do total do mês', (t) async {
+      await abrirLista(t);
+      expect(find.text('falta talão'), findsOneWidget);
+      expect(find.byIcon(Icons.pending_actions), findsOneWidget);
+      expect(find.text('1 compra'), findsOneWidget);
+      // 15 € no cabeçalho do mês e na linha da compra c2.
+      expect(find.text(formatarCent(1500)), findsNWidgets(2));
+      expect(find.text(formatarCent(5500)), findsNothing);
+    });
+
+    testWidgets('só as compras da Lista têm a opção no "⋮"', (t) async {
+      await abrirLista(t);
+      await menu(t, 1);
+      expect(find.text('Contar sem talão'), findsNothing);
+      expect(find.text('Esperar pelo talão'), findsNothing);
+      expect(find.text('Eliminar talão'), findsOneWidget);
+    });
+
+    testWidgets('"Contar sem talão" e voltar a "Esperar pelo talão"', (
+      t,
+    ) async {
+      await abrirLista(t);
+      await menu(t, 0);
+      await t.tap(find.text('Contar sem talão'));
+      await t.pumpAndSettle();
+      expect(dados.pedidos, ['espera e1 false']);
+      expect(find.text('falta talão'), findsNothing);
+      expect(find.text('2 compras'), findsOneWidget);
+      await menu(t, 0);
+      await t.tap(find.text('Esperar pelo talão'));
+      await t.pumpAndSettle();
+      expect(dados.pedidos.last, 'espera e1 true');
+      expect(find.text('falta talão'), findsOneWidget);
+    });
+
+    testWidgets('sem rede: mostra a mensagem e a marca fica', (t) async {
+      await abrirLista(t);
+      dados.semRede = true;
+      await menu(t, 0);
+      await t.tap(find.text('Contar sem talão'));
+      await t.pumpAndSettle();
+      expect(
+        find.text('Sem rede: liga-te para alterar a compra.'),
+        findsOneWidget,
+      );
+      expect(find.text('falta talão'), findsOneWidget);
+    });
+
+    testWidgets('no detalhe (telemóvel): marca e menu', (t) async {
+      await abrirLista(t);
+      await t.tap(find.text(formatarCent(4000)));
+      await t.pumpAndSettle();
+      expect(find.byType(DetalheCompraPage), findsOneWidget);
+      expect(find.text('falta talão'), findsOneWidget);
+      await menu(t, 0);
+      await t.tap(find.text('Contar sem talão'));
+      await t.pumpAndSettle();
+      expect(find.byType(DetalheCompraPage), findsNothing);
+      expect(dados.pedidos, ['espera e1 false']);
+    });
+
+    testWidgets('letra ×2 a 360 px: sem transbordos', (t) async {
+      await abrirLista(t, largura: 360, letra: 2);
+      expect(t.takeException(), isNull);
+    });
   });
 
   group('eliminar talão (Fase 15)', () {

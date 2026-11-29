@@ -46,19 +46,36 @@ class DialogoEliminarTalao extends StatelessWidget {
   );
 }
 
-/// "⋮" de um talão com "Eliminar talão".
-class MenuTalao extends StatelessWidget {
-  const MenuTalao({super.key, required this.aoEliminar});
+enum AcaoTalao { eliminar, contarSemTalao, esperarPeloTalao }
 
-  final VoidCallback aoEliminar;
+/// "⋮" de um talão: "Eliminar talão" e, nas compras da Lista, contar sem o
+/// talão ou voltar a esperar por ele (Fase 18, Q3).
+class MenuTalao extends StatelessWidget {
+  const MenuTalao({super.key, required this.compra, required this.aoEscolher});
+
+  final CompraResumo compra;
+  final ValueChanged<AcaoTalao> aoEscolher;
 
   @override
-  Widget build(BuildContext context) => PopupMenuButton<String>(
+  Widget build(BuildContext context) => PopupMenuButton<AcaoTalao>(
     icon: const Icon(Icons.more_vert),
     tooltip: 'Ações do talão',
-    onSelected: (_) => aoEliminar(),
-    itemBuilder: (_) => const [
-      PopupMenuItem(value: 'eliminar', child: Text('Eliminar talão')),
+    onSelected: aoEscolher,
+    itemBuilder: (_) => [
+      if (compra.origem == 'lista')
+        compra.esperaTalao
+            ? const PopupMenuItem(
+                value: AcaoTalao.contarSemTalao,
+                child: Text('Contar sem talão'),
+              )
+            : const PopupMenuItem(
+                value: AcaoTalao.esperarPeloTalao,
+                child: Text('Esperar pelo talão'),
+              ),
+      const PopupMenuItem(
+        value: AcaoTalao.eliminar,
+        child: Text('Eliminar talão'),
+      ),
     ],
   );
 }

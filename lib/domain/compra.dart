@@ -53,6 +53,7 @@ class CompraNova {
     required this.data,
     required this.linhas,
     this.totalTalaoCent,
+    this.esperaTalao = false,
   });
 
   final String id;
@@ -63,6 +64,9 @@ class CompraNova {
 
   /// Total escrito pelo utilizador a partir do talão (opcional).
   final int? totalTalaoCent;
+
+  /// À espera do talão: só conta quando ele for importado.
+  final bool esperaTalao;
 
   int get totalCalculadoCent => linhas.fold(0, (s, l) => s + l.valorCent);
 
@@ -85,6 +89,7 @@ class CompraNova {
       'total_cent': totalCent,
       'poupanca_cent': 0,
       'rever': rever,
+      'espera_talao': esperaTalao,
     },
     'linhas': [
       for (final l in linhas)

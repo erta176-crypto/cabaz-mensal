@@ -363,6 +363,13 @@ void main() {
       },
     );
 
+    test('sem rede, o preço fica na cache com origem "lista"', () async {
+      servidor.online = false;
+      await telemovel.compras.concluir(compra());
+      final precos = await telemovel.base.lerTabela('registos_preco');
+      expect(precos.single['origem'], 'lista');
+    });
+
     test('repetir o pedido cria uma só compra (idempotente)', () async {
       await telemovel.compras.concluir(compra());
       servidor.perderRespostas = 1;

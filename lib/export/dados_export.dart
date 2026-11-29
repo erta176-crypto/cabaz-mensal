@@ -162,7 +162,9 @@ List<TabelaExport> tabelasCompras(
   final compras =
       [
         for (final c in t('compras'))
-          if ((lojaId == null || c['loja_id'] == lojaId) &&
+          // As compras à espera do talão ainda não contam.
+          if (c['espera_talao'] != true &&
+              (lojaId == null || c['loja_id'] == lojaId) &&
               (desde == null ||
                   !DateTime.parse(c['data'] as String).isBefore(desde)))
             c,

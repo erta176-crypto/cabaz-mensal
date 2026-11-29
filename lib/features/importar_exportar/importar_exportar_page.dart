@@ -176,6 +176,9 @@ class _ImportarExportarPageState extends ConsumerState<ImportarExportarPage> {
   List<NaoReconhecido> _naoReconhecidos = const [];
   Map<String, EscolhaArtigo> _escolhas = const {};
 
+  /// Talões que não substituem a compra da Lista (caixa desmarcada).
+  Set<String> _naoSubstituir = const {};
+
   // ---- Exportar ----
   OQue _oQueExportar = OQue.artigos;
   Formato _formatoExportar = Formato.xlsx;
@@ -332,16 +335,7 @@ class _ImportarExportarPageState extends ConsumerState<ImportarExportarPage> {
   ) async {
     final List<CompraExistente> existentes;
     try {
-      existentes = [
-        for (final c
-            in await ref.read(dadosRepositoryProvider).comprasExistentes())
-          CompraExistente(
-            lojaId: c.lojaId,
-            data: DateTime.parse(c.data),
-            local: c.local,
-            totalCent: c.totalCent,
-          ),
-      ];
+      existentes = await _comprasExistentes();
     } catch (_) {
       if (mounted) setState(() => _estado = null);
       _mostrar('Sem rede: a importação de talões precisa do servidor.');
@@ -359,10 +353,24 @@ class _ImportarExportarPageState extends ConsumerState<ImportarExportarPage> {
       _falhasTaloes = [...ilegiveis, ...l.falhas];
       _existentesTaloes = existentes;
       _escolhas = {};
+      _naoSubstituir = {};
       _estado = null;
       _analisarTaloes();
     });
   }
+
+  Future<List<CompraExistente>> _comprasExistentes() async => [
+    for (final c in await ref.read(dadosRepositoryProvider).comprasExistentes())
+      CompraExistente(
+        id: c.id,
+        lojaId: c.lojaId,
+        data: DateTime.parse(c.data),
+        local: c.local,
+        totalCent: c.totalCent,
+        origem: c.origem,
+        esperaTalao: c.esperaTalao,
+      ),
+  ];
 
   /// Analisa o lote todo (os repetidos dependem dos outros talões).
   void _analisarTaloes() {
@@ -397,9 +405,17 @@ class _ImportarExportarPageState extends ConsumerState<ImportarExportarPage> {
     final taloes = _taloes!;
     setState(() => _ocupado = true);
     try {
-      final (:lote, :aliases) = loteDosTaloes(taloes, _escolhas, _catalogo());
+      final (:lote, :aliases) = loteDosTaloes(
+        taloes,
+        _escolhas,
+        _catalogo(),
+        naoSubstituir: _naoSubstituir,
+      );
+      final Map<String, int> contagens;
       try {
-        await ref.read(dadosRepositoryProvider).importarLote(lote.toJson());
+        contagens = await ref
+            .read(dadosRepositoryProvider)
+            .importarLote(lote.toJson());
       } catch (e) {
         _falhaNaRpc(e);
         return;
@@ -417,9 +433,14 @@ class _ImportarExportarPageState extends ConsumerState<ImportarExportarPage> {
           await artigos.guardarAlias(a.lojaId, a.texto, a.artigoId);
         }
         final n = lote.compras.length;
+        final substituidas = switch (contagens['substituidas'] ?? 0) {
+          0 => '',
+          1 => ' 1 compra da Lista substituída.',
+          final s => ' $s compras da Lista substituídas.',
+        };
         _mostrar(
           'Importados $n ${n == 1 ? 'talão' : 'talões'} '
-          '(${lote.linhas.length} linhas).',
+          '(${lote.linhas.length} linhas).$substituidas',
         );
       } catch (e) {
         _mostrar('Os dados foram gravados, mas não foi possível atualizar: $e');
@@ -455,16 +476,7 @@ class _ImportarExportarPageState extends ConsumerState<ImportarExportarPage> {
       var semExistentes = false;
       if (tipo == TipoImportacao.compras) {
         try {
-          existentes = [
-            for (final c
-                in await ref.read(dadosRepositoryProvider).comprasExistentes())
-              CompraExistente(
-                lojaId: c.lojaId,
-                data: DateTime.parse(c.data),
-                local: c.local,
-                totalCent: c.totalCent,
-              ),
-          ];
+          existentes = await _comprasExistentes();
         } catch (_) {
           semExistentes = true;
         }
@@ -1069,6 +1081,11 @@ class _ImportarExportarPageState extends ConsumerState<ImportarExportarPage> {
                   if (escolha != null) _escolhas[chave] = escolha;
                 }),
                 aoEditar: _editarTalao,
+                naoSubstituir: _naoSubstituir,
+                aoSubstituir: (ficheiro, substituir) => setState(() {
+                  _naoSubstituir = {..._naoSubstituir}..remove(ficheiro);
+                  if (!substituir) _naoSubstituir.add(ficheiro);
+                }),
                 fotos: _fotosTaloes,
                 titulo: _fotosTaloes.isEmpty
                     ? 'Talões (PDF)'

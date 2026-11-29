@@ -161,7 +161,7 @@ class ServidorFalso implements ServidorSync {
     for (final r in p['precos'] as List) {
       t('registos_preco').add({
         ...(r as Map).cast<String, dynamic>(),
-        'origem': 'manual',
+        'origem': 'lista',
         'apagado_em': null,
         'criado_em': tique().toIso8601String(),
         'atualizado_em': tique().toIso8601String(),

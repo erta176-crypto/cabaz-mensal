@@ -170,6 +170,36 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
       );
   }
 
+  /// "Contar sem talão" ou "Esperar pelo talão" (Fase 18; só com rede).
+  Future<void> _definirEspera(CompraResumo c, bool valor) async {
+    final contentor = ProviderScope.containerOf(context, listen: false);
+    final mensagens = ScaffoldMessenger.of(context);
+    try {
+      await contentor
+          .read(dadosRepositoryProvider)
+          .definirEsperaTalao(c.id, valor);
+    } on ErroDados catch (e) {
+      mensagens.showSnackBar(SnackBar(content: Text(e.mensagem)));
+      return;
+    }
+    contentor
+      ..invalidate(_comprasHistoricoProvider)
+      ..invalidate(painelProvider);
+  }
+
+  /// A ação escolhida no "⋮" de um talão. [confirmado]: a eliminação já foi
+  /// confirmada no detalhe.
+  Future<void> _executar(
+    AcaoTalao acao,
+    CompraResumo c,
+    Loja? loja, {
+    bool confirmado = false,
+  }) => switch (acao) {
+    AcaoTalao.eliminar => _eliminar(c, loja, confirmado: confirmado),
+    AcaoTalao.contarSemTalao => _definirEspera(c, false),
+    AcaoTalao.esperarPeloTalao => _definirEspera(c, true),
+  };
+
   _ChaveHistorico _chave() {
     final termos = termosPesquisa(
       _pesquisa,
@@ -373,12 +403,9 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
     );
   }
 
-  Widget _cabecalhoMes(
-    ({DateTime mes, List<CompraResumo> compras, int totalCent}) g,
-    int esteAno,
-  ) {
+  Widget _cabecalhoMes(MesDoHistorico g, int esteAno) {
     final tema = Theme.of(context);
-    final n = g.compras.length;
+    final n = g.nCompras;
     return Semantics(
       header: true,
       child: Padding(
@@ -462,6 +489,7 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
                         color: esquema.onSurfaceVariant,
                       ),
                     ),
+                    if (c.esperaTalao) const MarcaFaltaTalao(),
                   ],
                 ),
               ),
@@ -493,7 +521,10 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
                     ),
                 ],
               ),
-              MenuTalao(aoEliminar: () => _eliminar(c, loja)),
+              MenuTalao(
+                compra: c,
+                aoEscolher: (acao) => _executar(acao, c, loja),
+              ),
             ],
           ),
         ),
@@ -506,12 +537,12 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
       setState(() => _selecionada = c.id);
       return;
     }
-    // O detalhe devolve true quando o talão foi confirmado para eliminar.
-    final eliminar = await Navigator.of(context).push<bool>(
+    // O detalhe devolve a ação escolhida no seu "⋮".
+    final acao = await Navigator.of(context).push<AcaoTalao>(
       MaterialPageRoute(builder: (_) => DetalheCompraPage(compra: c)),
     );
-    if (eliminar == true && mounted) {
-      await _eliminar(c, loja, confirmado: true);
+    if (acao != null && mounted) {
+      await _executar(acao, c, loja, confirmado: true);
     }
   }
 }
