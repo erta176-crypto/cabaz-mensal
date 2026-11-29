@@ -1,6 +1,6 @@
 # Fase 18 · Mais lista, compras sem talão e preço por kg
 
-**Estado:** aprovado (2026-11-29; decisões da secção 2 respondidas pelo utilizador: A em todas). Blocos pela ordem A → B → C → D, um por conversa. A e B são só Dart; C e D têm migração, aplicada pelo utilizador no SQL Editor (decisão 0002). D vem depois de C, porque ambos redefinem `importar_lote` e `importar_seed`. Depois de aprovado, as tarefas avançam sem pedir aprovação (decisão 0005).
+**Estado:** concluída (portão confirmado pelo utilizador a 2026-11-29; publicada). Plano aprovado (2026-11-29; decisões da secção 2 respondidas pelo utilizador: A em todas). Blocos pela ordem A → B → C → D, um por conversa. A e B são só Dart; C e D têm migração, aplicada pelo utilizador no SQL Editor (decisão 0002). D vem depois de C, porque ambos redefinem `importar_lote` e `importar_seed`. Depois de aprovado, as tarefas avançam sem pedir aprovação (decisão 0005).
 
 **Objetivo:** ver mais conteúdo (sobretudo na Lista com letra grande), não cortar o gráfico do preço, só contar uma compra da Lista com o talão (ou por escolha) e sem a duplicar, e comparar preços por kg ou por litro.
 
@@ -141,7 +141,7 @@ Ficheiros: `lib/features/shell/shell.dart`, `lib/features/lista/lista_page.dart`
   - Painel, Lista, Histórico, Artigos, Importar e Definições com a letra do utilizador e a 200 %, deitado, claro e escuro;
   - na Lista: rolar, marcar, adicionar e abrir Concluir compra (sem gravar).
 
-### B · Gráfico do preço sem cortes [x] (só Dart; 2026-11-29, por ver no telemóvel)
+### B · Gráfico do preço sem cortes [x] (só Dart; 2026-11-29)
 Ficheiros: `lib/features/estatisticas/grafico_preco.dart`, `test/ver_artigo_test.dart`.
 
 - T1. Primeiro o teste que falha; depois `fitInsideHorizontally: true` e `fitInsideVertically: true` na dica.
@@ -149,7 +149,7 @@ Ficheiros: `lib/features/estatisticas/grafico_preco.dart`, `test/ver_artigo_test
 - Testes: as duas opções ligadas; margem ≥ 8 % do intervalo; diálogo a 360 px com letra ×2 sem transbordos.
 - Telemóvel: Ver artigo; tocar no primeiro e no último ponto: dica inteira dentro do diálogo e ponto afastado da borda.
 
-### C · Compra concluída sem talão [x] (migração; 2026-11-29, aplicada e verificada no servidor; por ver no telemóvel)
+### C · Compra concluída sem talão [x] (migração; 2026-11-29, aplicada e verificada no servidor)
 Ficheiros:
 - `supabase/migrations/<data>_fase18_espera_talao.sql`, `supabase/verificacao/fase18c.sql`, `supabase/verificacao/fase15.sql`;
 - `lib/domain/{compra,estatisticas}.dart`;
@@ -199,7 +199,7 @@ Ficheiros:
   - importar o talão: fica uma só compra, e o gráfico do artigo fica só com o preço do talão nesse dia;
   - concluir sem rede e depois ligar.
 
-### D · Preço por kg ou litro [x] (migração; depois de C; 2026-11-29, aplicada e verificada no servidor; por ver no telemóvel)
+### D · Preço por kg ou litro [x] (migração; depois de C; 2026-11-29, aplicada e verificada no servidor)
 Ficheiros:
 - `supabase/migrations/<data>_fase18_embalagem.sql`, `supabase/verificacao/fase18d.sql`;
 - `lib/domain/{medida.dart,modelos.dart}`;
