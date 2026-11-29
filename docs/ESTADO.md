@@ -3,7 +3,7 @@
 *Atualizado em 2026-11-29. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-Nenhuma em curso. A Fase 18 está concluída; o que vem a seguir está em "Próximo".
+**Fase 19 · Sugerir a lista do mês pela média:** plano aprovado a 2026-11-29 (Q1 A, Q2 A, Q3 A, Q4 B e Q5 A; [`planning/fase-19.md`](planning/fase-19.md)). Primeiro passo: o utilizador elimina no Histórico a compra da Lista de 23/10, que repete o talão do Lidl; depois vem o bloco A. Quem executa é o DeepSeek V4.1 Flash e quem revê é o Claude Opus, um bloco de cada vez.
 
 ## Feito
 - **Fase 18 · Mais lista, compras sem talão e preço por kg:** concluída (portão confirmado pelo utilizador a 2026-11-29; [`planning/fase-18.md`](planning/fase-18.md)). Título na linha do ☰ e Lista com cabeçalho que sai ao rolar; dica do gráfico sem cortes; compra da Lista à espera do talão, que o talão substitui (decisão 0017); preço por kg ou litro e tamanhos das embalagens (decisão 0018). No servidor, painel, histórico, resumo por loja e detalhe sem diferenças; advisors sem avisos novos de segurança.
@@ -48,7 +48,7 @@ Escolher entre o P2 (ecrã Comparar; reutiliza `medida.dart` para `produtos_onli
 - Talões de exemplo (reais) em `dados-privados/talões/` (fora do git); os testes usam talões fictícios.
 
 ## Decisões em aberto
-- Plugins Flutter do Claude Code: reduzir os três (`flutter`, `dart-flutter`, `flutter-skills`) a quais? O `dart-flutter` traz o MCP Dart.
+- Nenhuma. Plugins Flutter do Claude Code: ficam o `flutter` e o `dart-flutter` (este traz o MCP Dart); o `flutter-skills` foi desligado nas definições do utilizador (2026-11-29).
 
 ## Referências
 - Arquitetura: [`architecture/visao-geral.md`](architecture/visao-geral.md), [`architecture/mapa.md`](architecture/mapa.md), [`architecture/sincronizacao.md`](architecture/sincronizacao.md)
