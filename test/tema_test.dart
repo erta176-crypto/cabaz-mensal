@@ -67,6 +67,12 @@ void main() {
         'textoFiltro/fundoFiltro': (c.textoFiltro, c.fundoFiltro),
         'ok/surface': (c.ok, e.surface),
         'ok/surfaceContainerLow': (c.ok, e.surfaceContainerLow),
+        // Texto fora dos cartões, sobre o fundo dos ecrãs (decisão 0016).
+        'onSurface/fundo': (e.onSurface, c.fundo),
+        'onSurfaceVariant/fundo': (e.onSurfaceVariant, c.fundo),
+        'primary/fundo': (e.primary, c.fundo),
+        'error/fundo': (e.error, c.fundo),
+        'ok/fundo': (c.ok, c.fundo),
       };
       for (final MapEntry(key: nome, value: (texto, fundo)) in pares.entries) {
         test(nome, () {
@@ -83,6 +89,21 @@ void main() {
         _contraste(c.gradienteInicio, c.fundoFiltro),
         greaterThanOrEqualTo(3),
       );
+    });
+
+    test('anel e progresso sobre o gradiente ≥ 3:1 (${brilho.name})', () {
+      for (final azul in [c.gradienteInicio, c.gradienteFim]) {
+        expect(_contraste(c.anelOk, azul), greaterThanOrEqualTo(3));
+      }
+    });
+
+    test('fundo dos ecrãs e cartões distintos (${brilho.name})', () {
+      expect(c.fundo, isNot(e.surfaceContainerLow));
+      expect(tema.scaffoldBackgroundColor, c.fundo);
+      expect(tema.cardTheme.elevation, greaterThan(0));
+      final forma = tema.cardTheme.shape! as RoundedRectangleBorder;
+      expect(forma.side, BorderSide.none);
+      expect(forma.borderRadius, BorderRadius.circular(CoresCabaz.raioCartao));
     });
 
     test('barras sobre a pista ≥ 3:1 (${brilho.name})', () {
@@ -104,6 +125,10 @@ void main() {
     expect(c.gradienteInicio, const Color(0xFF0B57D0));
     expect(c.gradienteFim, const Color(0xFF1A6CE8));
     expect(c.ok, const Color(0xFF1E7E34));
+    expect(c.fundo, const Color(0xFFF2F5FA));
+    expect(c.anelOk, const Color(0xFF7CF0A6));
+    expect(c.divisorSuave, const Color(0xFFEEF1F5));
+    expect(e.surfaceContainerLow, const Color(0xFFFFFFFF));
   });
 
   testWidgets('CoresCabaz.of nos dois temas', (t) async {

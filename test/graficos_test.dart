@@ -49,7 +49,7 @@ void main() {
       expect(corDaLoja(_lojas[0], esquema), const Color(0xFFEB6834));
     });
 
-    test('sem # ou null → primary', () {
+    test('sem # ou null e sem cadeia conhecida → primary', () {
       expect(
         corDaLoja(
           const Loja(id: 'x', slug: 'x', nome: 'X', cor: 'eb6834'),
@@ -57,8 +57,89 @@ void main() {
         ),
         esquema.primary,
       );
-      expect(corDaLoja(_lojas[1], esquema), esquema.primary);
+      expect(
+        corDaLoja(const Loja(id: 'y', slug: 'y', nome: 'Mercearia'), esquema),
+        esquema.primary,
+      );
     });
+
+    test('sem cor guardada → cor da cadeia pelo nome ou pela cadeia', () {
+      expect(corDaLoja(_lojas[1], esquema), Cores.lojaLidl);
+      for (final (nome, cadeia, cor) in [
+        ('Mercadona Torres Novas', null, Cores.lojaMercadona),
+        ('PINGO DOCE Entroncamento', null, Cores.lojaPingoDoce),
+        ('Intermarché', null, Cores.lojaIntermarche),
+        ('Loja da esquina', 'Pingo Doce', Cores.lojaPingoDoce),
+      ]) {
+        expect(
+          corDaLoja(
+            Loja(id: 'z', slug: 'z', nome: nome, cadeia: cadeia),
+            esquema,
+          ),
+          cor,
+          reason: nome,
+        );
+      }
+    });
+
+    test('a cor guardada vence a da cadeia', () {
+      expect(
+        corDaLoja(
+          const Loja(id: 'l', slug: 'lidl', nome: 'Lidl', cor: '#2a78d6'),
+          esquema,
+        ),
+        const Color(0xFF2A78D6),
+      );
+    });
+  });
+
+  group('coresCategoria', () {
+    test('mapeia as categorias pelo nome, com par neutro para as outras', () {
+      for (final (nome, realce) in [
+        ('Frutas e legumes', Cores.categoriaVerde),
+        ('Padaria e pastelaria', Cores.ambar),
+        ('Carne e charcutaria', Cores.categoriaVermelho),
+        ('Laticínios e ovos', Cores.azul),
+        ('Vegetariano', Cores.verde),
+        ('Mercearia', Cores.textoSecundario),
+        (null, Cores.textoSecundario),
+      ]) {
+        expect(
+          coresCategoria(nome, Brightness.light).realce,
+          realce,
+          reason: nome,
+        );
+      }
+      expect(
+        coresCategoria('Frutas e legumes', Brightness.light).fundo,
+        Cores.categoriaVerdeFundo,
+      );
+      expect(coresCategoria('Laticínios e ovos', Brightness.light).emoji, '🥛');
+    });
+
+    for (final brilho in Brightness.values) {
+      test('realce ≥ 3:1 contra o cartão (${brilho.name})', () {
+        final cartao = construirTema(
+          brilho,
+          fontesGoogle: false,
+        ).colorScheme.surfaceContainerLow;
+        for (final nome in [
+          'Frutas e legumes',
+          'Padaria e pastelaria',
+          'Carne e charcutaria',
+          'Laticínios e ovos',
+          'Vegetariano',
+          'Mercearia',
+        ]) {
+          final realce = coresCategoria(nome, brilho).realce;
+          final l1 = realce.computeLuminance(), l2 = cartao.computeLuminance();
+          final contraste =
+              (l1 > l2 ? l1 + 0.05 : l2 + 0.05) /
+              (l1 > l2 ? l2 + 0.05 : l1 + 0.05);
+          expect(contraste, greaterThanOrEqualTo(3), reason: nome);
+        }
+      });
+    }
   });
 
   // Uma só regra para a cor da loja (Lista, Artigos, Painel, Histórico).

@@ -3,7 +3,7 @@
 *Atualizar quando mudarem pastas, ficheiros, tabelas ou funções. Para relações entre peças, usar o graphify.*
 
 ## `lib/core/`
-- `tema.dart`: paleta azul (decisão 0011): `ColorScheme` claro e escuro e o `ThemeExtension` `CoresCabaz` (gradiente do cabeçalho, verde de "dentro do limite", parte vazia das barras, fundo e texto dos filtros do cabeçalho; `CoresCabaz.of(context)`); `estiloBotaoSobreGradiente` (☰ e sol/lua).
+- `tema.dart`: paleta azul (decisão 0011): `ColorScheme` claro e escuro e o `ThemeExtension` `CoresCabaz` (gradiente do cabeçalho, verde de "dentro do limite", parte vazia das barras, fundo e texto dos filtros do cabeçalho; e, desde a decisão 0016, fundo dos ecrãs, sombra dos cartões, divisor suave, verde do anel, brancos sobre o azul e os raios; `CoresCabaz.of(context)`); `Cores` tem também as cores das cadeias e das categorias; `estiloBotaoSobreGradiente` (☰ e sol/lua, 36 px à vista e 48 de toque).
 - `desbloqueio.dart`: `Desbloqueio` (`disponivel`, `pedir`) com o `local_auth` (biometria ou PIN do telemóvel, só Android; Fase 8); `semDesbloqueio` traduz os códigos de erro; `desbloqueioProvider` substitui-se nos testes.
 
 ## `lib/domain/`: modelos e regras puras
@@ -43,7 +43,7 @@
 - `texto_lista.dart`: TXT com emojis, também usado na partilha da Lista.
 
 ## `lib/features/`: um diretório por ecrã
-- `shell`: navegação com corte a 800 px e faixa de sincronização; "+" no meio da barra inferior e "Importar talão" no menu lateral abrem os atalhos de importação (Fase 12); `Pagina` com `CabecalhoPagina` (gradiente com ☰, ações, título, filtros e pesquisa; fixo, ou a rolar com a lista abaixo de 500 px de altura); `filtro_pilula.dart` (`FiltroPilula`, `CampoPesquisa`); `tema_controlos.dart` (botão sol/lua no menu lateral e menu Tema das Definições).
+- `shell`: navegação com corte a 800 px e faixa de sincronização; "Importar talão" no menu lateral e `botaoImportarTalao` (botão flutuante do Painel e do Histórico, só no ecrã estreito) abrem os atalhos de importação (Fase 12; decisão 0016); `Pagina` com `CabecalhoPagina` (gradiente com ☰, ações, título, filtros e pesquisa; fixo, a rolar com a lista abaixo de 500 px de altura, ou com `encolheAoRolar` a sair ao rolar para baixo e a voltar ao rolar para cima) e botão flutuante que se esconde ao rolar para baixo; `filtro_pilula.dart` (`FiltroPilula`, `CampoPesquisa`); `tema_controlos.dart` (botão sol/lua no menu lateral e menu Tema das Definições).
 - `entrada`: email e palavra-passe (com botão para a mostrar).
 - `bloqueio`: `CamadaBloqueio`, no `builder` do `MaterialApp.router`, por cima de todas as rotas (Fase 8): com sessão e bloqueio ligado, bloqueia ao abrir e ao voltar depois de 5 min (`AppLifecycleListener`, `agoraProvider`); ecrã com "Desbloquear" (pede logo) e "Sair".
 - `lista`: Lista do mês e Concluir compra.
@@ -52,7 +52,7 @@
 - `definicoes`: conta, sincronização, `sairDaConta` (também usado pelo ecrã de bloqueio), interruptor do bloqueio (só onde o aparelho o permite), tema, gestos.
 - `painel`: Painel e estatísticas (filtros de período e loja, números, gráficos; aviso quando os dados vêm da cache; tocar numa barra de loja ou categoria abre `folha_detalhe.dart` com os artigos); `orcamento_cartao.dart` (cartão do orçamento do mês e diálogo "Editar orçamento").
 - `historico`: Histórico (filtros, pesquisa por artigo, alias, EAN ou texto do talão, lista por mês) e detalhe da compra (ao lado a partir de 800 px); `eliminar_talao.dart` ("⋮ → Eliminar talão", confirmação; "Anular" repõe).
-- `estatisticas`: componentes de gráficos partilhados pelo Painel e pelo Ver artigo (`corDeHex` e `corDaLoja`, regra única da cor da loja `#rrggbb`, usada também na Lista e em Artigos; `BarrasHorizontais` sem `fl_chart`, `GraficoMeses` e `GraficoPreco` com `fl_chart`).
+- `estatisticas`: componentes de gráficos partilhados pelo Painel e pelo Ver artigo (`corDeHex` e `corDaLoja`, regra única da cor da loja: a guardada `#rrggbb`, senão a da cadeia pelo nome, senão `primary`; usada também na Lista, Histórico e Artigos; `coresCategoria`, fundo, realce e emoji de uma categoria pelo nome; `BarrasHorizontais` sem `fl_chart`, `GraficoMeses` e `GraficoPreco` com `fl_chart`).
 
 ## `supabase/migrations/`
 - `fase0`: tabelas, RLS, `importar_seed`.

@@ -176,6 +176,8 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
 
     return Pagina(
       titulo: 'Histórico',
+      botao: botaoImportarTalao(context),
+      encolheAoRolar: true,
       filtros: [
         FiltroPilula<Periodo>(
           rotulo: 'Período',
@@ -208,13 +210,17 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
                   children: [
                     SizedBox(width: 420, child: lista(true)),
                     const VerticalDivider(width: 1),
+                    // O detalhe rola sozinho: o controlador do cabeçalho que
+                    // encolhe fica só para a lista.
                     Expanded(
-                      child: selecionada == null
-                          ? const Center(child: Text('Escolhe uma compra.'))
-                          : DetalheCompra(
-                              key: ValueKey(selecionada.id),
-                              compra: selecionada,
-                            ),
+                      child: PrimaryScrollController.none(
+                        child: selecionada == null
+                            ? const Center(child: Text('Escolhe uma compra.'))
+                            : DetalheCompra(
+                                key: ValueKey(selecionada.id),
+                                compra: selecionada,
+                              ),
+                      ),
                     ),
                   ],
                 )

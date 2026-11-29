@@ -1,6 +1,7 @@
 import 'package:cabaz_mensal/core/tema.dart';
 import 'package:cabaz_mensal/features/importar_exportar/importar_exportar_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
@@ -92,6 +93,7 @@ class ShellScope extends InheritedWidget {
     super.key,
     required this.abrirMenu,
     this.irPainel,
+    this.importarTalao,
     this.faixa,
     required super.child,
   });
@@ -100,6 +102,10 @@ class ShellScope extends InheritedWidget {
 
   /// Botão para o Painel nas páginas sem barra inferior (só ecrã estreito).
   final VoidCallback? irPainel;
+
+  /// Abre os atalhos de importação (só ecrã estreito; no largo o botão está
+  /// no topo do menu fixo).
+  final VoidCallback? importarTalao;
 
   /// Faixa mostrada por baixo do título de cada página (sincronização).
   final Widget? faixa;
@@ -111,7 +117,21 @@ class ShellScope extends InheritedWidget {
   bool updateShouldNotify(ShellScope old) =>
       old.abrirMenu != abrirMenu ||
       old.irPainel != irPainel ||
+      old.importarTalao != importarTalao ||
       old.faixa != faixa;
+}
+
+/// "Importar talão" do Painel e do Histórico (decisão 0016, D2): abre os
+/// mesmos atalhos do menu. Null no ecrã largo e fora da [AppShell].
+Widget? botaoImportarTalao(BuildContext context) {
+  final abrir = ShellScope.of(context)?.importarTalao;
+  if (abrir == null) return null;
+  return FloatingActionButton.extended(
+    heroTag: null,
+    onPressed: abrir,
+    icon: const Icon(Icons.add),
+    label: const Text('Importar talão'),
+  );
 }
 
 /// Estrutura de navegação:
@@ -147,7 +167,7 @@ class _AppShellState extends State<AppShell> {
     context.go(destinos[indice].caminho);
   }
 
-  /// Atalhos do "+" para importar talões (Fase 12, D2).
+  /// Atalhos para importar talões (Fase 12, D2): menu e "Importar talão".
   Future<void> _abrirAtalhos() async {
     _chave.currentState?.closeDrawer();
     final caminho = await showModalBottomSheet<String>(
@@ -310,17 +330,12 @@ class _AppShellState extends State<AppShell> {
       body: ShellScope(
         abrirMenu: () => _chave.currentState?.openDrawer(),
         irPainel: noBarra < 0 ? () => _ir(0) : null,
+        importarTalao: _abrirAtalhos,
         faixa: widget.faixa,
         child: widget.child,
       ),
       // Importar e Definições só estão no menu ☰; aí a barra fica escondida
       // porque não tem nenhum destino para marcar como selecionado.
-      // O "+" fica por cima do meio da barra, fora das 4 posições: assim os
-      // nomes dos destinos cabem numa linha.
-      floatingActionButton: noBarra < 0
-          ? null
-          : _BotaoImportar(aoTocar: _abrirAtalhos),
-      floatingActionButtonLocation: const _CentroAcimaDaBarra(),
       bottomNavigationBar: noBarra < 0
           ? null
           : DecoratedBox(
@@ -346,58 +361,6 @@ class _AppShellState extends State<AppShell> {
   }
 }
 
-/// "+" redondo sobre o meio da barra inferior: abre os atalhos de importação.
-class _BotaoImportar extends StatelessWidget {
-  const _BotaoImportar({required this.aoTocar});
-
-  final VoidCallback aoTocar;
-
-  @override
-  Widget build(BuildContext context) {
-    final cores = CoresCabaz.of(context);
-    return Semantics(
-      button: true,
-      label: 'Importar talão',
-      onTap: aoTocar,
-      excludeSemantics: true,
-      child: Material(
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        elevation: 3,
-        child: Ink(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [cores.gradienteInicio, cores.gradienteFim],
-            ),
-          ),
-          child: InkWell(
-            onTap: aoTocar,
-            child: Icon(Icons.add, size: 30, color: cores.sobreGradiente),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Ao centro, 12 px acima da posição acoplada: entra só 16 px na barra e
-/// não tapa os ícones.
-class _CentroAcimaDaBarra extends FloatingActionButtonLocation {
-  const _CentroAcimaDaBarra();
-
-  @override
-  Offset getOffset(ScaffoldPrelayoutGeometry geometria) {
-    final acoplado = FloatingActionButtonLocation.centerDocked.getOffset(
-      geometria,
-    );
-    return acoplado.translate(0, -12);
-  }
-}
-
 /// Estrutura comum das páginas: cabeçalho azul (☰ em ecrã estreito, ações,
 /// título, filtros e pesquisa), corpo, FAB e rodapé.
 class Pagina extends StatefulWidget {
@@ -410,6 +373,7 @@ class Pagina extends StatefulWidget {
     this.pesquisa,
     this.botao,
     this.rodape,
+    this.encolheAoRolar = false,
   });
 
   final String titulo;
@@ -426,6 +390,10 @@ class Pagina extends StatefulWidget {
   /// Rodapé fixo; o botão flutuante fica sempre por cima dele.
   final Widget? rodape;
 
+  /// Listas compridas (Histórico, Artigos): o cabeçalho sai ao rolar para
+  /// baixo e volta logo ao rolar para cima, com os filtros.
+  final bool encolheAoRolar;
+
   /// Abaixo desta altura o cabeçalho rola com o conteúdo em vez de o esmagar
   /// (telemóvel deitado, teclado aberto).
   static const alturaMinima = 500.0;
@@ -438,6 +406,43 @@ class _PaginaState extends State<Pagina> {
   // Mantém o cabeçalho (e o foco da pesquisa) quando muda de fixo para a
   // rolar, por exemplo ao abrir o teclado.
   final _cabecalho = GlobalKey();
+
+  /// O botão flutuante esconde-se ao rolar para baixo e volta ao rolar
+  /// para cima: assim não tapa a última linha nem os botões.
+  bool _botaoEscondido = false;
+
+  bool _aoRolar(UserScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    final esconder = switch (n.direction) {
+      ScrollDirection.reverse => true,
+      ScrollDirection.forward => false,
+      ScrollDirection.idle => _botaoEscondido,
+    };
+    if (esconder != _botaoEscondido) {
+      setState(() => _botaoEscondido = esconder);
+    }
+    return false;
+  }
+
+  Widget? _botao(BuildContext context) {
+    final botao = widget.botao;
+    if (botao == null) return null;
+    final duracao = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 200);
+    return IgnorePointer(
+      ignoring: _botaoEscondido,
+      child: AnimatedSlide(
+        offset: _botaoEscondido ? const Offset(0, 2) : Offset.zero,
+        duration: duracao,
+        child: AnimatedOpacity(
+          opacity: _botaoEscondido ? 0 : 1,
+          duration: duracao,
+          child: botao,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -466,25 +471,32 @@ class _PaginaState extends State<Pagina> {
             ),
     );
     return Scaffold(
-      floatingActionButton: widget.botao,
+      floatingActionButton: _botao(context),
       bottomNavigationBar: widget.rodape,
       body: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
-        child: LayoutBuilder(
-          builder: (context, c) => c.maxHeight >= Pagina.alturaMinima
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    cabecalho,
-                    Expanded(child: corpo),
-                  ],
-                )
-              : NestedScrollView(
-                  headerSliverBuilder: (_, _) => [
-                    SliverToBoxAdapter(child: cabecalho),
-                  ],
-                  body: corpo,
-                ),
+        child: NotificationListener<UserScrollNotification>(
+          onNotification: _aoRolar,
+          child: LayoutBuilder(
+            builder: (context, c) =>
+                c.maxHeight >= Pagina.alturaMinima && !widget.encolheAoRolar
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      cabecalho,
+                      Expanded(child: corpo),
+                    ],
+                  )
+                : NestedScrollView(
+                    // Ao rolar para cima o cabeçalho volta primeiro, sem ter
+                    // de chegar ao topo da lista.
+                    floatHeaderSlivers: widget.encolheAoRolar,
+                    headerSliverBuilder: (_, _) => [
+                      SliverToBoxAdapter(child: cabecalho),
+                    ],
+                    body: corpo,
+                  ),
+          ),
         ),
       ),
     );
@@ -528,7 +540,7 @@ class CabecalhoPagina extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(16, linhaCima ? 4 : 16, 16, 16),
+          padding: EdgeInsets.fromLTRB(16, linhaCima ? 4 : 12, 16, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -569,14 +581,14 @@ class CabecalhoPagina extends StatelessWidget {
                   ),
                 ),
               Padding(
-                padding: EdgeInsets.only(top: linhaCima ? 8 : 0),
+                padding: EdgeInsets.only(top: linhaCima ? 4 : 0),
                 child: Semantics(
                   header: true,
                   child: Text(
                     titulo,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: tema.textTheme.headlineSmall?.copyWith(
+                    style: tema.textTheme.titleLarge?.copyWith(
                       color: cores.sobreGradiente,
                       fontWeight: FontWeight.bold,
                     ),

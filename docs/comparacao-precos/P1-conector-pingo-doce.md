@@ -1,6 +1,6 @@
 # Comparação de preços · P1 · Conector do Pingo Doce
 
-**Estado:** T1 a T4 feitas (2026-11-29); portão verificado, à espera da confirmação do utilizador. Uma migração (tabelas e agendamento), uma Edge Function e testes em Deno; sem mudanças na app Flutter. Depois de aprovado, as tarefas avançam sem pedir aprovação (decisão 0005).
+**Estado:** concluído (portão confirmado pelo utilizador a 2026-11-29; publicado). Uma migração (tabelas e agendamento), uma Edge Function e testes em Deno; sem mudanças na app Flutter. Depois de aprovado, as tarefas avançam sem pedir aprovação (decisão 0005).
 
 **Objetivo:** ter, no Supabase, o preço atual de uma lista de produtos do Pingo Doce, atualizado uma vez por dia por uma Edge Function, isolado do resto da app. A app ainda não mostra nada (isso é o P2).
 

@@ -255,6 +255,7 @@ class _ArtigosPageState extends ConsumerState<ArtigosPage> {
 
     return Pagina(
       titulo: 'Artigos e lojas',
+      encolheAoRolar: true,
       botao: !pronto
           ? null
           : FloatingActionButton.extended(
@@ -527,7 +528,7 @@ class _ArtigosPageState extends ConsumerState<ArtigosPage> {
         return ListTile(
           leading: CircleAvatar(
             radius: 10,
-            backgroundColor: corDeHex(l.cor) ?? Colors.grey,
+            backgroundColor: corDaLoja(l, cores),
           ),
           title: Text(
             l.nome,

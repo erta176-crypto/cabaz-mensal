@@ -39,6 +39,7 @@ class _PainelPageState extends ConsumerState<PainelPage> {
 
     return Pagina(
       titulo: 'Painel e estatísticas',
+      botao: botaoImportarTalao(context),
       filtros: [
         FiltroPilula<Periodo>(
           rotulo: 'Período',

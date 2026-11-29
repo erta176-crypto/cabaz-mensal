@@ -27,7 +27,12 @@ Origem: `prompt-aspeto-heroi-cor.md` (fora do repositório; maquete num artifact
 | D6 | Nada de `FittedBox`, `textScaler` limitado nem reticências em valores; com letra grande o layout passa a coluna ou mostra menos texto. Euros com `FontFeature.tabularFigures()`. |
 | D7 | Decisão nova `docs/decisions/0016-aspeto-heroi-com-cor.md` (completa a 0011 e revoga a D6 da Fase 6 quanto à altura do cabeçalho). |
 
-## A · Base comum [ ]
+## A · Base comum [x] (2026-11-29; verificação visual por fazer)
+- Feito: tokens no `CoresCabaz`/`Cores`; fundo `#F2F5FA`; cartões sem contorno, raio 16, sombra de elevação 1 pelo `CardTheme` (sem `CartaoCabaz`); cabeçalho com título 22 px e ☰ 36/48 px; `encolheAoRolar` no Histórico e em Artigos; "+" central retirado, `botaoImportarTalao` no Painel e Histórico (só ecrã estreito), botão flutuante escondido ao rolar para baixo; `corDaLoja` com a cor da cadeia pelo nome (também em Artigos → Lojas, onde era cinzento); `coresCategoria`; os verdes soltos da Lista passaram a `CoresCabaz.ok`. Decisão 0016.
+- Desvios do prompt: sombra por elevação em vez de duas `BoxShadow`; âmbar da categoria `#B06000` em vez de `#F29900` (2,3:1 contra o branco); o botão "Importar talão" não aparece no ecrã largo (lá está no topo do menu fixo).
+- Testes: `tema_test` (texto sobre o fundo, anel sobre o gradiente, cartões sem contorno), `graficos_test` (cor da cadeia pelo nome, cor guardada vence, categorias e contraste do realce nos dois temas), `shell_test` (botão só no Painel e Histórico, por cima da barra, atalhos, ecrã largo sem botão, cabeçalho que sai e volta, botão que se esconde e volta). `flutter test` 575 passam.
+- Mudam também pela base: Artigos, Definições, Importar e exportar, gaveta e Entrar (fundo, cartões, cabeçalho e ☰).
+
 - T1. Fundo `#F2F5FA`; cartões brancos sem contorno, com `sombraCartao` e raio 16, pelo `CardTheme` (e um `CartaoCabaz` em `lib/core/` só se a sombra não couber no `CardTheme`).
 - T2. Cabeçalho compacto: título 20–22 px numa linha, ☰ 36 px visível com área de toque de 48 px, filtros numa linha (`Wrap` só se não couberem). Histórico e Artigos: o cabeçalho encolhe ao rolar (`NestedScrollView`/`SliverAppBar` na `Pagina`), com os filtros acessíveis e sem conteúdo cortado.
 - T3. FAB (D2).

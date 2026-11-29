@@ -24,8 +24,12 @@ Widget _app(
           for (final d in destinos)
             GoRoute(
               path: d.caminho,
-              builder: (_, estado) => Pagina(
+              // Como nos ecrãs reais: só o Painel e o Histórico têm o botão.
+              builder: (contexto, estado) => Pagina(
                 titulo: d.rotuloCurto,
+                botao: d.caminho == '/painel' || d.caminho == '/historico'
+                    ? botaoImportarTalao(contexto)
+                    : null,
                 corpo: Text(
                   'pagina ${d.caminho}'
                   '${estado.uri.hasQuery ? '?${estado.uri.query}' : ''}',
@@ -79,32 +83,42 @@ void main() {
     });
   });
 
-  group('"+" para importar talões', () {
+  group('"Importar talão" (Painel e Histórico)', () {
+    final botao = find.widgetWithText(FloatingActionButton, 'Importar talão');
+
     Future<void> abrirFolha(WidgetTester tester) async {
-      await tester.tap(find.bySemanticsLabel('Importar talão'));
+      await tester.tap(find.text('Importar talão'));
       await tester.pumpAndSettle();
     }
 
-    testWidgets('telemóvel: "+" no meio da barra abre os atalhos', (
-      tester,
-    ) async {
+    testWidgets('telemóvel: no Painel e no Histórico, em baixo à direita, '
+        'por cima da barra; na Lista e em Artigos não', (tester) async {
       await _tamanho(tester, 400);
-      await tester.pumpWidget(_app('/lista'));
-      await tester.pumpAndSettle();
+      for (final caminho in ['/painel', '/historico']) {
+        await tester.pumpWidget(_app(caminho));
+        await tester.pumpAndSettle();
+        expect(botao, findsOneWidget, reason: caminho);
+        final r = tester.getRect(botao);
+        final barra = tester.getRect(find.byType(NavigationBar));
+        expect(r.right, greaterThan(300), reason: caminho);
+        expect(r.bottom, lessThanOrEqualTo(barra.top), reason: caminho);
+        expect(r.height, greaterThanOrEqualTo(48));
+      }
+      for (final caminho in ['/lista', '/artigos']) {
+        await tester.pumpWidget(_app(caminho));
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(FloatingActionButton),
+          findsNothing,
+          reason: caminho,
+        );
+      }
+    });
 
-      // Dois destinos de cada lado do "+".
-      final mais = tester.getCenter(find.bySemanticsLabel('Importar talão'));
-      expect(mais.dx, closeTo(200, 1));
-      Finder naBarra(String t) => find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text(t),
-      );
-      expect(tester.getCenter(naBarra('Lista')).dx, lessThan(mais.dx));
-      expect(tester.getCenter(naBarra('Histórico')).dx, greaterThan(mais.dx));
-      expect(
-        tester.getSize(find.bySemanticsLabel('Importar talão')).width,
-        greaterThanOrEqualTo(48),
-      );
+    testWidgets('telemóvel: abre os atalhos', (tester) async {
+      await _tamanho(tester, 400);
+      await tester.pumpWidget(_app('/painel'));
+      await tester.pumpAndSettle();
 
       await abrirFolha(tester);
       expect(find.text('Talão em PDF'), findsOneWidget);
@@ -137,7 +151,7 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       try {
         await _tamanho(tester, 400);
-        await tester.pumpWidget(_app('/lista'));
+        await tester.pumpWidget(_app('/historico'));
         await tester.pumpAndSettle();
         await abrirFolha(tester);
         expect(find.text('Talão em PDF'), findsOneWidget);
@@ -148,29 +162,27 @@ void main() {
       }
     });
 
-    testWidgets('ecrã largo: "Importar talão" no topo do menu', (tester) async {
+    testWidgets('ecrã largo: só no topo do menu, sem botão flutuante', (
+      tester,
+    ) async {
       await _tamanho(tester, 1200);
-      await tester.pumpWidget(_app('/lista'));
+      await tester.pumpWidget(_app('/painel'));
       await tester.pumpAndSettle();
       expect(find.byType(NavigationBar), findsNothing);
+      expect(botao, findsNothing);
       await abrirFolha(tester);
       await tester.tap(find.text('Talão em PDF'));
       await tester.pumpAndSettle();
       expect(find.text('pagina /importar?tipo=taloes'), findsOneWidget);
     });
 
-    testWidgets('telemóvel: o "+" fica ao centro, um pouco acima da barra', (
+    testWidgets('telemóvel: o "+" central da barra deixou de existir', (
       tester,
     ) async {
       await _tamanho(tester, 400);
       await tester.pumpWidget(_app('/lista'));
       await tester.pumpAndSettle();
-      final mais = tester.getRect(find.bySemanticsLabel('Importar talão'));
-      final barra = tester.getRect(find.byType(NavigationBar));
-      expect(mais.center.dx, closeTo(barra.center.dx, 1));
-      // Entra no máximo 16 px na barra: não tapa os ícones.
-      expect(mais.bottom, lessThanOrEqualTo(barra.top + 16));
-      expect(mais.bottom, greaterThan(barra.top));
+      expect(find.bySemanticsLabel('Importar talão'), findsNothing);
     });
 
     testWidgets('telemóvel: os 4 nomes da barra ficam numa só linha', (
@@ -195,7 +207,7 @@ void main() {
       expect(alturas, hasLength(1), reason: 'alturas: $alturas');
     });
 
-    testWidgets('telemóvel: os destinos à direita do "+" navegam', (
+    testWidgets('telemóvel: os destinos da direita da barra navegam', (
       tester,
     ) async {
       await _tamanho(tester, 400);
@@ -460,6 +472,8 @@ void main() {
       Widget? pesquisa,
       double letra = 1,
       double margemCima = 0,
+      bool encolhe = false,
+      Widget? botao,
     }) async {
       t.view.physicalSize = tamanho;
       t.view.devicePixelRatio = 1;
@@ -474,6 +488,8 @@ void main() {
             titulo: 'Histórico',
             filtros: filtros,
             pesquisa: pesquisa,
+            encolheAoRolar: encolhe,
+            botao: botao,
             corpo: ListView(
               children: [
                 for (var i = 0; i < 40; i++)
@@ -546,6 +562,54 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('Este mês'), findsOneWidget);
       expect(t.takeException(), isNull);
+    });
+
+    testWidgets('lista comprida: o cabeçalho sai ao rolar para baixo e volta '
+        'ao rolar para cima, sem chegar ao topo', (t) async {
+      await abrir(t, const Size(400, 800), filtros: pilulas, encolhe: true);
+      expect(find.text('Este mês'), findsOneWidget);
+      await t.drag(find.text('linha 3'), const Offset(0, -600));
+      await t.pumpAndSettle();
+      expect(find.text('Este mês'), findsNothing);
+      expect(find.text('linha 0'), findsNothing);
+
+      await t.drag(find.text('linha 15'), const Offset(0, 150));
+      await t.pumpAndSettle();
+      expect(find.text('Este mês'), findsOneWidget);
+      expect(find.text('linha 0'), findsNothing, reason: 'a lista não voltou');
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('o botão flutuante esconde-se ao rolar para baixo e volta ao '
+        'rolar para cima', (t) async {
+      var tocado = 0;
+      await abrir(
+        t,
+        const Size(400, 800),
+        botao: FloatingActionButton.extended(
+          onPressed: () => tocado++,
+          label: const Text('Importar talão'),
+        ),
+      );
+      IgnorePointer ignora() => t.widget<IgnorePointer>(
+        find
+            .ancestor(
+              of: find.byType(FloatingActionButton),
+              matching: find.byType(IgnorePointer),
+            )
+            .first,
+      );
+      expect(ignora().ignoring, isFalse);
+
+      await t.drag(find.text('linha 3'), const Offset(0, -300));
+      await t.pumpAndSettle();
+      expect(ignora().ignoring, isTrue);
+
+      await t.drag(find.text('linha 10'), const Offset(0, 100));
+      await t.pumpAndSettle();
+      expect(ignora().ignoring, isFalse);
+      await t.tap(find.text('Importar talão'));
+      expect(tocado, 1);
     });
 
     testWidgets('com pouca altura (deitado, teclado aberto): sem transbordos '

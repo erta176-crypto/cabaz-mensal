@@ -24,6 +24,27 @@ abstract final class Cores {
   static const contorno = Color(0xFFDDE3EA);
   static const pista = Color(0xFFE3E8EF);
 
+  // "Herói com cor" (decisão 0016): fundo cinzento-azulado por trás dos
+  // cartões brancos, sombra, divisor suave e o verde do anel sobre o azul.
+  static const fundoApp = Color(0xFFF2F5FA);
+  static const sombra = Color(0xFF101828);
+  static const divisorSuave = Color(0xFFEEF1F5);
+  static const anelOk = Color(0xFF7CF0A6);
+
+  // Lojas sem cor guardada (pelo nome).
+  static const lojaLidl = Color(0xFFF2B705);
+  static const lojaMercadona = Color(0xFF12A150);
+  static const lojaPingoDoce = Color(0xFFE8641B);
+  static const lojaIntermarche = Color(0xFFD6302A);
+
+  // Categorias: fundo do quadrado e realce (barras, faixas).
+  static const categoriaVerdeFundo = Color(0xFFE6F4EA);
+  static const categoriaVerde = Color(0xFF34A853);
+  static const categoriaAmbarFundo = Color(0xFFFDF1E1);
+  static const categoriaVermelhoFundo = Color(0xFFFCE8E6);
+  static const categoriaVermelho = Color(0xFFD6302A);
+  static const categoriaNeutroFundo = Color(0xFFEEF1F5);
+
   // Escuro.
   static const azulEscuroTema = Color(0xFFA8C7FA);
   static const sobreAzulEscuroTema = Color(0xFF062E6F);
@@ -50,7 +71,15 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     required this.pista,
     required this.fundoFiltro,
     required this.textoFiltro,
+    required this.fundo,
+    required this.sombraCartao,
+    required this.divisorSuave,
+    required this.anelOk,
   });
+
+  /// Raio dos cartões e dos cartões pequenos (KPIs).
+  static const raioCartao = 16.0;
+  static const raioKpi = 14.0;
 
   final Color gradienteInicio;
   final Color gradienteFim;
@@ -69,6 +98,22 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
   final Color fundoFiltro;
   final Color textoFiltro;
 
+  /// Fundo dos ecrãs, por trás dos cartões.
+  final Color fundo;
+
+  /// Cor da sombra dos cartões (o `CardTheme` usa-a com elevação 1).
+  final Color sombraCartao;
+
+  /// Divisor entre linhas dentro de um cartão.
+  final Color divisorSuave;
+
+  /// Progresso do anel e das barras sobre o gradiente (≥ 3:1).
+  final Color anelOk;
+
+  /// Fundos brancos translúcidos sobre o gradiente (botões, pista do anel).
+  Color get brancoSobreAzul16 => sobreGradiente.withValues(alpha: 0.16);
+  Color get brancoSobreAzul25 => sobreGradiente.withValues(alpha: 0.25);
+
   static const claro = CoresCabaz(
     gradienteInicio: Cores.azul,
     gradienteFim: Cores.azul2,
@@ -77,6 +122,10 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     pista: Cores.pista,
     fundoFiltro: Cores.fundo,
     textoFiltro: Cores.texto,
+    fundo: Cores.fundoApp,
+    sombraCartao: Cores.sombra,
+    divisorSuave: Cores.divisorSuave,
+    anelOk: Cores.anelOk,
   );
 
   static const escuro = CoresCabaz(
@@ -87,6 +136,10 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     pista: Cores.contornoEscuro,
     fundoFiltro: Cores.textoEscuro,
     textoFiltro: Cores.texto,
+    fundo: Cores.fundoEscuro,
+    sombraCartao: Color(0xFF000000),
+    divisorSuave: Cores.contornoEscuro,
+    anelOk: Cores.anelOk,
   );
 
   /// As cores do tema atual. Lança se o tema não as tiver (não falhar em
@@ -104,6 +157,10 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     Color? pista,
     Color? fundoFiltro,
     Color? textoFiltro,
+    Color? fundo,
+    Color? sombraCartao,
+    Color? divisorSuave,
+    Color? anelOk,
   }) => CoresCabaz(
     gradienteInicio: gradienteInicio ?? this.gradienteInicio,
     gradienteFim: gradienteFim ?? this.gradienteFim,
@@ -112,6 +169,10 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     pista: pista ?? this.pista,
     fundoFiltro: fundoFiltro ?? this.fundoFiltro,
     textoFiltro: textoFiltro ?? this.textoFiltro,
+    fundo: fundo ?? this.fundo,
+    sombraCartao: sombraCartao ?? this.sombraCartao,
+    divisorSuave: divisorSuave ?? this.divisorSuave,
+    anelOk: anelOk ?? this.anelOk,
   );
 
   @override
@@ -125,6 +186,10 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
       pista: Color.lerp(pista, other.pista, t)!,
       fundoFiltro: Color.lerp(fundoFiltro, other.fundoFiltro, t)!,
       textoFiltro: Color.lerp(textoFiltro, other.textoFiltro, t)!,
+      fundo: Color.lerp(fundo, other.fundo, t)!,
+      sombraCartao: Color.lerp(sombraCartao, other.sombraCartao, t)!,
+      divisorSuave: Color.lerp(divisorSuave, other.divisorSuave, t)!,
+      anelOk: Color.lerp(anelOk, other.anelOk, t)!,
     );
   }
 
@@ -137,7 +202,11 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
       other.ok == ok &&
       other.pista == pista &&
       other.fundoFiltro == fundoFiltro &&
-      other.textoFiltro == textoFiltro;
+      other.textoFiltro == textoFiltro &&
+      other.fundo == fundo &&
+      other.sombraCartao == sombraCartao &&
+      other.divisorSuave == divisorSuave &&
+      other.anelOk == anelOk;
 
   @override
   int get hashCode => Object.hash(
@@ -148,16 +217,24 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     pista,
     fundoFiltro,
     textoFiltro,
+    fundo,
+    sombraCartao,
+    divisorSuave,
+    anelOk,
   );
 }
 
-/// Botões sobre o gradiente (☰ e sol/lua): fundo branco a 16 %, raio 12,
-/// área de toque de 48 px.
+/// Botões sobre o gradiente (☰ e sol/lua): 36 px à vista, fundo branco a
+/// 16 %, raio 10, área de toque de 48 px.
 ButtonStyle estiloBotaoSobreGradiente(CoresCabaz cores) => IconButton.styleFrom(
   foregroundColor: cores.sobreGradiente,
-  backgroundColor: cores.sobreGradiente.withValues(alpha: 0.16),
-  minimumSize: const Size.square(48),
-  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  backgroundColor: cores.brancoSobreAzul16,
+  minimumSize: const Size.square(36),
+  fixedSize: const Size.square(36),
+  padding: EdgeInsets.zero,
+  iconSize: 20,
+  tapTargetSize: MaterialTapTargetSize.padded,
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
 );
 
 ColorScheme _esquema(Brightness b) {
@@ -236,7 +313,7 @@ ThemeData construirTema(Brightness brilho, {bool fontesGoogle = true}) {
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: esquema,
-    scaffoldBackgroundColor: esquema.surface,
+    scaffoldBackgroundColor: cores.fundo,
   );
 
   var texto = base.textTheme;
@@ -275,13 +352,16 @@ ThemeData construirTema(Brightness brilho, {bool fontesGoogle = true}) {
       titleTextStyle: texto.titleLarge?.copyWith(color: cores.sobreGradiente),
       systemOverlayStyle: SystemUiOverlayStyle.light,
     ),
+    // Cartões brancos sem contorno sobre o fundo cinzento: a sombra de
+    // elevação 1 marca o limite (decisão 0016).
     cardTheme: CardThemeData(
       color: superficieCartao,
-      elevation: 0,
+      elevation: 1,
+      shadowColor: cores.sombraCartao,
+      surfaceTintColor: Colors.transparent,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: esquema.outlineVariant),
+        borderRadius: BorderRadius.circular(CoresCabaz.raioCartao),
       ),
     ),
     dividerTheme: DividerThemeData(color: esquema.outlineVariant, space: 1),

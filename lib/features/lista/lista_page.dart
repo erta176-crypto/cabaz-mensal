@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/ficheiros/guardar_ficheiro.dart';
 import '../../core/formatos.dart';
+import '../../core/tema.dart';
 import '../../data/providers.dart';
 import '../../domain/estatisticas.dart';
 import '../../domain/modelos.dart';
@@ -473,7 +474,7 @@ class _LinhaSupermercado extends StatelessWidget {
     final (icone, cor) = switch (acao) {
       AcaoGesto.marcarComprado => (
         Icons.shopping_cart_checkout,
-        Colors.green.shade700,
+        CoresCabaz.of(context).ok,
       ),
       AcaoGesto.removerDaLista => (Icons.remove_circle_outline, cores.error),
       AcaoGesto.alterarQuantidade => (Icons.edit_outlined, cores.primary),
@@ -527,7 +528,7 @@ class _LinhaSupermercado extends StatelessWidget {
         onTap: () => aoGesto(prefs.tocar, l),
         leading: Icon(
           comprado ? Icons.check_circle : Icons.radio_button_unchecked,
-          color: comprado ? Colors.green.shade700 : cores.outline,
+          color: comprado ? CoresCabaz.of(context).ok : cores.outline,
         ),
         title: Text(
           l.artigo.nome,

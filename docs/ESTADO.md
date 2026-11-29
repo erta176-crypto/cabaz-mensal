@@ -3,11 +3,10 @@
 *Atualizado em 2026-11-29. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Comparação de preços · P1 · Conector do Pingo Doce:** T1 a T4 feitas; portão verificado, **à espera da confirmação do utilizador** (depois, push dos commits locais). O agendamento corre todos os dias desde 26/11; 12 produtos seguidos, todos com preço; decisão 0015. [`comparacao-precos/P1-conector-pingo-doce.md`](comparacao-precos/P1-conector-pingo-doce.md)
-
-**A seguir · Fase 17 · Aspeto "Herói com cor":** plano escrito ([`planning/fase-17.md`](planning/fase-17.md)); começa pelo bloco A (base comum) depois do portão do P1. Visto na inspeção: Lidl e Intermarché têm a mesma cor guardada (`#2a78d6`); mudar em Artigos → Lojas, se quiseres.
+**Fase 17 · Aspeto "Herói com cor":** bloco A (base comum) feito, falta vê-lo na web e no telemóvel; a seguir o bloco B (Painel). Decisão 0016. [`planning/fase-17.md`](planning/fase-17.md). Visto na inspeção: Lidl e Intermarché têm a mesma cor guardada (`#2a78d6`); mudar em Artigos → Lojas, se quiseres.
 
 ## Feito
+- **Comparação de preços · P1 · Conector do Pingo Doce:** concluído (portão a 2026-11-29, publicado). Agendamento diário desde 26/11; 12 produtos seguidos, todos com preço; decisão 0015. [`comparacao-precos/P1-conector-pingo-doce.md`](comparacao-precos/P1-conector-pingo-doce.md)
 - **Fase 16 · Leitor do Intermarché:** concluída (portão a 2026-11-25; [`planning/fase-16.md`](planning/fase-16.md)). Talões em papel do Intermarché por fotografia (feito com um só exemplo; casos por ver em `notas.md`).
 - **Fase 15 · Eliminar talão:** concluída (portão a 2026-11-25; [`planning/fase-15.md`](planning/fase-15.md)). "⋮ → Eliminar talão" no Histórico e no detalhe, com confirmação e "Anular" (só com rede); `compras.apagado_em` (migração aplicada) e todas as leituras sem as compras eliminadas. Fecha o pedido de 2026-11-25 (Fases 13 a 15).
 - **Fase 14 · Detalhe no Painel:** concluída (portão a 2026-11-25; [`planning/fase-14.md`](planning/fase-14.md)). Tocar numa loja, categoria, "Sem categoria" ou "Outras" abre a folha com os artigos (RPC `artigos_do_painel`, migração aplicada), com a soma igual à barra. A seguir, do mesmo pedido: Fase 15 (eliminar talão).
@@ -39,7 +38,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço.
 
 ## Próximo
-Confirmar o portão do P1 e fazer a Fase 17 (aspeto). Depois, escolher entre o P2 (ecrã Comparar) e um ponto de [`planning/notas.md`](planning/notas.md), por exemplo os diálogos da Fase 5 com o telemóvel deitado ou atualizar pacotes.
+Fase 17 (aspeto): blocos B, C e D e o portão. Depois, escolher entre o P2 (ecrã Comparar) e um ponto de [`planning/notas.md`](planning/notas.md), por exemplo os diálogos da Fase 5 com o telemóvel deitado ou atualizar pacotes.
 
 ## Pendentes sem fase
 - Ligar a "Leaked Password Protection" no Supabase (Authentication → Policies). É o único aviso que os advisors ainda dão.
