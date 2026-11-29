@@ -124,7 +124,7 @@
 
 Nunca `flutter test` no telemóvel, nunca `apply_migration` e nunca `git push`.
 
-### A · RPC `sugestao_lista` [ ]
+### A · RPC `sugestao_lista` [x] (2026-11-29; migração aplicada pelo utilizador e verificada pelo revisor)
 **Ficheiros:**
 - novo `supabase/migrations/20261201000000_fase19_sugestao_lista.sql`;
 - novo `supabase/verificacao/fase19.sql`;
@@ -135,7 +135,7 @@ Nunca `flutter test` no telemóvel, nunca `apply_migration` e nunca `git push`.
 
 - **Pré-requisito 0 (o utilizador):** eliminar no Histórico a compra da Lista de 23/10/2026 (Lidl, 3,38 €), com "⋮ → Eliminar talão". O revisor confirma no servidor que tem `apagado_em` preenchido antes da paragem do bloco A.
 
-- [x] T1 (código; à espera de aplicar). Migração com esta função. Usar este SQL como base; o executor só pode corrigir erros de sintaxe e tem de dizer porquê.
+- [x] T1. Migração com esta função. Usar este SQL como base; o executor só pode corrigir erros de sintaxe e tem de dizer porquê.
   ```sql
   -- Fase 19 · Sugestão da lista do mês pela média (decisão 0019).
   -- Só leitura; não altera tabelas nem outras funções.
@@ -202,15 +202,22 @@ Nunca `flutter test` no telemóvel, nunca `apply_migration` e nunca `git push`.
   grant execute on function public.sugestao_lista(date, integer, integer, integer) to authenticated;
   ```
   Se Q1 = B: trocar a linha `espera_talao` por `and c.origem = 'importacao'`.
-- [x] T2 (código; à espera de aplicar). `supabase/verificacao/fase19.sql`, só com leituras, que o utilizador corre no SQL Editor (lá não há `auth.uid()`, por isso a consulta repete a lógica com o `user_id` como literal a substituir, `'<USER_ID>'`; nunca o id real no repositório):
+- [x] T2. `supabase/verificacao/fase19.sql`, só com leituras, que o utilizador corre no SQL Editor (lá não há `auth.uid()`, por isso a consulta repete a lógica com o `user_id` como literal a substituir, `'<USER_ID>'`; nunca o id real no repositório):
   1. a consulta manual, com os mesmos filtros e sem passar pela função, para Leite meio-gordo 1 L, Pão de forma 14 cereais, Banana e Ananás em pedaços em sumo;
   2. os limites da janela para `p_hoje` = 2026-11-27, 2026-11-28 e 2026-12-01. Esperado: de 2026-07-01 a 2026-10-31, de 2026-08-01 a 2026-11-30 e de 2026-08-01 a 2026-11-30.
-- [x] T3 (código; à espera de aplicar). A decisão `0019-sugestao-lista.md`, com D1 a D11 e as respostas Q1 a Q5, no formato das outras decisões (Estado, Contexto, Decisão, Consequências).
+- [x] T3. A decisão `0019-sugestao-lista.md`, com D1 a D11 e as respostas Q1 a Q5, no formato das outras decisões (Estado, Contexto, Decisão, Consequências).
 - **Paragem do bloco A:** o executor entrega a migração. O utilizador aplica-a no SQL Editor. O revisor, com o MCP do Supabase:
   - confirma a função (`pg_proc`: `prosecdef = false` e `search_path=""`) e os grants;
   - compara o resultado da função, chamada como o utilizador (`set local role authenticated` e `request.jwt.claims` numa transação de leitura), com a consulta manual nos 4 artigos;
   - confirma os 41 artigos e a Banana em 1,641;
   - corre os advisors e escreve os valores aqui.
+  - **Verificado (2026-11-29):**
+    - função com `prosecdef = false`, `stable` e `search_path=""`; `authenticated` pode executar e `anon` não;
+    - compra de 23/10 com `apagado_em`;
+    - chamada como o utilizador, com `p_hoje` = 2026-11-29: 41 artigos, 4 com os 4 meses; Leite 4,5, Pão de forma 14 cereais 2,25, Banana 1,641 kg e Ananás 0,5 (3, 4, 3 e 2 meses; todos no Lidl), iguais à consulta manual;
+    - com `p_hoje` = 2026-11-27 (janela de julho a outubro): 37 artigos;
+    - outro utilizador: 0 linhas;
+    - advisors: sem avisos novos (segurança: só a "Leaked Password Protection", que já existia; desempenho: só o índice `lojas_user_id_atualizado_em_idx` por usar, que é informativo e não vem desta migração).
 
 ### B · Lógica e repositório (Dart, sem UI) [ ]
 **Ficheiros:**

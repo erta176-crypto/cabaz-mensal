@@ -1,6 +1,6 @@
 # 0019 · Sugestão da lista do mês pela média
 
-**Estado:** aprovada a 2026-11-29 (Fase 19, blocos A a D; plano em `planning/fase-19.md`, secções 1 e 2). O bloco A (RPC `sugestao_lista`) está entregue; a migração fica por aplicar.
+**Estado:** aprovada a 2026-11-29 (Fase 19, blocos A a D; plano em `planning/fase-19.md`, secções 1 e 2). A migração do bloco A (RPC `sugestao_lista`) foi aplicada e verificada a 2026-11-29.
 
 ## Contexto
 A Lista do mês é preenchida à mão, artigo a artigo. As compras de talão já têm a data e a quantidade de cada artigo, e os mesmos artigos repetem-se todos os meses com quantidades parecidas. Faltava uma forma de, com um toque, juntar à lista o que se costuma comprar, na quantidade média.
