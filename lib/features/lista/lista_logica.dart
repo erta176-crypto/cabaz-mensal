@@ -37,6 +37,14 @@ class GrupoLista {
   final List<LinhaLista> linhas;
 
   int get comprados => linhas.where((l) => l.item.comprado).length;
+
+  /// Os primeiros artigos pela ordem da lista: "Abacate · Banana · Cenoura ·
+  /// +8" (para o grupo fechado).
+  String previsao({int n = 3}) {
+    final nomes = [for (final l in linhas.take(n)) l.artigo.nome];
+    final resto = linhas.length - nomes.length;
+    return [...nomes, if (resto > 0) '+$resto'].join(' · ');
+  }
 }
 
 class SecaoLista {
@@ -66,6 +74,9 @@ class ListaMontada {
       .fold(0, (s, l) => s + (l.estimadoCent ?? 0));
 
   int get nComprados => linhas.where((l) => l.item.comprado).length;
+
+  /// Artigos incluídos na lista (o "N" de "X de N no carrinho").
+  int get nIncluidos => linhas.where((l) => l.item.incluido).length;
 }
 
 const semCategoria = '__sem__';

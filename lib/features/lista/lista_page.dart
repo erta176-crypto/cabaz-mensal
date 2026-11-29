@@ -193,6 +193,8 @@ class _ListaPageState extends ConsumerState<ListaPage> {
     return Pagina(
       titulo: 'Lista do mês',
       filtros: _menus(prefs, ativas, _guardarPrefs),
+      // No supermercado: quanto já está no carrinho e o estimado.
+      heroi: planear || lista.linhas.isEmpty ? null : _HeroiLista(lista: lista),
       acoes: [
         PopupMenuButton<bool>(
           tooltip: 'Partilhar lista',
@@ -315,7 +317,7 @@ class _Conteudo extends ConsumerWidget {
       if (variasLojas) {
         filhos.add(
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
             child: Row(
               children: [
                 CircleAvatar(
@@ -331,74 +333,102 @@ class _Conteudo extends ConsumerWidget {
       }
       for (final g in s.grupos) {
         final fechado = porCategoria && prefs.gruposFechados.contains(g.chave);
-        if (porCategoria) {
-          filhos.add(
-            _CabecalhoGrupo(
-              grupo: g,
-              fechado: fechado,
-              aoTocar: () => aoAlternarGrupo(g.chave),
-            ),
-          );
-        }
-        if (fechado) continue;
-        for (final l in g.linhas) {
-          filhos.add(
-            planear
-                ? _LinhaPlanear(
-                    linha: l,
-                    aoAlterarQtd: aoAlterarQtd,
-                    aoVer: aoVer,
-                  )
-                : _LinhaSupermercado(
-                    linha: l,
-                    prefs: prefs,
-                    aoGesto: aoGesto,
-                    aoAlterarQtd: aoAlterarQtd,
-                    aoVer: aoVer,
-                  ),
-          );
-        }
+        filhos.add(
+          _CartaoGrupo(
+            grupo: g,
+            // Sem organizar por categoria, o grupo não tem cabeçalho.
+            cabecalho: porCategoria,
+            fechado: fechado,
+            aoTocar: () => aoAlternarGrupo(g.chave),
+            linhas: [
+              if (!fechado)
+                for (final l in g.linhas)
+                  planear
+                      ? _LinhaPlanear(
+                          linha: l,
+                          aoAlterarQtd: aoAlterarQtd,
+                          aoVer: aoVer,
+                        )
+                      : _LinhaSupermercado(
+                          linha: l,
+                          prefs: prefs,
+                          aoGesto: aoGesto,
+                          aoAlterarQtd: aoAlterarQtd,
+                          aoVer: aoVer,
+                        ),
+            ],
+          ),
+        );
       }
     }
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 96),
-      children: filhos,
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+      itemCount: filhos.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
+      itemBuilder: (_, i) => filhos[i],
     );
   }
 }
 
-class _CabecalhoGrupo extends StatelessWidget {
-  const _CabecalhoGrupo({
+/// Grupo da lista num cartão: faixa de 4 px na cor da categoria, nome,
+/// "comprados/total" e, fechado, os primeiros artigos.
+class _CartaoGrupo extends StatelessWidget {
+  const _CartaoGrupo({
     required this.grupo,
+    required this.cabecalho,
     required this.fechado,
     required this.aoTocar,
+    required this.linhas,
   });
 
   final GrupoLista grupo;
+  final bool cabecalho;
   final bool fechado;
   final VoidCallback aoTocar;
+  final List<Widget> linhas;
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    return InkWell(
+    final cores = coresCategoria(
+      grupo.chave.endsWith('|$semCategoria') ? null : grupo.titulo,
+      tema.brightness,
+    );
+    final topo = InkWell(
       onTap: aoTocar,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 8, 6),
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
         child: Row(
           children: [
             Expanded(
-              child: Text(
-                grupo.titulo,
-                style: tema.textTheme.titleSmall?.copyWith(
-                  color: tema.colorScheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    grupo.titulo,
+                    style: tema.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (fechado)
+                    Text(
+                      grupo.previsao(),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: tema.textTheme.bodySmall?.copyWith(
+                        color: tema.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
               ),
             ),
+            const SizedBox(width: 8),
             Text(
               '${grupo.comprados}/${grupo.linhas.length}',
-              style: TextStyle(color: tema.colorScheme.onSurfaceVariant),
+              style: tema.textTheme.labelLarge?.copyWith(
+                color: tema.colorScheme.onSurfaceVariant,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
             Icon(
               fechado ? Icons.expand_more : Icons.expand_less,
@@ -407,6 +437,98 @@ class _CabecalhoGrupo extends StatelessWidget {
           ],
         ),
       ),
+    );
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [if (cabecalho) topo, ...linhas],
+          ),
+          if (cabecalho)
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: 4,
+              child: ColoredBox(color: cores.realce),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Progresso no cabeçalho azul: artigos no carrinho, estimado e a barra.
+class _HeroiLista extends StatelessWidget {
+  const _HeroiLista({required this.lista});
+
+  final ListaMontada lista;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final cores = CoresCabaz.of(context);
+    final branco = TextStyle(color: cores.sobreGradiente);
+    const tabular = [FontFeature.tabularFigures()];
+    final n = lista.nIncluidos;
+    final valor = tema.textTheme.headlineSmall
+        ?.merge(branco)
+        .copyWith(fontWeight: FontWeight.bold, fontFeatures: tabular);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 16,
+          runSpacing: 8,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'No carrinho',
+                  style: tema.textTheme.bodyMedium?.merge(branco),
+                ),
+                Text('${lista.nComprados} de $n', style: valor),
+                Text(
+                  formatarCent(lista.totalCarrinhoCent),
+                  style: tema.textTheme.bodySmall
+                      ?.merge(branco)
+                      .copyWith(fontFeatures: tabular),
+                ),
+              ],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Estimado',
+                  style: tema.textTheme.bodyMedium?.merge(branco),
+                ),
+                Text(formatarCent(lista.totalEstimadoCent), style: valor),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Semantics(
+          label: '${lista.nComprados} de $n artigos no carrinho',
+          excludeSemantics: true,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: LinearProgressIndicator(
+              value: n == 0 ? 0 : lista.nComprados / n,
+              minHeight: 6,
+              color: cores.anelOk,
+              backgroundColor: cores.brancoSobreAzul25,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -592,8 +714,9 @@ class _LinhaPlanear extends ConsumerWidget {
   }
 }
 
-/// Rodapé fixo: totais numa linha e, por baixo, os dois botões lado a lado
-/// (Adicionar artigo e Concluir compra). No modo Planear só há Adicionar.
+/// Rodapé fixo: a linha do orçamento e os dois botões lado a lado
+/// (Adicionar e Concluir compra), em coluna se não couberem com a letra
+/// atual. Os totais estão no cabeçalho. No modo Planear só há Adicionar.
 class _Rodape extends StatelessWidget {
   const _Rodape({
     required this.lista,
@@ -614,31 +737,20 @@ class _Rodape extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    Widget valor(String rotulo, int cent) => Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(
-            text: '$rotulo ',
-            style: TextStyle(color: tema.colorScheme.onSurfaceVariant),
-          ),
-          TextSpan(
-            text: formatarCent(cent),
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-        ],
-      ),
-    );
-    // Sem ícones e com pouca margem: os dois rótulos cabem numa linha
-    // mesmo num telemóvel de 360 dp; se não couberem, encolhem um pouco.
     const estilo = ButtonStyle(
-      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)),
-      minimumSize: WidgetStatePropertyAll(Size.fromHeight(44)),
+      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
+      minimumSize: WidgetStatePropertyAll(Size.fromHeight(48)),
     );
-    Widget rotulo(String t) => FittedBox(fit: BoxFit.scaleDown, child: Text(t));
-    final adicionar = FilledButton.tonal(
+    final adicionar = FilledButton.tonalIcon(
       style: estilo,
       onPressed: aoAdicionar,
-      child: rotulo('Adicionar artigo'),
+      icon: const Icon(Icons.add),
+      label: const Text('Adicionar'),
+    );
+    final concluir = FilledButton(
+      style: estilo,
+      onPressed: aoConcluir,
+      child: const Text('Concluir compra', textAlign: TextAlign.center),
     );
     return Material(
       color: tema.colorScheme.surfaceContainerLow,
@@ -660,37 +772,39 @@ class _Rodape extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (!planear) ...[
-                    Wrap(
-                      spacing: 20,
-                      runSpacing: 4,
-                      children: [
-                        valor('Estimado', lista.totalEstimadoCent),
-                        valor('No carrinho', lista.totalCarrinhoCent),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                  ],
                   ?_linhaOrcamento(
                     tema,
                     faltaOrcamentoCent,
                     lista.totalEstimadoCent,
                   ),
-                  Row(
-                    children: [
-                      Expanded(child: adicionar),
-                      if (!planear) ...[
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: FilledButton(
-                            style: estilo,
-                            onPressed: aoConcluir,
-                            child: rotulo('Concluir compra'),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                  if (planear)
+                    adicionar
+                  else
+                    LayoutBuilder(
+                      builder: (context, c) {
+                        // Lado a lado se "Concluir compra" couber numa linha
+                        // com a letra atual; senão um por baixo do outro.
+                        final escala = MediaQuery.textScalerOf(context);
+                        final ladoALado =
+                            (c.maxWidth - 12) / 2 >= escala.scale(150);
+                        return ladoALado
+                            ? Row(
+                                children: [
+                                  Expanded(child: adicionar),
+                                  const SizedBox(width: 12),
+                                  Expanded(child: concluir),
+                                ],
+                              )
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  concluir,
+                                  const SizedBox(height: 8),
+                                  adicionar,
+                                ],
+                              );
+                      },
+                    ),
                 ],
               ),
             ),

@@ -3,7 +3,7 @@
 *Atualizado em 2026-11-29. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Fase 17 · Aspeto "Herói com cor":** bloco A (base comum) feito e visto no telemóvel; bloco B (Painel) feito e visto no telemóvel; bloco C (Histórico) feito, por ver no telemóvel; a seguir o D (Lista). Decisão 0016. [`planning/fase-17.md`](planning/fase-17.md). Visto na inspeção: Lidl e Intermarché têm a mesma cor guardada (`#2a78d6`); mudar em Artigos → Lojas, se quiseres.
+**Fase 17 · Aspeto "Herói com cor":** bloco A (base comum) feito e visto no telemóvel; bloco B (Painel) feito e visto no telemóvel; bloco C (Histórico) feito e visto no telemóvel; bloco D (Lista) feito, por ver no telemóvel; a seguir o portão da fase. Decisão 0016. [`planning/fase-17.md`](planning/fase-17.md). Visto na inspeção: Lidl e Intermarché têm a mesma cor guardada (`#2a78d6`); mudar em Artigos → Lojas, se quiseres.
 
 ## Feito
 - **Comparação de preços · P1 · Conector do Pingo Doce:** concluído (portão a 2026-11-29, publicado). Agendamento diário desde 26/11; 12 produtos seguidos, todos com preço; decisão 0015. [`comparacao-precos/P1-conector-pingo-doce.md`](comparacao-precos/P1-conector-pingo-doce.md)

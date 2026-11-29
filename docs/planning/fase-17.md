@@ -48,7 +48,7 @@ Origem: `prompt-aspeto-heroi-cor.md` (fora do repositório; maquete num artifact
 - T4. "Por loja" em donut (92 px) com legenda; o toque abre o detalhe como hoje. T5. "Por categoria" com quadrado da categoria, barra de 5 px; o valor nunca parte.
 - Testes: anel (dentro, ultrapassado, sem orçamento); donut com 1 e 4 lojas.
 
-## C · Histórico [x] (2026-11-29; por ver no telemóvel)
+## C · Histórico [x] (2026-11-29; visto no telemóvel pelo utilizador)
 - Feito: `grafico_historico.dart` (`MiniGraficoMeses` no herói do cabeçalho, com os meses de `mesesDoGrafico` e os totais agrupados na app a partir das compras carregadas, sem RPC nova; `LogoLoja` de 34 px); um cartão por mês (`DecoratedSliver` com o cabeçalho "novembro" / "N compras" / total e as compras, divisor suave); linha com logótipo, loja, "22 nov. · <local sem a loja> · N art.", valor tabular e poupança "−X €" a verde só quando > 0; ⋮ mantido (D5); pesquisa atrás da lupa (fechar limpa a pesquisa); `localSemLoja`, `mesesDoGrafico`, `iniciaisLoja`, `textoSobre`; `CampoPesquisa.autofocus`.
 - Desvios: os cabeçalhos de mês deixaram de ficar fixos no topo ao rolar (agora são o topo de cada cartão); as iniciais do logótipo são letra grande (22 px negrito, basta 3:1), porque com o verde do Mercadona nem o branco nem o escuro chegam a 4,5:1; com letra acima de 115 % o logótipo mostra só a primeira inicial; as barras do mini-gráfico têm ≈ 27 px de largura (12 num telemóvel), abaixo dos 44 px — a lista dos meses continua a ser o caminho acessível.
 - Visto pelo caminho: `Scrollable.ensureVisible` dentro do cabeçalho que encolhe (`NestedScrollView`) anima também o scroll de fora e anula o da lista; usa-se `position.ensureVisible` só da lista.
@@ -60,7 +60,11 @@ Origem: `prompt-aspeto-heroi-cor.md` (fora do repositório; maquete num artifact
 - T4. Pesquisa atrás de uma lupa no cabeçalho (o comportamento não muda).
 - Testes: local sem o nome da loja; poupança só > 0; 3 linhas no máximo com letra a 130 %.
 
-## D · Lista do mês [ ]
+## D · Lista do mês [x] (2026-11-29; por ver no telemóvel)
+- Feito: `_HeroiLista` no cabeçalho (só no modo Supermercado: "No carrinho" "X de N" com o valor do carrinho, "Estimado" e barra de 6 px em `anelOk` sobre `brancoSobreAzul25`); os totais saíram do rodapé. `_CartaoGrupo`: cada grupo num cartão com faixa de 4 px no realce da categoria, nome, "comprados/total" e, fechado, a pré-visualização (`GrupoLista.previsao`: "Abacate · Banana · Cenoura · +8"); sem organizar por categoria, um cartão sem cabeçalho. Rodapé: "Adicionar" (tonal, com +) e "Concluir compra" a 48 px, lado a lado se couberem com a letra atual, senão em coluna; saiu o `FittedBox` que encolhia os rótulos; a linha do orçamento mantém-se. `ListaMontada.nIncluidos`.
+- Decisão de execução: a pré-visualização só aparece com o grupo fechado (aberto, os artigos estão por baixo).
+- Testes: `lista_test` (previsão; cabeçalho com "X de N", estimado, carrinho e progresso; Planear sem progresso; faixa da categoria e pré-visualização ao fechar; botões lado a lado com 48 px; letra ×2 a 360 px em coluna, sem `FittedBox`). `flutter test` 600 passam.
+
 - T1. Cabeçalho com "No carrinho X de N", "Estimado" e barra de progresso; os três filtros numa linha.
 - T2. Grupo em cartão com faixa de 4 px da categoria, contador e pré-visualização ("Abacate · Banana · +8"); expandir/recolher como hoje.
 - T3. Rodapé: "+ Adicionar" (tonal) e "Concluir compra" lado a lado, 48 px; com letra grande em coluna; linha curta do orçamento.

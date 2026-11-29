@@ -12,7 +12,9 @@ import 'package:cabaz_mensal/domain/preferencias.dart';
 import 'package:cabaz_mensal/domain/texto.dart';
 import 'package:cabaz_mensal/export/texto_lista.dart';
 import 'package:cabaz_mensal/features/lista/lista_logica.dart';
+import 'package:cabaz_mensal/features/estatisticas/cores.dart';
 import 'package:cabaz_mensal/features/lista/lista_page.dart';
+import 'package:cabaz_mensal/features/shell/shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -269,6 +271,32 @@ void main() {
     });
   });
 
+  test('previsão do grupo: os primeiros 3 e "+N"', () {
+    GrupoLista grupo(List<Artigo> artigos) => GrupoLista(
+      chave: 'l|c',
+      titulo: 'Fruta',
+      linhas: [
+        for (final a in artigos)
+          LinhaLista(
+            item: ItemLista(
+              id: a.id,
+              lojaId: 'l',
+              artigoId: a.id,
+              qtdPadrao: 1,
+              incluido: true,
+            ),
+            artigo: a,
+            precoCent: null,
+          ),
+      ],
+    );
+    expect(grupo(const [banana]).previsao(), 'Banana');
+    expect(
+      grupo(const [banana, maca, arroz, leite, banana]).previsao(),
+      'Banana · Maçã Fuji · Arroz · +2',
+    );
+  });
+
   test('pesquisa sem acentos nem maiúsculas, e por alias', () {
     expect(correspondeA('maca', ['Maçã Fuji']), isTrue);
     expect(correspondeA('MAÇÃ fuji', ['maca fuji']), isTrue);
@@ -348,7 +376,8 @@ void main() {
 
       await tester.tap(find.text('Fruta'));
       await tester.pumpAndSettle();
-      expect(find.text('Banana'), findsNothing);
+      // A linha sai; o nome fica só na pré-visualização do grupo fechado.
+      expect(find.widgetWithText(ListTile, 'Banana'), findsNothing);
       expect(prefs.atual.gruposFechados, {'lidl|fruta'});
 
       await tester.tap(find.text('Fruta'));
@@ -400,24 +429,109 @@ void main() {
       expect(lista.chamadas.last, 'incluido leite false');
     });
 
-    testWidgets('rodapé com os totais e Concluir compra', (tester) async {
+    testWidgets('cabeçalho com "X de N" no carrinho, estimado e progresso; '
+        'Concluir compra no rodapé', (tester) async {
       await abrir(tester);
       expect(find.text('Concluir compra'), findsOneWidget);
-      expect(find.textContaining('7,83'), findsOneWidget); // estimado
-      expect(find.textContaining('1,78'), findsWidgets); // carrinho
+      Finder noCabecalho(Finder f) =>
+          find.descendant(of: find.byType(CabecalhoPagina), matching: f);
+      expect(noCabecalho(find.text('No carrinho')), findsOneWidget);
+      expect(noCabecalho(find.textContaining('7,83')), findsOneWidget);
+      expect(noCabecalho(find.textContaining('1,78')), findsOneWidget);
+      final montada = montarLista(
+        lojas: const [lidl, pingo],
+        categorias: const [fruta, mercearia],
+        artigos: const [banana, maca, arroz, leite],
+        itens: itensBase(),
+        precos: precos,
+        preferencias: const Preferencias(lojaId: 'lidl'),
+      );
+      expect(
+        noCabecalho(
+          find.text('${montada.nComprados} de ${montada.nIncluidos}'),
+        ),
+        findsOneWidget,
+      );
+      final barra = tester.widget<LinearProgressIndicator>(
+        noCabecalho(find.byType(LinearProgressIndicator)),
+      );
+      expect(barra.value, montada.nComprados / montada.nIncluidos);
+      expect(barra.color, CoresCabaz.claro.anelOk);
     });
 
-    testWidgets(
-      'Adicionar artigo e Concluir compra lado a lado, sem se taparem',
-      (tester) async {
-        await abrir(tester);
-        final adicionar = tester.getRect(find.text('Adicionar artigo'));
-        final concluir = tester.getRect(find.text('Concluir compra'));
-        expect(adicionar.overlaps(concluir), isFalse);
-        expect(adicionar.center.dy, closeTo(concluir.center.dy, 1));
-        expect(find.byType(FloatingActionButton), findsNothing);
-      },
-    );
+    testWidgets('modo Planear: sem o progresso no cabeçalho', (tester) async {
+      prefs = _PreferenciasFalsas(
+        const Preferencias(lojaId: 'lidl', modo: ModoLista.planear),
+      );
+      await abrir(tester);
+      expect(find.text('No carrinho'), findsNothing);
+    });
+
+    testWidgets('grupos em cartões com a faixa da categoria; fechado mostra '
+        'os primeiros artigos', (tester) async {
+      await abrir(tester);
+      final faixa = tester.widget<ColoredBox>(
+        find
+            .descendant(
+              of: find.ancestor(
+                of: find.text('Fruta'),
+                matching: find.byType(Card),
+              ),
+              matching: find.byType(ColoredBox),
+            )
+            .last,
+      );
+      expect(faixa.color, coresCategoria('Fruta', Brightness.light).realce);
+      // Aberto: a Banana só aparece na sua linha.
+      expect(find.text('Banana'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Banana'), findsOneWidget);
+
+      await tester.tap(find.text('Fruta'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(ListTile, 'Banana'), findsNothing);
+      // Fechado: a pré-visualização (o grupo só tem a Banana).
+      expect(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('Fruta'),
+            matching: find.byType(Card),
+          ),
+          matching: find.text('Banana'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Adicionar e Concluir compra lado a lado, 48 px, sem se '
+        'taparem', (tester) async {
+      await abrir(tester);
+      final adicionar = tester.getRect(
+        find.widgetWithText(FilledButton, 'Adicionar'),
+      );
+      final concluir = tester.getRect(
+        find.widgetWithText(FilledButton, 'Concluir compra'),
+      );
+      expect(adicionar.overlaps(concluir), isFalse);
+      expect(adicionar.center.dy, closeTo(concluir.center.dy, 1));
+      expect(adicionar.height, greaterThanOrEqualTo(48));
+      expect(find.byType(FloatingActionButton), findsNothing);
+    });
+
+    testWidgets('letra ×2 a 360 px: os botões passam a coluna, sem '
+        'transbordos', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await abrir(tester, tamanho: const Size(360, 1400));
+      expect(tester.takeException(), isNull);
+      final adicionar = tester.getRect(
+        find.widgetWithText(FilledButton, 'Adicionar'),
+      );
+      final concluir = tester.getRect(
+        find.widgetWithText(FilledButton, 'Concluir compra'),
+      );
+      expect(adicionar.top, greaterThanOrEqualTo(concluir.bottom));
+      expect(find.byType(FittedBox), findsNothing);
+    });
 
     testWidgets('deitado com o teclado aberto (475×200): sem transbordos', (
       tester,
