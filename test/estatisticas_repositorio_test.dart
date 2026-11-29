@@ -309,6 +309,77 @@ void main() {
     });
   });
 
+  group('sugestaoLista', () {
+    Future<dynamic> nunca(String _, Map<String, dynamic> _) =>
+        Completer<dynamic>().future;
+
+    SupabaseEstatisticasRepository lento() => SupabaseEstatisticasRepository(
+      rpc: (n, p) => comRede(n, p),
+      lerLinhas: (_) => Completer<List<Map<String, dynamic>>>().future,
+      base: base,
+      limite: const Duration(milliseconds: 50),
+    );
+
+    test('chama sugestao_lista com p_hoje e lê as linhas', () async {
+      comRede = (nome, params) async {
+        chamadas.add((nome, params));
+        return [
+          {
+            'artigo_id': 'a1',
+            'loja_id': 'l1',
+            'meses_com_compra': 4,
+            'media': 2,
+          },
+          {
+            'artigo_id': 'a2',
+            'loja_id': 'l2',
+            'meses_com_compra': 3,
+            'media': 1.641,
+          },
+        ];
+      };
+      final r = await repo.sugestaoLista(hoje: DateTime(2026, 11, 29));
+      expect(chamadas.single.$1, 'sugestao_lista');
+      expect(chamadas.single.$2, {'p_hoje': '2026-11-29'});
+      expect(r, hasLength(2));
+      expect(r.first.artigoId, 'a1');
+      expect(r.first.meses, 4);
+      expect(r.first.media, 2.0);
+      expect(r.last.media, closeTo(1.641, 1e-9));
+    });
+
+    test('MediaCompra aceita a media como número ou texto', () {
+      final numero = MediaCompra.fromMap({
+        'artigo_id': 'a1',
+        'loja_id': 'l1',
+        'meses_com_compra': 2,
+        'media': 1.5,
+      });
+      expect(numero.media, 1.5);
+      final texto = MediaCompra.fromMap({
+        'artigo_id': 'a1',
+        'loja_id': 'l1',
+        'meses_com_compra': 2,
+        'media': '1.641',
+      });
+      expect(texto.media, closeTo(1.641, 1e-9));
+    });
+
+    test('sem resposta: ErroDados com a mensagem da sugestão', () async {
+      comRede = nunca;
+      await expectLater(
+        lento().sugestaoLista(hoje: DateTime(2026, 11, 29)),
+        throwsA(
+          isA<ErroDados>().having(
+            (e) => e.mensagem,
+            'mensagem',
+            'Sem rede: a sugestão precisa do servidor.',
+          ),
+        ),
+      );
+    });
+  });
+
   group('linhas', () {
     test('lê as linhas da compra', () async {
       final r = SupabaseEstatisticasRepository(

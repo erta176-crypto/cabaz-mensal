@@ -331,6 +331,9 @@ abstract interface class EstatisticasRepository {
     bool semCategoria = false,
     DateTime? hoje,
   });
+
+  /// Média de compra por artigo para sugerir a lista (só com rede).
+  Future<List<MediaCompra>> sugestaoLista({DateTime? hoje});
 }
 
 /// Erro de dados com mensagem pronta a mostrar ao utilizador.

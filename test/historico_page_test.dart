@@ -83,6 +83,10 @@ class _EstatisticasFalsas implements EstatisticasRepository {
     bool semCategoria = false,
     DateTime? hoje,
   }) => throw UnimplementedError();
+
+  @override
+  Future<List<MediaCompra>> sugestaoLista({DateTime? hoje}) =>
+      throw UnimplementedError();
 }
 
 /// Só o que o Histórico usa para eliminar e repor talões (Fase 15).

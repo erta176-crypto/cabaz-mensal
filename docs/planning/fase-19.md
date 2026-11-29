@@ -219,7 +219,7 @@ Nunca `flutter test` no telemóvel, nunca `apply_migration` e nunca `git push`.
     - outro utilizador: 0 linhas;
     - advisors: sem avisos novos (segurança: só a "Leaked Password Protection", que já existia; desempenho: só o índice `lojas_user_id_atualizado_em_idx` por usar, que é informativo e não vem desta migração).
 
-### B · Lógica e repositório (Dart, sem UI) [ ]
+### B · Lógica e repositório (Dart, sem UI) [x] (2026-11-29)
 **Ficheiros:**
 - `lib/domain/estatisticas.dart` (classe nova);
 - `lib/data/repositorios.dart` (método novo);

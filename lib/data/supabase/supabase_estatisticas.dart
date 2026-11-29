@@ -140,6 +140,18 @@ class SupabaseEstatisticasRepository implements EstatisticasRepository {
     return DetalhePainel.fromJson((resposta as Map).cast<String, dynamic>());
   }
 
+  @override
+  Future<List<MediaCompra>> sugestaoLista({DateTime? hoje}) async {
+    final resposta = await _comRede(
+      () => _rpc('sugestao_lista', {'p_hoje': dataIso(hoje ?? DateTime.now())}),
+      semRede: 'Sem rede: a sugestão precisa do servidor.',
+    );
+    return [
+      for (final m in resposta as List)
+        MediaCompra.fromMap((m as Map).cast<String, dynamic>()),
+    ];
+  }
+
   Future<T> _comRede<T>(
     Future<T> Function() f, {
     String semRede = _semRedeHistorico,

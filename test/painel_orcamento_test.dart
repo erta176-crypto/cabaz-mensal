@@ -61,6 +61,10 @@ class _Estatisticas implements EstatisticasRepository {
     bool semCategoria = false,
     DateTime? hoje,
   }) => throw UnimplementedError();
+
+  @override
+  Future<List<MediaCompra>> sugestaoLista({DateTime? hoje}) =>
+      throw UnimplementedError();
 }
 
 class _Orcamentos implements OrcamentosRepository {

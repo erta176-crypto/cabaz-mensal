@@ -296,6 +296,14 @@ final detalhePainelProvider = FutureProvider.autoDispose
       ),
     );
 
+/// Média de compra por artigo para sugerir a lista (só com rede; Fase 19).
+final sugestaoListaProvider = FutureProvider.autoDispose<List<MediaCompra>>(
+  (ref) => refazerQuandoVoltarARede(
+    ref,
+    ref.watch(estatisticasRepositoryProvider).sugestaoLista(),
+  ),
+);
+
 final orcamentosProvider = StreamProvider<List<Orcamento>>(
   (ref) => ref.watch(orcamentosRepositoryProvider).observar(),
 );

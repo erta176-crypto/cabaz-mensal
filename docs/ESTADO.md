@@ -3,7 +3,7 @@
 *Atualizado em 2026-11-29. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Fase 19 · Sugerir a lista do mês pela média:** plano aprovado a 2026-11-29 (Q1 A, Q2 A, Q3 A, Q4 B e Q5 A; [`planning/fase-19.md`](planning/fase-19.md)). **Bloco A feito:** RPC `sugestao_lista` aplicada e verificada no servidor (41 artigos; decisão 0019). **A seguir: o bloco B** (lógica e repositório, só Dart). Executa o DeepSeek V4.1 Flash e revê o Claude Opus, um bloco de cada vez.
+**Fase 19 · Sugerir a lista do mês pela média:** plano aprovado a 2026-11-29 (Q1 A, Q2 A, Q3 A, Q4 B e Q5 A; [`planning/fase-19.md`](planning/fase-19.md)). **Bloco A feito:** RPC `sugestao_lista` aplicada e verificada no servidor (41 artigos; decisão 0019). **Bloco B feito:** média de compra no `EstatisticasRepository` (`MediaCompra`), `sugestaoListaProvider` e `lib/features/lista/sugestao_logica.dart` (só Dart, sem UI). **A seguir: o bloco C** (botão e folha na Lista). Executa o DeepSeek V4.1 Flash e revê o Claude Opus, um bloco de cada vez.
 
 ## Feito
 - **Fase 18 · Mais lista, compras sem talão e preço por kg:** concluída (portão confirmado pelo utilizador a 2026-11-29; [`planning/fase-18.md`](planning/fase-18.md)). Título na linha do ☰ e Lista com cabeçalho que sai ao rolar; dica do gráfico sem cortes; compra da Lista à espera do talão, que o talão substitui (decisão 0017); preço por kg ou litro e tamanhos das embalagens (decisão 0018). No servidor, painel, histórico, resumo por loja e detalhe sem diferenças; advisors sem avisos novos de segurança.

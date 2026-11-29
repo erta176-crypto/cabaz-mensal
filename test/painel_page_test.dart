@@ -76,6 +76,10 @@ class _EstatisticasFalsas implements EstatisticasRepository {
     );
     return detalhe();
   }
+
+  @override
+  Future<List<MediaCompra>> sugestaoLista({DateTime? hoje}) =>
+      throw UnimplementedError();
 }
 
 void main() {

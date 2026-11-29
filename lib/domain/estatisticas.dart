@@ -38,6 +38,13 @@ typedef FiltroCompras = ({Periodo periodo, String? lojaId});
 
 int _int(Object? v) => (v as num).toInt();
 
+/// O PostgREST devolve `numeric` como número; aceita também texto.
+double _double(Object? v) => switch (v) {
+  num n => n.toDouble(),
+  String s => double.parse(s),
+  _ => throw FormatException('Número inválido: $v'),
+};
+
 class TotalMes {
   const TotalMes(this.mes, this.totalCent, this.nCompras);
 
@@ -398,6 +405,34 @@ List<DateTime> mesesDoGrafico(Periodo p, DateTime hoje) {
   final fim = DateTime(hoje.year, hoje.month);
   final n = min(12, (fim.year - de.year) * 12 + fim.month - de.month + 1);
   return [for (var i = n - 1; i >= 0; i--) DateTime(fim.year, fim.month - i)];
+}
+
+/// Média de compra de um artigo na janela da sugestão (RPC `sugestao_lista`).
+class MediaCompra {
+  const MediaCompra({
+    required this.artigoId,
+    required this.lojaId,
+    required this.meses,
+    required this.media,
+  });
+
+  final String artigoId;
+
+  /// Loja sugerida (a de mais compras na janela; empate: a mais recente).
+  final String lojaId;
+
+  /// Meses (de `p_meses`) em que o artigo foi comprado na janela.
+  final int meses;
+
+  /// Unidades ou quilos por mês, sem arredondar.
+  final double media;
+
+  factory MediaCompra.fromMap(Map<String, dynamic> m) => MediaCompra(
+    artigoId: m['artigo_id'] as String,
+    lojaId: m['loja_id'] as String,
+    meses: (m['meses_com_compra'] as num).toInt(),
+    media: _double(m['media']),
+  );
 }
 
 /// Um mês do Histórico: todas as compras; o número e o total só contam as
