@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/formatos.dart';
+import '../../core/tema.dart';
 import '../../data/providers.dart';
 import '../../data/repositorios.dart';
 import '../../domain/estatisticas.dart';
@@ -14,9 +15,13 @@ import '../shell/filtro_pilula.dart';
 import '../shell/shell.dart';
 import 'detalhe_compra.dart';
 import 'eliminar_talao.dart';
+import 'grafico_historico.dart';
 import 'pesquisa.dart';
 
-final _mes = DateFormat("MMMM 'de' y", 'pt_PT');
+final _mesAno = DateFormat("MMMM 'de' y", 'pt_PT');
+final _mesSo = DateFormat('MMMM', 'pt_PT');
+final _diaMes = DateFormat('d MMM', 'pt_PT');
+const _tabular = [FontFeature.tabularFigures()];
 
 /// Chave do histórico. Os ids dos artigos vão juntos num texto porque as
 /// listas não têm igualdade de valor.
@@ -56,6 +61,41 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
   String _pesquisa = '';
   Timer? _espera;
   String? _selecionada;
+
+  /// Pesquisa atrás da lupa do cabeçalho (fica aberta com texto).
+  bool _pesquisaAberta = false;
+
+  /// Mês tocado no mini-gráfico (null = o mês atual).
+  DateTime? _mesEscolhido;
+
+  /// Cabeçalho de cada mês na lista, para rolar até ele.
+  final _chavesMes = <DateTime, GlobalKey>{};
+
+  void _irParaMes(DateTime mes) {
+    setState(() => _mesEscolhido = mes);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final alvo = _chavesMes[mes]?.currentContext;
+      if (alvo == null || !alvo.mounted) return;
+      final duracao = MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 300);
+      // Só a lista: o Scrollable.ensureVisible mexe também no scroll de fora
+      // (o do cabeçalho que encolhe), e essa animação anula a da lista.
+      Scrollable.of(alvo).position.ensureVisible(
+        alvo.findRenderObject()!,
+        duration: duracao,
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  void _fecharPesquisa() {
+    _espera?.cancel();
+    setState(() {
+      _pesquisaAberta = false;
+      _pesquisa = '';
+    });
+  }
 
   @override
   void dispose() {
@@ -174,10 +214,34 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
         ?.where((c) => c.id == _selecionada)
         .firstOrNull;
 
+    final cores = CoresCabaz.of(context);
+    final hoje = DateTime.now();
+    final meses = mesesDoGrafico(_periodo, hoje);
+    final totais = {
+      for (final g in porMes(compras.value ?? const [])) g.mes: g.totalCent,
+    };
+
     return Pagina(
       titulo: 'Histórico',
       botao: botaoImportarTalao(context),
       encolheAoRolar: true,
+      acoes: [
+        IconButton(
+          icon: Icon(_pesquisaAberta ? Icons.search_off : Icons.search),
+          tooltip: _pesquisaAberta ? 'Fechar a pesquisa' : 'Pesquisar',
+          style: estiloBotaoSobreGradiente(cores),
+          onPressed: _pesquisaAberta
+              ? _fecharPesquisa
+              : () => setState(() => _pesquisaAberta = true),
+        ),
+      ],
+      heroi: compras.hasValue && meses.length > 1
+          ? MiniGraficoMeses(
+              meses: [for (final m in meses) (mes: m, cent: totais[m] ?? 0)],
+              selecionado: _mesEscolhido ?? DateTime(hoje.year, hoje.month),
+              aoTocar: _irParaMes,
+            )
+          : null,
       filtros: [
         FiltroPilula<Periodo>(
           rotulo: 'Período',
@@ -194,11 +258,14 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
           aoMudar: (id) => setState(() => _lojaId = id),
         ),
       ],
-      pesquisa: CampoPesquisa(
-        dica: 'Artigo ou texto do talão',
-        aoEscrever: _escrever,
-        aoSubmeter: _submeter,
-      ),
+      pesquisa: _pesquisaAberta
+          ? CampoPesquisa(
+              dica: 'Artigo ou texto do talão',
+              aoEscrever: _escrever,
+              aoSubmeter: _submeter,
+              autofocus: true,
+            )
+          : null,
       // Duas colunas só se couberem a lista (420) e o detalhe (320): não
       // basta o ecrã ser largo, o menu fixo também ocupa largura.
       corpo: LayoutBuilder(
@@ -245,102 +312,206 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
       );
     }
     final tema = Theme.of(context);
+    final cores = CoresCabaz.of(context);
     final porId = {for (final l in lojas) l.id: l};
+    final esteAno = DateTime.now().year;
 
+    // Um cartão por mês: cabeçalho (mês, nº de compras e total) e as
+    // compras, separadas por um divisor suave.
     return CustomScrollView(
       slivers: [
-        for (final g in porMes(compras)) ...[
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: _Cabecalho(
-              '${_mes.format(g.mes)} · ${g.compras.length} '
-              '${g.compras.length == 1 ? 'compra' : 'compras'} · '
-              '${formatarCent(g.totalCent)}',
-              tema,
+        const SliverToBoxAdapter(child: SizedBox(height: 12)),
+        for (final g in porMes(compras))
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            sliver: DecoratedSliver(
+              decoration: BoxDecoration(
+                color: tema.colorScheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(CoresCabaz.raioCartao),
+                boxShadow: [
+                  BoxShadow(
+                    color: cores.sombraCartao.withValues(alpha: 0.08),
+                    offset: const Offset(0, 1),
+                    blurRadius: 3,
+                  ),
+                  BoxShadow(
+                    color: cores.sombraCartao.withValues(alpha: 0.06),
+                    offset: const Offset(0, 1),
+                    blurRadius: 2,
+                  ),
+                ],
+              ),
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: KeyedSubtree(
+                      key: _chavesMes.putIfAbsent(g.mes, GlobalKey.new),
+                      child: _cabecalhoMes(g, esteAno),
+                    ),
+                  ),
+                  SliverList.separated(
+                    itemCount: g.compras.length,
+                    separatorBuilder: (_, _) => Divider(
+                      height: 1,
+                      indent: 12 + LogoLoja.tamanho + 12,
+                      color: cores.divisorSuave,
+                    ),
+                    itemBuilder: (_, i) => _linhaCompra(
+                      g.compras[i],
+                      porId[g.compras[i].lojaId],
+                      largo,
+                    ),
+                  ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 4)),
+                ],
+              ),
             ),
           ),
-          SliverList.list(
-            children: [
-              for (final c in g.compras)
-                _linhaCompra(c, porId[c.lojaId], largo),
-            ],
-          ),
-        ],
+        // Espaço para o botão flutuante não tapar a última compra.
+        const SliverToBoxAdapter(child: SizedBox(height: 88)),
       ],
     );
   }
 
-  Widget _linhaCompra(CompraResumo c, Loja? loja, bool largo) {
-    final esquema = Theme.of(context).colorScheme;
-    return ListTile(
-      selected: largo && c.id == _selecionada,
-      leading: CircleAvatar(
-        radius: 6,
-        backgroundColor: loja == null
-            ? esquema.primary
-            : corDaLoja(loja, esquema),
-      ),
-      title: Text([loja?.nome ?? 'Loja apagada', ?c.local].join(' · ')),
-      subtitle: Text(
-        '${formatarData(c.data)} · ${c.nLinhas} artigos'
-        '${c.poupancaCent > 0 ? ' · poupou ${formatarCent(c.poupancaCent)}' : ''}',
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (c.rever)
-            Tooltip(
-              message: avisoRever,
-              child: Icon(Icons.error_outline, color: esquema.error),
+  Widget _cabecalhoMes(
+    ({DateTime mes, List<CompraResumo> compras, int totalCent}) g,
+    int esteAno,
+  ) {
+    final tema = Theme.of(context);
+    final n = g.compras.length;
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    (g.mes.year == esteAno ? _mesSo : _mesAno).format(g.mes),
+                    style: tema.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    '$n ${n == 1 ? 'compra' : 'compras'}',
+                    style: tema.textTheme.bodySmall?.copyWith(
+                      color: tema.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          const SizedBox(width: 4),
-          Text(formatarCent(c.totalCent)),
-          MenuTalao(aoEliminar: () => _eliminar(c, loja)),
-        ],
+            const SizedBox(width: 8),
+            Text(
+              formatarCent(g.totalCent),
+              style: tema.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                fontFeatures: _tabular,
+              ),
+            ),
+          ],
+        ),
       ),
-      onTap: () async {
-        if (largo) {
-          setState(() => _selecionada = c.id);
-          return;
-        }
-        // O detalhe devolve true quando o talão foi confirmado para eliminar.
-        final eliminar = await Navigator.of(context).push<bool>(
-          MaterialPageRoute(builder: (_) => DetalheCompraPage(compra: c)),
-        );
-        if (eliminar == true && mounted) {
-          await _eliminar(c, loja, confirmado: true);
-        }
-      },
     );
   }
-}
 
-/// Cabeçalho do mês, fixo no topo enquanto se percorre esse mês.
-class _Cabecalho extends SliverPersistentHeaderDelegate {
-  _Cabecalho(this.texto, this.tema);
-
-  final String texto;
-  final ThemeData tema;
-
-  @override
-  double get minExtent => 40;
-  @override
-  double get maxExtent => 40;
-
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlaps) =>
-      Container(
-        color: tema.colorScheme.surfaceContainerHighest,
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Text(
-          texto,
-          style: tema.textTheme.titleSmall,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+  Widget _linhaCompra(CompraResumo c, Loja? loja, bool largo) {
+    final tema = Theme.of(context);
+    final esquema = tema.colorScheme;
+    final nomeLoja = loja?.nome ?? 'Loja apagada';
+    final local = localSemLoja(c.local, nomeLoja);
+    final selecionada = largo && c.id == _selecionada;
+    return Material(
+      color: selecionada ? esquema.secondaryContainer : Colors.transparent,
+      child: InkWell(
+        onTap: () => _abrir(c, loja, largo),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 0, 10),
+          child: Row(
+            children: [
+              LogoLoja(
+                nome: nomeLoja,
+                cor: loja == null ? esquema.primary : corDaLoja(loja, esquema),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      nomeLoja,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tema.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      [
+                        _diaMes.format(c.data),
+                        ?local,
+                        '${c.nLinhas} art.',
+                      ].join(' · '),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: tema.textTheme.bodySmall?.copyWith(
+                        color: esquema.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (c.rever)
+                Tooltip(
+                  message: avisoRever,
+                  child: Icon(Icons.error_outline, color: esquema.error),
+                ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    formatarCent(c.totalCent),
+                    style: tema.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      fontFeatures: _tabular,
+                    ),
+                  ),
+                  if (c.poupancaCent > 0)
+                    Text(
+                      '−${formatarCent(c.poupancaCent)}',
+                      semanticsLabel: 'poupou ${formatarCent(c.poupancaCent)}',
+                      style: tema.textTheme.labelSmall?.copyWith(
+                        color: CoresCabaz.of(context).ok,
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: _tabular,
+                      ),
+                    ),
+                ],
+              ),
+              MenuTalao(aoEliminar: () => _eliminar(c, loja)),
+            ],
+          ),
         ),
-      );
+      ),
+    );
+  }
 
-  @override
-  bool shouldRebuild(_Cabecalho old) => old.texto != texto || old.tema != tema;
+  Future<void> _abrir(CompraResumo c, Loja? loja, bool largo) async {
+    if (largo) {
+      setState(() => _selecionada = c.id);
+      return;
+    }
+    // O detalhe devolve true quando o talão foi confirmado para eliminar.
+    final eliminar = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => DetalheCompraPage(compra: c)),
+    );
+    if (eliminar == true && mounted) {
+      await _eliminar(c, loja, confirmado: true);
+    }
+  }
 }

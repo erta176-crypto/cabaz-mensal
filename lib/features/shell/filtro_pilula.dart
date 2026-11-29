@@ -92,11 +92,15 @@ class CampoPesquisa extends StatelessWidget {
     required this.dica,
     required this.aoEscrever,
     this.aoSubmeter,
+    this.autofocus = false,
   });
 
   final String dica;
   final ValueChanged<String> aoEscrever;
   final ValueChanged<String>? aoSubmeter;
+
+  /// Abre já com o teclado (pesquisa atrás de uma lupa).
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -106,6 +110,7 @@ class CampoPesquisa extends StatelessWidget {
       borderSide: BorderSide.none,
     );
     return TextField(
+      autofocus: autofocus,
       style: TextStyle(color: cores.textoFiltro),
       cursorColor: cores.gradienteInicio,
       decoration: InputDecoration(

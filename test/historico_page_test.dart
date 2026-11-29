@@ -5,7 +5,10 @@ import 'package:cabaz_mensal/data/repositorios.dart';
 import 'package:cabaz_mensal/domain/estatisticas.dart';
 import 'package:cabaz_mensal/domain/modelos.dart';
 import 'package:cabaz_mensal/features/historico/detalhe_compra.dart';
+import 'package:cabaz_mensal/features/historico/grafico_historico.dart';
 import 'package:cabaz_mensal/features/historico/historico_page.dart';
+import 'package:cabaz_mensal/features/shell/shell.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,17 +22,24 @@ const _artigos = [
   Artigo(id: 'm1', nome: 'Maçã', categoriaId: null, unidade: Unidade.kg),
 ];
 
-CompraResumo _compra(String id, String loja, DateTime data, int cent) =>
-    CompraResumo(
-      id: id,
-      lojaId: loja,
-      data: data,
-      totalCent: cent,
-      poupancaCent: 0,
-      origem: 'talao',
-      rever: false,
-      nLinhas: 3,
-    );
+CompraResumo _compra(
+  String id,
+  String loja,
+  DateTime data,
+  int cent, {
+  String? local,
+  int poupanca = 0,
+}) => CompraResumo(
+  id: id,
+  lojaId: loja,
+  data: data,
+  local: local,
+  totalCent: cent,
+  poupancaCent: poupanca,
+  origem: 'talao',
+  rever: false,
+  nLinhas: 3,
+);
 
 final _compras = [
   _compra('c1', 'l1', DateTime(2026, 10, 20), 4000),
@@ -107,10 +117,13 @@ void main() {
     double altura = 1600,
     double menu = 0,
     _Dados? dados,
+    double letra = 1,
   }) async {
     t.view.physicalSize = Size(largura, altura);
     t.view.devicePixelRatio = 1;
+    t.platformDispatcher.textScaleFactorTestValue = letra;
     addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     await t.pumpWidget(
       ProviderScope(
         overrides: [
@@ -142,20 +155,57 @@ void main() {
       periodo: Periodo.ultimos12Meses,
       lojaId: null,
     ));
+    // Cabeçalho do mês num cartão: mês (sem o ano, se é este ano), nº de
+    // compras por baixo e o total à direita.
+    Finder cartaoDoMes(String mes) =>
+        find.ancestor(of: find.text(mes), matching: find.byType(Row));
+    final mesOutubro = DateTime.now().year == 2026
+        ? 'outubro'
+        : 'outubro de 2026';
+    final mesSetembro = DateTime.now().year == 2026
+        ? 'setembro'
+        : 'setembro de 2026';
     expect(
-      find.text('outubro de 2026 · 2 compras · ${formatarCent(5500)}'),
+      find.descendant(
+        of: cartaoDoMes(mesOutubro).first,
+        matching: find.text(formatarCent(5500)),
+      ),
       findsOneWidget,
     );
-    expect(
-      find.text('setembro de 2026 · 1 compra · ${formatarCent(2000)}'),
-      findsOneWidget,
-    );
+    expect(find.text('2 compras'), findsOneWidget);
+    expect(find.text(mesSetembro), findsOneWidget);
+    expect(find.text('1 compra'), findsOneWidget);
     expect(find.text('Lidl'), findsWidgets);
+  });
+
+  Future<void> abrirPesquisa(WidgetTester t) async {
+    await t.tap(find.byTooltip('Pesquisar'));
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('a pesquisa está atrás da lupa; fechar limpa a pesquisa', (
+    t,
+  ) async {
+    final repo = _EstatisticasFalsas(() async => _compras);
+    await abrir(t, repo);
+    expect(find.byType(TextField), findsNothing);
+    await abrirPesquisa(t);
+    expect(find.byType(TextField), findsOneWidget);
+    await t.enterText(find.byType(TextField), 'maca');
+    await t.testTextInput.receiveAction(TextInputAction.search);
+    await t.pumpAndSettle();
+    expect(repo.pedidos.last.texto, 'maca');
+
+    await t.tap(find.byTooltip('Fechar a pesquisa'));
+    await t.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    expect(repo.pedidos.last.texto, isNull);
   });
 
   testWidgets('escrever "maca" e esperar 400 ms envia o id da Maçã', (t) async {
     final repo = _EstatisticasFalsas(() async => _compras);
     await abrir(t, repo);
+    await abrirPesquisa(t);
     await t.enterText(find.byType(TextField), 'maca');
     await t.pump(const Duration(milliseconds: 300));
     expect(repo.pedidos, hasLength(1));
@@ -169,6 +219,7 @@ void main() {
     final repo = _EstatisticasFalsas(() async => const []);
     await abrir(t, repo);
     expect(find.text('Não há compras neste período.'), findsOneWidget);
+    await abrirPesquisa(t);
     await t.enterText(find.byType(TextField), 'xyz');
     await t.testTextInput.receiveAction(TextInputAction.search);
     await t.pumpAndSettle();
@@ -217,6 +268,102 @@ void main() {
       altura: 200,
     );
     expect(t.takeException(), isNull);
+  });
+
+  group('linha da compra', () {
+    final compras = [
+      _compra(
+        'p1',
+        'l1',
+        DateTime(2026, 10, 22),
+        4560,
+        local: 'Continente Entroncamento Lameira',
+        poupanca: 400,
+      ),
+      _compra('p2', 'l2', DateTime(2026, 10, 5), 1500, local: 'Tomar'),
+    ];
+
+    testWidgets('loja no título sem a repetir no local; poupança só > 0', (
+      t,
+    ) async {
+      await abrir(t, _EstatisticasFalsas(() async => compras));
+      expect(find.text('Continente'), findsOneWidget);
+      expect(find.textContaining('Continente Entroncamento'), findsNothing);
+      expect(
+        find.text(
+          '${DateFormat('d MMM', 'pt_PT').format(DateTime(2026, 10, 22))} · '
+          'Entroncamento Lameira · 3 art.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('−${formatarCent(400)}'), findsOneWidget);
+      expect(find.textContaining('−'), findsOneWidget);
+      // Logótipo com as iniciais.
+      expect(find.text('Co'), findsOneWidget);
+      expect(find.text('Li'), findsOneWidget);
+    });
+
+    testWidgets('letra a 130 % a 360 px: cada compra em 3 linhas no máximo', (
+      t,
+    ) async {
+      await abrir(
+        t,
+        _EstatisticasFalsas(() async => compras),
+        largura: 360,
+        letra: 1.3,
+      );
+      expect(t.takeException(), isNull);
+      final titulo = find.text('Continente');
+      final subtitulo = find.textContaining('Entroncamento Lameira');
+      final linha = t.getSize(titulo).height;
+      final total = t.getBottomLeft(subtitulo).dy - t.getTopLeft(titulo).dy;
+      // O subtítulo tem letra mais pequena: 3 linhas do título é o limite.
+      expect(total, lessThanOrEqualTo(linha * 3 + 1));
+    });
+  });
+
+  testWidgets('mini-gráfico dos meses no cabeçalho; tocar num mês rola até '
+      'ele', (t) async {
+    final hoje = DateTime.now();
+    final muitas = [
+      for (var m = 0; m < 12; m++)
+        for (var d = 0; d < 6; d++)
+          _compra(
+            'm$m-$d',
+            'l1',
+            DateTime(hoje.year, hoje.month - m, 20 - d),
+            1000 + m,
+          ),
+    ];
+    await abrir(t, _EstatisticasFalsas(() async => muitas), altura: 800);
+    expect(
+      find.descendant(
+        of: find.byType(CabecalhoPagina),
+        matching: find.byType(MiniGraficoMeses),
+      ),
+      findsOneWidget,
+    );
+    final antigo = DateTime(hoje.year, hoje.month - 11);
+    final nome = DateFormat(
+      antigo.year == hoje.year ? 'MMMM' : "MMMM 'de' y",
+      'pt_PT',
+    ).format(antigo);
+    // O cabeçalho do mês mais antigo está fora do ecrã.
+    expect(find.text(nome).hitTestable(), findsNothing);
+
+    await t.tap(
+      find.bySemanticsLabel(
+        RegExp('^${DateFormat("MMMM 'de' y", 'pt_PT').format(antigo)}: '),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text(nome).hitTestable(), findsOneWidget);
+
+    // Ao rolar para cima o cabeçalho volta, com o mês tocado a branco.
+    await t.drag(find.text(nome), const Offset(0, 200));
+    await t.pumpAndSettle();
+    final barra = t.widget<MiniGraficoMeses>(find.byType(MiniGraficoMeses));
+    expect(barra.selecionado, antigo);
   });
 
   testWidgets('erro sem rede mostra a mensagem', (t) async {

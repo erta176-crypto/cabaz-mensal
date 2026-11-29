@@ -20,6 +20,8 @@ Opção B, com as cores da 0011 (que continua em vigor).
 - Nada de encolher texto para caber; euros com algarismos tabulares.
 - Painel (bloco B): o total sai do cartão "Total gasto" para o herói do cabeçalho, com o anel do orçamento (`CircularProgressIndicator` do SDK). O anel ultrapassado usa `anelPassou` (`#FFCDC7`): o vermelho do tema não se vê sobre o azul. "Por loja" passa a donut (`CustomPainter`) e "Por categoria" a linhas com o quadrado da categoria; as `BarrasHorizontais` deixam de existir. Com letra acima de 130 % o donut mostra só o número de lojas (o leitor de ecrã lê "N lojas"). Lado a lado, "Por loja" e "Por categoria" deixam de ter a mesma altura (o donut escolhe o arranjo pela largura e o `LayoutBuilder` não dá alturas intrínsecas).
 
+- Histórico (bloco C): mini-gráfico dos meses no cabeçalho (totais agrupados na app; tocar rola até ao mês), um cartão por mês e linha com o logótipo da loja (iniciais em letra grande, ≥ 3:1). Os cabeçalhos de mês deixam de ficar fixos no topo. A pesquisa passa para uma lupa; fechar limpa a pesquisa.
+
 ## Consequências
 - `test/tema_test.dart` verifica também o texto sobre o `fundo` (≥ 4,5:1) e o anel sobre o gradiente (≥ 3:1); `graficos_test.dart` verifica o realce das categorias contra o cartão (≥ 3:1) nos dois temas.
 - O âmbar (`tertiary`) dá 4,25:1 sobre o `fundo` cinzento: só deve aparecer como texto dentro de cartões.

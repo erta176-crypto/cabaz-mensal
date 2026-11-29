@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../../core/tema.dart';
@@ -28,6 +30,36 @@ Color? _corPeloNome(String nome) {
   if (n.contains('pingo doce')) return Cores.lojaPingoDoce;
   if (n.contains('intermarch')) return Cores.lojaIntermarche;
   return null;
+}
+
+/// Texto sobre uma cor de loja: branco ou o texto escuro do tema, o que
+/// tiver mais contraste (≥ 3:1 com as cores das cadeias; é para letra
+/// grande, como as iniciais do logótipo).
+Color textoSobre(Color fundo) {
+  double contraste(Color a, Color b) {
+    final (la, lb) = (a.computeLuminance(), b.computeLuminance());
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05);
+  }
+
+  const branco = Color(0xFFFFFFFF);
+  return contraste(branco, fundo) >= contraste(Cores.texto, fundo)
+      ? branco
+      : Cores.texto;
+}
+
+/// Iniciais para o logótipo da loja: "Pingo Doce" → "PD", "E.Leclerc" →
+/// "EL", "Lidl" → "Li".
+String iniciaisLoja(String nome) {
+  final palavras = [
+    for (final p in nome.split(RegExp(r'[^\p{L}\p{N}]+', unicode: true)))
+      if (p.isNotEmpty) p,
+  ];
+  if (palavras.isEmpty) return '?';
+  if (palavras.length == 1) {
+    final p = palavras.single;
+    return p.length == 1 ? p.toUpperCase() : p[0].toUpperCase() + p[1];
+  }
+  return (palavras[0][0] + palavras[1][0]).toUpperCase();
 }
 
 /// Quadrado de uma categoria: [fundo] atrás do [emoji] e [realce] nas

@@ -2,6 +2,10 @@
 /// sem Flutter nem Supabase. Dinheiro sempre em cêntimos inteiros.
 library;
 
+import 'dart:math';
+
+import 'texto.dart';
+
 /// Período dos filtros do Painel e do Histórico.
 enum Periodo {
   esteMes('Este mês'),
@@ -340,6 +344,55 @@ class CompraResumo {
     rever: m['rever'] as bool,
     nLinhas: _int(m['n_linhas']),
   );
+}
+
+/// O local sem o nome da loja à frente, para não o repetir no Histórico:
+/// ("Pingo Doce Entroncamento", "Pingo Doce") → "Entroncamento". Compara
+/// sem maiúsculas nem acentos; null se não sobra nada.
+String? localSemLoja(String? local, String loja) {
+  if (local == null) return null;
+  final separador = RegExp(r'[\s\-·,.]+');
+  final palavrasLoja = [
+    for (final p in normalizar(loja).split(separador))
+      if (p.isNotEmpty) p,
+  ];
+  final palavras = local.trim().split(RegExp(r'\s+'));
+  var i = 0;
+  var j = 0;
+  // Palavra a palavra; "E.Leclerc" no local conta como "e" e "leclerc".
+  while (i < palavras.length && j < palavrasLoja.length) {
+    final partes = [
+      for (final p in normalizar(palavras[i]).split(separador))
+        if (p.isNotEmpty) p,
+    ];
+    if (partes.isEmpty) {
+      i++;
+      continue;
+    }
+    if (j + partes.length > palavrasLoja.length) break;
+    var igual = true;
+    for (var k = 0; k < partes.length; k++) {
+      if (partes[k] != palavrasLoja[j + k]) igual = false;
+    }
+    if (!igual) break;
+    i++;
+    j += partes.length;
+  }
+  if (j < palavrasLoja.length) i = 0; // o nome da loja não estava todo
+  final resto = palavras
+      .skip(i)
+      .join(' ')
+      .replaceFirst(RegExp(r'^[\s\-·,.]+'), '');
+  return resto.isEmpty ? null : resto;
+}
+
+/// Meses do mini-gráfico do Histórico: os do período, no máximo 12, até ao
+/// mês de [hoje] (o mais antigo primeiro).
+List<DateTime> mesesDoGrafico(Periodo p, DateTime hoje) {
+  final de = intervaloDe(p, hoje).de;
+  final fim = DateTime(hoje.year, hoje.month);
+  final n = min(12, (fim.year - de.year) * 12 + fim.month - de.month + 1);
+  return [for (var i = n - 1; i >= 0; i--) DateTime(fim.year, fim.month - i)];
 }
 
 /// Agrupa as compras (já ordenadas por data desc) por mês, mantendo a ordem.

@@ -39,7 +39,7 @@ Origem: `prompt-aspeto-heroi-cor.md` (fora do repositório; maquete num artifact
 - T4. Cor da loja (D3). T5. Cor e ícone por categoria (D4).
 - Testes: tokens e contrastes; FAB só no Painel e Histórico e abre a folha; `corDaLoja` com cor, sem cor e por nome.
 
-## B · Painel [x] (2026-11-29; por ver no telemóvel)
+## B · Painel [x] (2026-11-29; visto no telemóvel pelo utilizador)
 - Feito: `graficos_painel.dart` (`HeroiPainel` com "Gasto em <mês>" ou "Gasto · <período>", total em `headlineLarge`, "faltam X de Y"/"passou X" e `AnelOrcamento` de 70 px; `DonutLojas` de 92 px com traço 7, nº de lojas ao centro e legenda arredondada ao euro; `LinhasCategoria` com quadrado de 28 px, valor e barra de 5 px); `Pagina.heroi` e `cartoesSobreCabecalho` (56 px; só com o cabeçalho fixo); três KPIs (numa linha se couberem com a letra atual, senão um por linha); `formatarEuros`; token `anelPassou`. Saiu `barras_horizontais.dart` (sem uso); os testes dela passaram para as `LinhasCategoria`.
 - Testes novos: `graficos_painel_test.dart` (anel dentro do limite, ultrapassado e sem orçamento; letra ×2; donut com 1 e 4 lojas, fatias seguidas e proporcionais, toque; legenda por baixo com letra ×2; categorias); `painel_page_test` (total no cabeçalho, cartões por cima do azul, 3 KPIs, letra ×2); `painel_orcamento_test` (percentagens dentro do cartão e no anel; "passou"). `flutter test` 585 passam.
 
@@ -48,7 +48,12 @@ Origem: `prompt-aspeto-heroi-cor.md` (fora do repositório; maquete num artifact
 - T4. "Por loja" em donut (92 px) com legenda; o toque abre o detalhe como hoje. T5. "Por categoria" com quadrado da categoria, barra de 5 px; o valor nunca parte.
 - Testes: anel (dentro, ultrapassado, sem orçamento); donut com 1 e 4 lojas.
 
-## C · Histórico [ ]
+## C · Histórico [x] (2026-11-29; por ver no telemóvel)
+- Feito: `grafico_historico.dart` (`MiniGraficoMeses` no herói do cabeçalho, com os meses de `mesesDoGrafico` e os totais agrupados na app a partir das compras carregadas, sem RPC nova; `LogoLoja` de 34 px); um cartão por mês (`DecoratedSliver` com o cabeçalho "novembro" / "N compras" / total e as compras, divisor suave); linha com logótipo, loja, "22 nov. · <local sem a loja> · N art.", valor tabular e poupança "−X €" a verde só quando > 0; ⋮ mantido (D5); pesquisa atrás da lupa (fechar limpa a pesquisa); `localSemLoja`, `mesesDoGrafico`, `iniciaisLoja`, `textoSobre`; `CampoPesquisa.autofocus`.
+- Desvios: os cabeçalhos de mês deixaram de ficar fixos no topo ao rolar (agora são o topo de cada cartão); as iniciais do logótipo são letra grande (22 px negrito, basta 3:1), porque com o verde do Mercadona nem o branco nem o escuro chegam a 4,5:1; com letra acima de 115 % o logótipo mostra só a primeira inicial; as barras do mini-gráfico têm ≈ 27 px de largura (12 num telemóvel), abaixo dos 44 px — a lista dos meses continua a ser o caminho acessível.
+- Visto pelo caminho: `Scrollable.ensureVisible` dentro do cabeçalho que encolhe (`NestedScrollView`) anima também o scroll de fora e anula o da lista; usa-se `position.ensureVisible` só da lista.
+- Testes: `historico_logica_test.dart` (local sem a loja, meses do gráfico, iniciais, contraste das iniciais); `historico_page_test` (cartão do mês, lupa e fechar, linha sem repetir a loja e poupança só > 0, 3 linhas com letra a 130 % a 360 px, mini-gráfico no cabeçalho e tocar rola até ao mês). `flutter test` 596 passam.
+
 - T1. Mini-gráfico de até 12 meses no cabeçalho (agregação local); tocar numa barra rola até ao mês.
 - T2. Cabeçalho de mês num cartão: mês e total (o nº de compras pode ir para a 2.ª linha).
 - T3. Linha: logótipo 34 px (iniciais, cor da loja, texto branco ou escuro pelo contraste), título = loja, subtítulo "22 nov. · <local sem a loja> · N art.", valor 14 px tabular, poupança em verde se > 0, ⋮, divisor suave.

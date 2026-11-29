@@ -13,7 +13,7 @@
 - `compra.dart`: cálculos de Concluir compra.
 - `preferencias.dart`: preferências e gestos; `ModoTema` (Sistema/Claro/Escuro).
 - `orcamento.dart`: `Orcamento`, `idOrcamento` (uuid v5 determinístico), `nivel` (ok/quase/passou a 80 % e 100 %), `percentagemGasta`, `compararOrcamento`.
-- `estatisticas.dart`: períodos e filtros do Painel, `DadosPainel` (resultado da RPC `painel`), `BarraPainel`, `DetalhePainel` e `ArtigoDetalhe` (RPC `artigos_do_painel`), `CompraResumo` (RPC `historico_compras`), `mesesCompletos`, `categoriasTopo`, `porMes`.
+- `estatisticas.dart`: períodos e filtros do Painel, `DadosPainel` (resultado da RPC `painel`), `BarraPainel`, `DetalhePainel` e `ArtigoDetalhe` (RPC `artigos_do_painel`), `CompraResumo` (RPC `historico_compras`), `mesesCompletos`, `categoriasTopo`, `porMes`, `localSemLoja` e `mesesDoGrafico` (Histórico).
 
 ## `lib/data/`: a única pasta que fala com o Supabase e com o drift
 - `repositorios.dart`: as interfaces e os erros `ErroDados` e `ErroSemResposta` (escrita que passou do tempo; a operação pode ter ficado gravada) (inclui `OrcamentosRepository`, implementado em `local/repositorios_locais.dart` sobre a tabela sincronizada `orcamentos`).
@@ -50,9 +50,10 @@
 - `artigos`: Artigos, categorias e lojas (tocar numa categoria mostra os seus artigos; renomear para um nome existente abre `DialogoJuntarCategoria`); `ver_artigo.dart` (Ver artigo com preços por loja e evolução do preço, aberto a partir de Artigos, Lista, Painel e detalhe da compra).
 - `importar_exportar`: `/importar?tipo=taloes|camera|galeria` (`AtalhoImportar`) escolhe o tipo e, no Android, abre o seletor; pré-visualização e arrastar e largar na web; "Talões (fotografia)" só no Android (câmara e galeria com o `image_picker`, OCR com `ocrFotosProvider`, fotografia recuperada com `retrieveLostData`, cópias temporárias apagadas ao importar ou cancelar); "Talões (PDF)" com `previsualizacao_taloes.dart` (um cartão por talão, estado e linhas; corrigir, apagar e acrescentar linhas, linhas por reconhecer, total e data, ver a fotografia).
 - `definicoes`: conta, sincronização, `sairDaConta` (também usado pelo ecrã de bloqueio), interruptor do bloqueio (só onde o aparelho o permite), tema, gestos.
+- `historico/grafico_historico.dart`: `MiniGraficoMeses` (barras dos meses no cabeçalho do Histórico; tocar rola até ao mês) e `LogoLoja` (iniciais na cor da loja). Decisão 0016.
 - `painel`: Painel e estatísticas (filtros de período e loja; total no herói do cabeçalho e cartões por cima do azul; Compras, Média e Poupança; gráficos; aviso quando os dados vêm da cache; tocar numa loja ou categoria abre `folha_detalhe.dart` com os artigos); `graficos_painel.dart` (`HeroiPainel` e `AnelOrcamento`, `DonutLojas` e `PintorDonut`, `LinhasCategoria`; decisão 0016); `orcamento_cartao.dart` (cartão do orçamento do mês e diálogo "Editar orçamento").
 - `historico`: Histórico (filtros, pesquisa por artigo, alias, EAN ou texto do talão, lista por mês) e detalhe da compra (ao lado a partir de 800 px); `eliminar_talao.dart` ("⋮ → Eliminar talão", confirmação; "Anular" repõe).
-- `estatisticas`: componentes de gráficos partilhados pelo Painel e pelo Ver artigo (`corDeHex` e `corDaLoja`, regra única da cor da loja: a guardada `#rrggbb`, senão a da cadeia pelo nome, senão `primary`; usada também na Lista, Histórico e Artigos; `coresCategoria`, fundo, realce e emoji de uma categoria pelo nome; `GraficoMeses` e `GraficoPreco` com `fl_chart`).
+- `estatisticas`: componentes de gráficos partilhados pelo Painel e pelo Ver artigo (`corDeHex` e `corDaLoja`, regra única da cor da loja: a guardada `#rrggbb`, senão a da cadeia pelo nome, senão `primary`; usada também na Lista, Histórico e Artigos; `coresCategoria`, fundo, realce e emoji de uma categoria pelo nome; `textoSobre` e `iniciaisLoja` para o logótipo da loja; `GraficoMeses` e `GraficoPreco` com `fl_chart`).
 
 ## `supabase/migrations/`
 - `fase0`: tabelas, RLS, `importar_seed`.
