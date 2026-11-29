@@ -41,7 +41,7 @@ class _PainelPageState extends ConsumerState<PainelPage> {
     final dados = painel.value?.dados;
 
     return Pagina(
-      titulo: 'Painel e estatísticas',
+      titulo: 'Painel',
       botao: botaoImportarTalao(context),
       cartoesSobreCabecalho: true,
       heroi: dados == null ? null : _heroi(dados),

@@ -363,8 +363,8 @@ class _AppShellState extends State<AppShell> {
   }
 }
 
-/// Estrutura comum das páginas: cabeçalho azul (☰ em ecrã estreito, ações,
-/// título, filtros e pesquisa), corpo, FAB e rodapé.
+/// Estrutura comum das páginas: cabeçalho azul (☰ em ecrã estreito, título,
+/// ações, filtros e pesquisa), corpo, FAB e rodapé.
 class Pagina extends StatefulWidget {
   const Pagina({
     super.key,
@@ -394,8 +394,8 @@ class Pagina extends StatefulWidget {
   /// Rodapé fixo; o botão flutuante fica sempre por cima dele.
   final Widget? rodape;
 
-  /// Listas compridas (Histórico, Artigos): o cabeçalho sai ao rolar para
-  /// baixo e volta logo ao rolar para cima, com os filtros.
+  /// Listas compridas (Lista, Histórico, Artigos): o cabeçalho sai ao rolar
+  /// para baixo e volta logo ao rolar para cima, com os filtros.
   final bool encolheAoRolar;
 
   /// Destaque por baixo dos filtros, no azul (o total do Painel).
@@ -594,7 +594,7 @@ class CabecalhoPagina extends StatelessWidget {
   Widget build(BuildContext context) {
     final cores = CoresCabaz.of(context);
     final tema = Theme.of(context);
-    final linhaCima = abrirMenu != null || acoes.isNotEmpty;
+    final temBotoes = abrirMenu != null || acoes.isNotEmpty;
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -609,7 +609,7 @@ class CabecalhoPagina extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             16,
-            linhaCima ? 4 : 12,
+            temBotoes ? 4 : 12,
             16,
             12 + margemBaixo,
           ),
@@ -617,53 +617,51 @@ class CabecalhoPagina extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (linhaCima)
-                // Ações brancas: o PopupMenuButton usa o IconTheme e o
-                // IconButton o IconButtonTheme.
-                IconTheme.merge(
-                  data: IconThemeData(color: cores.sobreGradiente),
-                  child: IconButtonTheme(
-                    data: IconButtonThemeData(
-                      style: IconButton.styleFrom(
-                        foregroundColor: cores.sobreGradiente,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        if (abrirMenu != null)
-                          IconButton(
-                            icon: const Icon(Icons.menu),
-                            tooltip: 'Menu',
-                            onPressed: abrirMenu,
-                            style: estiloBotaoSobreGradiente(cores),
-                          ),
-                        if (irPainel != null) ...[
-                          const SizedBox(width: 8),
-                          IconButton(
-                            icon: Icon(destinos.first.icone),
-                            tooltip: destinos.first.rotulo,
-                            onPressed: irPainel,
-                            style: estiloBotaoSobreGradiente(cores),
-                          ),
-                        ],
-                        const Spacer(),
-                        ...acoes,
-                      ],
+              // Ações brancas: o PopupMenuButton usa o IconTheme e o
+              // IconButton o IconButtonTheme.
+              IconTheme.merge(
+                data: IconThemeData(color: cores.sobreGradiente),
+                child: IconButtonTheme(
+                  data: IconButtonThemeData(
+                    style: IconButton.styleFrom(
+                      foregroundColor: cores.sobreGradiente,
                     ),
                   ),
-                ),
-              Padding(
-                padding: EdgeInsets.only(top: linhaCima ? 4 : 0),
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    titulo,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: tema.textTheme.titleLarge?.copyWith(
-                      color: cores.sobreGradiente,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  child: Row(
+                    children: [
+                      if (abrirMenu != null)
+                        IconButton(
+                          icon: const Icon(Icons.menu),
+                          tooltip: 'Menu',
+                          onPressed: abrirMenu,
+                          style: estiloBotaoSobreGradiente(cores),
+                        ),
+                      if (irPainel != null) ...[
+                        const SizedBox(width: 8),
+                        IconButton(
+                          icon: Icon(destinos.first.icone),
+                          tooltip: destinos.first.rotulo,
+                          onPressed: irPainel,
+                          style: estiloBotaoSobreGradiente(cores),
+                        ),
+                      ],
+                      if (abrirMenu != null || irPainel != null)
+                        const SizedBox(width: 12),
+                      // Sem reticências: com letra grande parte por palavras.
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            titulo,
+                            style: tema.textTheme.titleLarge?.copyWith(
+                              color: cores.sobreGradiente,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                      ...acoes,
+                    ],
                   ),
                 ),
               ),

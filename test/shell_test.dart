@@ -474,6 +474,10 @@ void main() {
       double margemCima = 0,
       bool encolhe = false,
       Widget? botao,
+      String titulo = 'Histórico',
+      List<Widget> acoes = const [],
+      bool menu = false,
+      bool painel = false,
     }) async {
       t.view.physicalSize = tamanho;
       t.view.devicePixelRatio = 1;
@@ -484,8 +488,15 @@ void main() {
       await t.pumpWidget(
         MaterialApp(
           theme: construirTema(Brightness.light, fontesGoogle: false),
+          // [menu] e [painel]: os botões que a AppShell dá em ecrã estreito.
+          builder: (_, filho) => ShellScope(
+            abrirMenu: menu ? () {} : null,
+            irPainel: painel ? () {} : null,
+            child: filho!,
+          ),
           home: Pagina(
-            titulo: 'Histórico',
+            titulo: titulo,
+            acoes: acoes,
             filtros: filtros,
             pesquisa: pesquisa,
             encolheAoRolar: encolhe,
@@ -518,6 +529,69 @@ void main() {
         aoMudar: (_) {},
       ),
     ];
+
+    final acao = IconButton(onPressed: () {}, icon: const Icon(Icons.search));
+
+    for (final titulo in ['Lista do mês', 'Histórico']) {
+      for (final letra in [1.0, 1.3]) {
+        testWidgets('$titulo, letra ×$letra: ☰ e título com o mesmo centro '
+            'vertical', (t) async {
+          await abrir(
+            t,
+            const Size(400, 800),
+            titulo: titulo,
+            acoes: [acao],
+            menu: true,
+            letra: letra,
+          );
+          final menu = t.getRect(find.widgetWithIcon(IconButton, Icons.menu));
+          final texto = t.getRect(find.text(titulo));
+          expect(texto.center.dy, closeTo(menu.center.dy, 1));
+          expect(texto.left, greaterThanOrEqualTo(menu.right));
+          expect(menu.width, greaterThanOrEqualTo(48));
+          expect(menu.height, greaterThanOrEqualTo(48));
+        });
+      }
+    }
+
+    testWidgets('sem filtros nem herói o cabeçalho tem menos de 72 px mais a '
+        'margem', (t) async {
+      await abrir(
+        t,
+        const Size(400, 800),
+        titulo: 'Definições',
+        menu: true,
+        painel: true,
+        margemCima: 24,
+      );
+      expect(t.getSize(find.byType(CabecalhoPagina)).height, lessThan(72 + 24));
+    });
+
+    testWidgets('letra ×2 a 360 px: o título aparece inteiro, sem '
+        'transbordos', (t) async {
+      await abrir(
+        t,
+        const Size(360, 800),
+        titulo: 'Importar e exportar',
+        menu: true,
+        painel: true,
+        acoes: [acao],
+        letra: 2,
+      );
+      final texto = t.widget<Text>(find.text('Importar e exportar'));
+      expect(texto.maxLines, isNull);
+      expect(texto.overflow, isNull);
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('ecrã largo: sem ☰, título e ações na mesma linha', (t) async {
+      await abrir(t, const Size(1200, 800), acoes: [acao]);
+      expect(find.byIcon(Icons.menu), findsNothing);
+      expect(
+        t.getCenter(find.text('Histórico')).dy,
+        closeTo(t.getCenter(find.byIcon(Icons.search)).dy, 1),
+      );
+    });
 
     testWidgets('pílulas e pesquisa ficam dentro do cabeçalho', (t) async {
       await abrir(

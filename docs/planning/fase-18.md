@@ -113,10 +113,11 @@ Comum a todos, no fim:
 
 Antes de editar um ficheiro partilhado, dizer o impacto segundo o grafo. Bug: primeiro o teste que falha.
 
-### A · Título ao lado do ☰ e mais lista [ ] (só Dart)
+### A · Título ao lado do ☰ e mais lista [x] (só Dart; 2026-11-29, por ver no telemóvel)
 Ficheiros: `lib/features/shell/shell.dart`, `lib/features/lista/lista_page.dart`, `lib/features/painel/painel_page.dart`; testes `shell_test.dart`, `lista_test.dart`, `painel_page_test.dart`.
 
 - T0. Antes de mudar, medir num teste a 360×760 com letra 1,3 (3 filtros, herói e orçamento) a altura visível da lista, e escrever o valor no plano.
+  - **Medido: 14 px** (lista de y = 451 a y = 465, dentro da `AppShell`; a fonte de teste é mais larga do que a real). O mínimo de 1,5× fica fraco; o critério que conta é o dos 75 % depois de rolar.
 - T1. `CabecalhoPagina`: uma só linha `Row(crossAxisAlignment: center)` com ☰, o botão do Painel (quando existe), o título (`Expanded`, `Semantics(header: true)`, sem `maxLines` nem reticências) e as ações. No ecrã largo, o título e as ações.
 - T2. Título do Painel: "Painel". O rótulo do menu mantém-se.
 - T3. `_HeroiLista`: um `Wrap(spaceBetween)` com "No carrinho **X de N** · valor" e "Estimado **valor**" (`tabularFigures`), por baixo a linha do orçamento (Q2) e depois a barra.

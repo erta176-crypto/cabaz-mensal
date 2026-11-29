@@ -139,6 +139,18 @@ void main() {
     expect(find.textContaining('Gasto em '), findsOneWidget);
   });
 
+  testWidgets('o título do cabeçalho é só "Painel"', (t) async {
+    await abrir(t, _EstatisticasFalsas(() async => ResultadoPainel(_dados())));
+    expect(
+      find.descendant(
+        of: find.byType(CabecalhoPagina),
+        matching: find.text('Painel'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Painel e estatísticas'), findsNothing);
+  });
+
   testWidgets('os cartões sobem por cima do cabeçalho', (t) async {
     await abrir(t, _EstatisticasFalsas(() async => ResultadoPainel(_dados())));
     final cartao = find.ancestor(

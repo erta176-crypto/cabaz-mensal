@@ -3,7 +3,7 @@
 *Atualizado em 2026-11-29. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Fase 18 · por planear:** prompt para uma conversa nova em [`planning/fase-18-prompt.md`](planning/fase-18-prompt.md) (títulos ao lado do ☰, mais lista visível, compras concluídas sem talão, preço por kg no Ver artigo).
+**Fase 18 · em curso** ([`planning/fase-18.md`](planning/fase-18.md), plano aprovado). Bloco A feito (2026-11-29): título na linha do ☰, Lista com cabeçalho que sai ao rolar, totais e orçamento no cabeçalho e rodapé numa linha; APK instalado, por confirmar no telemóvel.
 
 ## Feito
 - **Fase 17 · Aspeto "Herói com cor":** concluída (portão a 2026-11-29; [`planning/fase-17.md`](planning/fase-17.md); decisão 0016). Fundo e cartões novos, cabeçalho compacto, "Importar talão" no Painel e Histórico, total e anel do orçamento no Painel, mini-gráfico e cartão por mês no Histórico, progresso e grupos em cartões na Lista. Visto na inspeção: Lidl e Intermarché têm a mesma cor guardada (`#2a78d6`); mudar em Artigos → Lojas, se quiseres.
@@ -39,7 +39,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço.
 
 ## Próximo
-Fase 18: planear com o Opus (prompt 1 de `planning/fase-18-prompt.md`), depois executar cada bloco com o Sonnet numa conversa nova (prompt 2). Depois, escolher entre o P2 (ecrã Comparar) e um ponto de [`planning/notas.md`](planning/notas.md), por exemplo os diálogos da Fase 5 com o telemóvel deitado ou atualizar pacotes.
+Fase 18, bloco B (gráfico do preço sem cortes), numa conversa nova (prompt 2 de [`planning/fase-18-prompt.md`](planning/fase-18-prompt.md)). Depois da fase, escolher entre o P2 (ecrã Comparar) e um ponto de [`planning/notas.md`](planning/notas.md), por exemplo os diálogos da Fase 5 com o telemóvel deitado ou atualizar pacotes.
 
 ## Pendentes sem fase
 - Ligar a "Leaked Password Protection" no Supabase (Authentication → Policies). É o único aviso que os advisors ainda dão.

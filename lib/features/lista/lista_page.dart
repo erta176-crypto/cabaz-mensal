@@ -189,12 +189,20 @@ class _ListaPageState extends ConsumerState<ListaPage> {
       preferencias: prefs,
     );
     final planear = prefs.modo == ModoLista.planear;
+    final falta = _faltaOrcamento(ref);
+    final semHeroi = ativas.isEmpty || (lista.linhas.isEmpty && falta == null);
 
     return Pagina(
       titulo: 'Lista do mês',
       filtros: _menus(prefs, ativas, _guardarPrefs),
-      // No supermercado: quanto já está no carrinho e o estimado.
-      heroi: planear || lista.linhas.isEmpty ? null : _HeroiLista(lista: lista),
+      encolheAoRolar: true,
+      heroi: semHeroi
+          ? null
+          : _HeroiLista(
+              lista: lista,
+              planear: planear,
+              faltaOrcamentoCent: falta,
+            ),
       acoes: [
         PopupMenuButton<bool>(
           tooltip: 'Partilhar lista',
@@ -232,9 +240,7 @@ class _ListaPageState extends ConsumerState<ListaPage> {
       rodape: ativas.isEmpty
           ? null
           : _Rodape(
-              lista: lista,
               planear: planear,
-              faltaOrcamentoCent: _faltaOrcamento(ref),
               aoAdicionar: () => _adicionar(ativas),
               aoConcluir: lista.nComprados == 0 ? null : _concluir,
             ),
@@ -460,71 +466,138 @@ class _CartaoGrupo extends StatelessWidget {
   }
 }
 
-/// Progresso no cabeçalho azul: artigos no carrinho, estimado e a barra.
+/// Totais no cabeçalho azul: no supermercado o que está no carrinho, o
+/// estimado, o orçamento e a barra de progresso; no Planear só o estimado e o
+/// orçamento.
 class _HeroiLista extends StatelessWidget {
-  const _HeroiLista({required this.lista});
+  const _HeroiLista({
+    required this.lista,
+    required this.planear,
+    this.faltaOrcamentoCent,
+  });
 
   final ListaMontada lista;
+  final bool planear;
+
+  /// Quanto falta do orçamento do mês (null = sem orçamento).
+  final int? faltaOrcamentoCent;
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final cores = CoresCabaz.of(context);
-    final branco = TextStyle(color: cores.sobreGradiente);
     const tabular = [FontFeature.tabularFigures()];
+    final texto = tema.textTheme.bodyMedium?.copyWith(
+      color: cores.sobreGradiente,
+      fontFeatures: tabular,
+    );
+    final valor = tema.textTheme.titleMedium?.copyWith(
+      color: cores.sobreGradiente,
+      fontWeight: FontWeight.bold,
+      fontFeatures: tabular,
+    );
     final n = lista.nIncluidos;
-    final valor = tema.textTheme.headlineSmall
-        ?.merge(branco)
-        .copyWith(fontWeight: FontWeight.bold, fontFeatures: tabular);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Wrap(
           alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 16,
-          runSpacing: 8,
+          runSpacing: 4,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'No carrinho',
-                  style: tema.textTheme.bodyMedium?.merge(branco),
+            if (!planear)
+              Text.rich(
+                TextSpan(
+                  text: 'No carrinho ',
+                  children: [
+                    TextSpan(text: '${lista.nComprados} de $n', style: valor),
+                    TextSpan(
+                      text: ' · ${formatarCent(lista.totalCarrinhoCent)}',
+                    ),
+                  ],
                 ),
-                Text('${lista.nComprados} de $n', style: valor),
-                Text(
-                  formatarCent(lista.totalCarrinhoCent),
-                  style: tema.textTheme.bodySmall
-                      ?.merge(branco)
-                      .copyWith(fontFeatures: tabular),
-                ),
-              ],
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Estimado',
-                  style: tema.textTheme.bodyMedium?.merge(branco),
-                ),
-                Text(formatarCent(lista.totalEstimadoCent), style: valor),
-              ],
+                style: texto,
+              ),
+            Text.rich(
+              TextSpan(
+                text: 'Estimado ',
+                children: [
+                  TextSpan(
+                    text: formatarCent(lista.totalEstimadoCent),
+                    style: valor,
+                  ),
+                ],
+              ),
+              style: texto,
             ),
           ],
         ),
-        const SizedBox(height: 10),
-        Semantics(
-          label: '${lista.nComprados} de $n artigos no carrinho',
-          excludeSemantics: true,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(3),
-            child: LinearProgressIndicator(
-              value: n == 0 ? 0 : lista.nComprados / n,
-              minHeight: 6,
-              color: cores.anelOk,
-              backgroundColor: cores.brancoSobreAzul25,
+        if (faltaOrcamentoCent case final falta?) ...[
+          const SizedBox(height: 4),
+          _LinhaOrcamento(
+            faltaCent: falta,
+            estimadoCent: lista.totalEstimadoCent,
+          ),
+        ],
+        if (!planear) ...[
+          const SizedBox(height: 8),
+          Semantics(
+            label: '${lista.nComprados} de $n artigos no carrinho',
+            excludeSemantics: true,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(
+                value: n == 0 ? 0 : lista.nComprados / n,
+                minHeight: 6,
+                color: cores.anelOk,
+                backgroundColor: cores.brancoSobreAzul25,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// "Orçamento: faltam X · após a lista: Y" (Y = falta − estimado), com aviso
+/// quando Y é negativo (o vermelho do tema não se lê sobre o azul).
+class _LinhaOrcamento extends StatelessWidget {
+  const _LinhaOrcamento({required this.faltaCent, required this.estimadoCent});
+
+  final int faltaCent;
+  final int estimadoCent;
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = CoresCabaz.of(context);
+    final depois = faltaCent - estimadoCent;
+    final passa = depois < 0;
+    final cor = passa ? cores.anelPassou : cores.sobreGradiente;
+    final agora = faltaCent >= 0
+        ? 'faltam ${formatarCent(faltaCent)}'
+        : 'passou ${formatarCent(-faltaCent)}';
+    final resto = passa ? '−${formatarCent(-depois)}' : formatarCent(depois);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (passa) ...[
+          Icon(
+            Icons.warning_amber_rounded,
+            size: 18,
+            applyTextScaling: true,
+            color: cor,
+            semanticLabel: 'Aviso',
+          ),
+          const SizedBox(width: 6),
+        ],
+        Expanded(
+          child: Text(
+            'Orçamento: $agora · após a lista: $resto',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: cor,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ),
@@ -714,23 +787,16 @@ class _LinhaPlanear extends ConsumerWidget {
   }
 }
 
-/// Rodapé fixo: a linha do orçamento e os dois botões lado a lado
-/// (Adicionar e Concluir compra), em coluna se não couberem com a letra
-/// atual. Os totais estão no cabeçalho. No modo Planear só há Adicionar.
+/// Rodapé fixo, numa linha: "+" (adicionar) e "Concluir compra". No modo
+/// Planear só há "Adicionar". Os totais e o orçamento estão no cabeçalho.
 class _Rodape extends StatelessWidget {
   const _Rodape({
-    required this.lista,
     required this.planear,
     required this.aoAdicionar,
     required this.aoConcluir,
-    this.faltaOrcamentoCent,
   });
 
-  final ListaMontada lista;
   final bool planear;
-
-  /// Quanto falta do orçamento do mês (null = sem orçamento).
-  final int? faltaOrcamentoCent;
   final VoidCallback aoAdicionar;
   final VoidCallback? aoConcluir;
 
@@ -740,17 +806,6 @@ class _Rodape extends StatelessWidget {
     const estilo = ButtonStyle(
       padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
       minimumSize: WidgetStatePropertyAll(Size.fromHeight(48)),
-    );
-    final adicionar = FilledButton.tonalIcon(
-      style: estilo,
-      onPressed: aoAdicionar,
-      icon: const Icon(Icons.add),
-      label: const Text('Adicionar'),
-    );
-    final concluir = FilledButton(
-      style: estilo,
-      onPressed: aoConcluir,
-      child: const Text('Concluir compra', textAlign: TextAlign.center),
     );
     return Material(
       color: tema.colorScheme.surfaceContainerLow,
@@ -768,73 +823,42 @@ class _Rodape extends StatelessWidget {
             heightFactor: 1,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 960),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ?_linhaOrcamento(
-                    tema,
-                    faltaOrcamentoCent,
-                    lista.totalEstimadoCent,
-                  ),
-                  if (planear)
-                    adicionar
-                  else
-                    LayoutBuilder(
-                      builder: (context, c) {
-                        // Lado a lado se "Concluir compra" couber numa linha
-                        // com a letra atual; senão um por baixo do outro.
-                        final escala = MediaQuery.textScalerOf(context);
-                        final ladoALado =
-                            (c.maxWidth - 12) / 2 >= escala.scale(150);
-                        return ladoALado
-                            ? Row(
-                                children: [
-                                  Expanded(child: adicionar),
-                                  const SizedBox(width: 12),
-                                  Expanded(child: concluir),
-                                ],
-                              )
-                            : Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  concluir,
-                                  const SizedBox(height: 8),
-                                  adicionar,
-                                ],
-                              );
-                      },
+              child: planear
+                  ? FilledButton.tonalIcon(
+                      style: estilo,
+                      onPressed: aoAdicionar,
+                      icon: const Icon(Icons.add),
+                      label: const Text('Adicionar'),
+                    )
+                  : Row(
+                      children: [
+                        IconButton.filledTonal(
+                          style: IconButton.styleFrom(
+                            minimumSize: const Size.square(48),
+                          ),
+                          tooltip: 'Adicionar artigo',
+                          onPressed: aoAdicionar,
+                          icon: const Icon(Icons.add),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: FilledButton(
+                            style: estilo,
+                            onPressed: aoConcluir,
+                            child: const Text(
+                              'Concluir compra',
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                ],
-              ),
             ),
           ),
         ),
       ),
     );
   }
-}
-
-/// "Orçamento: faltam X · depois da lista: Y" (Y = falta − estimado).
-Widget? _linhaOrcamento(ThemeData tema, int? falta, int estimadoCent) {
-  if (falta == null) return null;
-  final depois = falta - estimadoCent;
-  String sinal(int cent) =>
-      cent < 0 ? '−${formatarCent(-cent)}' : formatarCent(cent);
-  final texto =
-      '${falta >= 0 ? 'Orçamento: faltam ${formatarCent(falta)}' : 'Orçamento: passou ${formatarCent(-falta)}'}'
-      ' · depois da lista: ${sinal(depois)}';
-  return Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: Text(
-      texto,
-      style: TextStyle(
-        color: depois < 0
-            ? tema.colorScheme.error
-            : tema.colorScheme.onSurfaceVariant,
-      ),
-    ),
-  );
 }
 
 class _Vazio extends StatelessWidget {

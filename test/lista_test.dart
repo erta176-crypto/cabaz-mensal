@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:cabaz_mensal/core/tema.dart';
 import 'package:cabaz_mensal/data/providers.dart';
@@ -13,6 +14,7 @@ import 'package:cabaz_mensal/domain/texto.dart';
 import 'package:cabaz_mensal/export/texto_lista.dart';
 import 'package:cabaz_mensal/features/lista/lista_logica.dart';
 import 'package:cabaz_mensal/features/estatisticas/cores.dart';
+import 'package:cabaz_mensal/features/lista/adicionar_artigo.dart';
 import 'package:cabaz_mensal/features/lista/lista_page.dart';
 import 'package:cabaz_mensal/features/shell/shell.dart';
 import 'package:flutter/material.dart';
@@ -323,6 +325,8 @@ void main() {
       List<Orcamento> orcamentos = const [],
       int gastoMesCent = 0,
       Size tamanho = const Size(500, 1400),
+      bool naShell = false,
+      List<Artigo> artigos = const [banana, maca, arroz, leite],
     }) async {
       tester.view.physicalSize = tamanho;
       tester.view.devicePixelRatio = 1;
@@ -336,9 +340,7 @@ void main() {
             categoriasProvider.overrideWith(
               (_) => Stream.value(const [fruta, mercearia]),
             ),
-            artigosProvider.overrideWith(
-              (_) => Stream.value(const [banana, maca, arroz, leite]),
-            ),
+            artigosProvider.overrideWith((_) => Stream.value(artigos)),
             precosAtuaisProvider.overrideWith((_) => Stream.value(precos)),
             listaRepositoryProvider.overrideWithValue(lista),
             preferenciasRepositoryProvider.overrideWithValue(prefs),
@@ -362,7 +364,10 @@ void main() {
           ],
           child: MaterialApp(
             theme: construirTema(Brightness.light, fontesGoogle: false),
-            home: const ListaPage(),
+            // [naShell]: com o ☰ e a barra inferior, como no telemóvel.
+            home: naShell
+                ? const AppShell(localizacao: '/lista', child: ListaPage())
+                : const ListaPage(),
           ),
         ),
       );
@@ -435,9 +440,6 @@ void main() {
       expect(find.text('Concluir compra'), findsOneWidget);
       Finder noCabecalho(Finder f) =>
           find.descendant(of: find.byType(CabecalhoPagina), matching: f);
-      expect(noCabecalho(find.text('No carrinho')), findsOneWidget);
-      expect(noCabecalho(find.textContaining('7,83')), findsOneWidget);
-      expect(noCabecalho(find.textContaining('1,78')), findsOneWidget);
       final montada = montarLista(
         lojas: const [lidl, pingo],
         categorias: const [fruta, mercearia],
@@ -448,8 +450,15 @@ void main() {
       );
       expect(
         noCabecalho(
-          find.text('${montada.nComprados} de ${montada.nIncluidos}'),
+          find.text(
+            'No carrinho ${montada.nComprados} de ${montada.nIncluidos}'
+            ' · ${formatarCent(178)}',
+          ),
         ),
+        findsOneWidget,
+      );
+      expect(
+        noCabecalho(find.text('Estimado ${formatarCent(783)}')),
         findsOneWidget,
       );
       final barra = tester.widget<LinearProgressIndicator>(
@@ -459,12 +468,25 @@ void main() {
       expect(barra.color, CoresCabaz.claro.anelOk);
     });
 
-    testWidgets('modo Planear: sem o progresso no cabeçalho', (tester) async {
+    testWidgets('modo Planear: o cabeçalho só tem o estimado, sem progresso', (
+      tester,
+    ) async {
       prefs = _PreferenciasFalsas(
         const Preferencias(lojaId: 'lidl', modo: ModoLista.planear),
       );
       await abrir(tester);
-      expect(find.text('No carrinho'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(CabecalhoPagina),
+          matching: find.textContaining('Estimado '),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('No carrinho'), findsNothing);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.textContaining('Orçamento:'), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Adicionar'), findsOneWidget);
+      expect(find.text('Concluir compra'), findsNothing);
     });
 
     testWidgets('grupos em cartões com a faixa da categoria; fechado mostra '
@@ -502,35 +524,90 @@ void main() {
       );
     });
 
-    testWidgets('Adicionar e Concluir compra lado a lado, 48 px, sem se '
-        'taparem', (tester) async {
+    for (final escala in [1.0, 2.0]) {
+      testWidgets('letra ×$escala a 360 px: "+" e Concluir compra numa linha, '
+          '48 px, sem transbordos', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = escala;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await abrir(tester, tamanho: const Size(360, 1400));
+        expect(tester.takeException(), isNull);
+        final mais = tester.getRect(find.widgetWithIcon(IconButton, Icons.add));
+        final concluir = tester.getRect(
+          find.widgetWithText(FilledButton, 'Concluir compra'),
+        );
+        expect(mais.overlaps(concluir), isFalse);
+        expect(mais.center.dy, closeTo(concluir.center.dy, 1));
+        expect(mais.width, greaterThanOrEqualTo(48));
+        expect(mais.height, greaterThanOrEqualTo(48));
+        expect(concluir.height, greaterThanOrEqualTo(48));
+        expect(find.text('Adicionar'), findsNothing);
+        expect(find.byType(FittedBox), findsNothing);
+        expect(find.byType(FloatingActionButton), findsNothing);
+      });
+    }
+
+    testWidgets('o "+" abre a folha de adicionar', (tester) async {
       await abrir(tester);
-      final adicionar = tester.getRect(
-        find.widgetWithText(FilledButton, 'Adicionar'),
-      );
-      final concluir = tester.getRect(
-        find.widgetWithText(FilledButton, 'Concluir compra'),
-      );
-      expect(adicionar.overlaps(concluir), isFalse);
-      expect(adicionar.center.dy, closeTo(concluir.center.dy, 1));
-      expect(adicionar.height, greaterThanOrEqualTo(48));
-      expect(find.byType(FloatingActionButton), findsNothing);
+      await tester.tap(find.byTooltip('Adicionar artigo'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AdicionarArtigoSheet), findsOneWidget);
     });
 
-    testWidgets('letra ×2 a 360 px: os botões passam a coluna, sem '
-        'transbordos', (tester) async {
-      tester.platformDispatcher.textScaleFactorTestValue = 2;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await abrir(tester, tamanho: const Size(360, 1400));
-      expect(tester.takeException(), isNull);
-      final adicionar = tester.getRect(
-        find.widgetWithText(FilledButton, 'Adicionar'),
+    testWidgets('360×760 com letra 1,3: vê-se mais lista e, ao rolar, o '
+        'cabeçalho sai e volta', (t) async {
+      // Altura visível antes da Fase 18 (T0 do plano), com os mesmos dados.
+      const antes = 14.0;
+      t.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      final mes = DateTime(DateTime.now().year, DateTime.now().month);
+      final muitos = [
+        for (var i = 0; i < 30; i++)
+          Artigo(
+            id: 'a$i',
+            nome: 'Artigo $i',
+            categoriaId: 'fruta',
+            unidade: Unidade.un,
+          ),
+      ];
+      lista = _ListaFalsa([
+        for (final a in muitos)
+          ItemLista(
+            id: a.id,
+            lojaId: 'lidl',
+            artigoId: a.id,
+            qtdPadrao: 1,
+            incluido: true,
+          ),
+      ]);
+      await abrir(
+        t,
+        tamanho: const Size(360, 760),
+        naShell: true,
+        artigos: muitos,
+        orcamentos: [Orcamento(id: 'o1', mes: mes, valorCent: 50000)],
+        gastoMesCent: 42000,
       );
-      final concluir = tester.getRect(
-        find.widgetWithText(FilledButton, 'Concluir compra'),
-      );
-      expect(adicionar.top, greaterThanOrEqualTo(concluir.bottom));
-      expect(find.byType(FittedBox), findsNothing);
+      double visivel() {
+        final caixa = t.getRect(find.byType(ListView));
+        final corpo = t.getRect(find.byType(NestedScrollView));
+        return min(caixa.bottom, corpo.bottom) - max(caixa.top, 0);
+      }
+
+      expect(visivel(), greaterThanOrEqualTo(antes * 1.5));
+
+      await t.drag(find.byType(ListView), const Offset(0, -100));
+      await t.pumpAndSettle();
+      await t.drag(find.byType(ListView), const Offset(0, -1200));
+      await t.pumpAndSettle();
+      expect(find.byType(CabecalhoPagina).hitTestable(), findsNothing);
+      expect(visivel(), greaterThanOrEqualTo(760 * 0.75));
+
+      // Volta ao rolar para cima (de baixo para cima), sem chegar ao topo.
+      await t.drag(find.byType(ListView), const Offset(0, 150));
+      await t.pumpAndSettle();
+      expect(find.textContaining('Orçamento:').hitTestable(), findsOneWidget);
+      expect(find.text('Artigo 0').hitTestable(), findsNothing);
+      expect(t.takeException(), isNull);
     });
 
     testWidgets('deitado com o teclado aberto (475×200): sem transbordos', (
@@ -550,24 +627,29 @@ void main() {
       });
     }
 
-    group('orçamento no rodapé', () {
+    group('orçamento no cabeçalho', () {
       final agora = DateTime.now();
       final mes = DateTime(agora.year, agora.month);
       Orcamento total(int cent) =>
           Orcamento(id: 'o1', mes: mes, valorCent: cent);
+      Finder noCabecalho(Finder f) =>
+          find.descendant(of: find.byType(CabecalhoPagina), matching: f);
+      final aviso = find.byIcon(Icons.warning_amber_rounded);
 
-      testWidgets('mostra quanto falta e quanto fica depois da lista', (
+      Color? corDe(WidgetTester t, String texto) =>
+          t.widget<Text>(find.text(texto)).style?.color;
+
+      testWidgets('mostra quanto falta e quanto fica após a lista', (
         tester,
       ) async {
         // Estimado da lista: 7,83 €.
         await abrir(tester, orcamentos: [total(50000)], gastoMesCent: 42000);
-        expect(
-          find.text(
+        final texto =
             'Orçamento: faltam ${formatarCent(8000)} · '
-            'depois da lista: ${formatarCent(8000 - 783)}',
-          ),
-          findsOneWidget,
-        );
+            'após a lista: ${formatarCent(8000 - 783)}';
+        expect(noCabecalho(find.text(texto)), findsOneWidget);
+        expect(corDe(tester, texto), CoresCabaz.claro.sobreGradiente);
+        expect(aviso, findsNothing);
       });
 
       testWidgets('sem orçamento não mostra a linha', (tester) async {
@@ -575,19 +657,45 @@ void main() {
         expect(find.textContaining('Orçamento:'), findsNothing);
       });
 
-      testWidgets('a lista passa o que falta: negativo e em erro', (
+      testWidgets('a lista passa o que falta: negativo, com aviso', (
         tester,
       ) async {
         await abrir(tester, orcamentos: [total(42500)], gastoMesCent: 42000);
         final texto =
             'Orçamento: faltam ${formatarCent(500)} · '
-            'depois da lista: −${formatarCent(283)}';
-        expect(find.text(texto), findsOneWidget);
-        final cor = tester.widget<Text>(find.text(texto)).style?.color;
+            'após a lista: −${formatarCent(283)}';
+        expect(noCabecalho(find.text(texto)), findsOneWidget);
+        expect(corDe(tester, texto), CoresCabaz.claro.anelPassou);
+        expect(noCabecalho(aviso), findsOneWidget);
+        expect(tester.widget<Icon>(aviso).color, CoresCabaz.claro.anelPassou);
+      });
+
+      testWidgets('orçamento já passado', (tester) async {
+        await abrir(tester, orcamentos: [total(41000)], gastoMesCent: 42000);
         expect(
-          cor,
-          Theme.of(tester.element(find.text(texto))).colorScheme.error,
+          find.text(
+            'Orçamento: passou ${formatarCent(1000)} · '
+            'após a lista: −${formatarCent(1783)}',
+          ),
+          findsOneWidget,
         );
+        expect(aviso, findsOneWidget);
+      });
+
+      testWidgets('lista vazia com orçamento: a linha continua à vista', (
+        tester,
+      ) async {
+        lista = _ListaFalsa([]);
+        await abrir(tester, orcamentos: [total(50000)], gastoMesCent: 42000);
+        expect(noCabecalho(find.textContaining('Orçamento:')), findsOneWidget);
+      });
+
+      testWidgets('lista vazia sem orçamento: sem totais no cabeçalho', (
+        tester,
+      ) async {
+        lista = _ListaFalsa([]);
+        await abrir(tester);
+        expect(find.textContaining('Estimado'), findsNothing);
       });
     });
   });
