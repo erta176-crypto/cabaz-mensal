@@ -2,7 +2,7 @@
 
 ## Em cada tarefa
 ```
-dart format --set-exit-if-changed .
+dart format --set-exit-if-changed lib test
 flutter analyze
 flutter test --reporter compact
 ```
