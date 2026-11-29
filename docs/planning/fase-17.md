@@ -1,0 +1,63 @@
+# Fase 17 · Aspeto "Herói com cor"
+
+**Estado:** aprovado (2026-11-29); começa depois do portão do P1 da comparação de preços. Só Dart; sem migração, sem pacotes novos, sem mudanças nos dados. Depois de aprovado, as tarefas avançam sem pedir aprovação (decisão 0005), com paragem e verificação no fim de cada bloco (A a D).
+
+**Objetivo:** aplicar a direção "Herói com cor" (escolhida pelo utilizador a 2026-11-26) à base comum (fundo, cartões, cabeçalho, ação principal) e ao Painel, Histórico e Lista, sem alterar dados, regras de negócio nem navegação.
+
+Origem: `prompt-aspeto-heroi-cor.md` (fora do repositório; maquete num artifact e capturas fora do git). Os blocos A–D correspondem ao P1–P4 desse prompt (aqui com letras para não se confundirem com o P1–P4 da comparação de preços). Adaptações ao projeto: as regras são as de `AGENTS.md` (não `.agent/rules/`), as notas vão para `planning/notas.md`.
+
+## 0. O que existe (confirmado, 2026-11-29)
+- **(a) ThemeExtension:** `CoresCabaz` em `lib/core/tema.dart` com `gradienteInicio`, `gradienteFim`, `sobreGradiente`, `ok`, `pista`, `fundoFiltro`, `textoFiltro` (claro e escuro). As cores base estão em `Cores` (azul, azul2, azulEscuro, azulClaro, azulSuave, âmbar, vermelho, verde, fundo, texto, textoSecundario, contorno, pista, e as do escuro). `CardTheme`: `surfaceContainerLow` (branco no claro), raio 18, contorno `outlineVariant`; `scaffoldBackgroundColor` = `surface` (branco). `test/tema_test.dart` verifica os contrastes.
+- **(b) "+" central:** `_BotaoImportar` em `lib/features/shell/shell.dart` (posição `_CentroAcimaDaBarra`), só no ecrã estreito e nos destinos da barra. Chama `_abrirAtalhos`: folha com "Talão em PDF", "Fotografar talão" e "Talão da galeria" (só Android) e "Outro ficheiro", que fazem `context.go('/importar?tipo=…')`. A gaveta tem o botão "Importar talão" com a mesma ação. Cada página pode ter o seu FAB pela `Pagina.botao`.
+- **(c) Cor da loja:** só dos dados (`lojas.cor`, `#rrggbb`), por `corDaLoja`/`corDeHex` em `lib/features/estatisticas/cores.dart`; sem cor usa `primary`. Há também um `Colors.green.shade700` solto na Lista (`lista_page.dart:476`) a ver no bloco A. **Nos dados:** Lidl e Intermarché têm a mesma cor (`#2a78d6`), parecida com o azul da app; E.Leclerc `#0b5fb0`; Mercadona `#1baf7a`; Pingo Doce `#eb6834`. Como as 5 lojas têm cor, o fallback por nome nunca seria usado hoje.
+- **(d) Categorias:** o modelo `Categoria` tem só `id`, `nome`, `ordem` (sem cor nem ícone). Há uma tabela de emojis por nome, `emojiCategoria` em `lib/export/texto_lista.dart` (usada no texto da lista partilhada).
+- **(e) Totais por mês:** a RPC `painel` devolve `por_mes` (`TotalMes`, usado no gráfico do Painel) e o Histórico já agrupa as compras carregadas por mês com `porMes(compras)` (`lib/domain/estatisticas.dart:346`). O mini-gráfico usa a agregação local; sem RPC nova.
+- **(f) Gráficos:** `fl_chart` 1.2.0 já está no `pubspec.yaml` (gráficos do Painel e do preço). O anel e o donut podem usá-lo (`PieChart`) ou um `CustomPainter`; escolho na execução o que der menos código.
+- **Filtros:** `FiltroPilula` (`lib/features/shell/filtro_pilula.dart`) é um botão em pílula que abre um `PopupMenuButton`: já é um menu de seleção e mantém-se.
+- **Cabeçalho:** `CabecalhoPagina` em `shell.dart` (gradiente, raio 24 em baixo, ☰ 48 px, título `headlineSmall`, filtros em `Wrap`, pesquisa por baixo). A `Pagina` põe-no fixo por cima do corpo; abaixo de 500 px de altura rola com o conteúdo (`NestedScrollView`). O Histórico já usa slivers (`SliverPersistentHeader` por mês).
+
+## 1. Decisões
+| # | Decisão |
+|---|---|
+| D1 | Tokens novos entram no `CoresCabaz` (não há segundo ThemeExtension): `fundo`, `cartao`, `sombraCartao`, `raioCartao` 16, `raioKpi` 14, `divisorSuave`, `anelOk`, `brancoSobreAzul16`, `brancoSobreAzul25`, cores de loja por nome (fallback) e pares de categoria. Valores do prompt para o claro; no escuro, valores que mantenham o contraste (não se redesenha). `tema_test.dart` passa a verificar as combinações novas (texto sobre as cores das lojas, anel sobre o azul). |
+| D2 | O "+" central sai. Painel e Histórico: `FloatingActionButton.extended` "Importar talão" em baixo à direita, que abre a mesma folha `_abrirAtalhos` (passa pelo `ShellScope`); esconde-se ao rolar para baixo e volta ao rolar para cima. Lista: sem FAB. Artigos: só o "Novo artigo". A gaveta mantém "Importar talão". Substitui a D2 da Fase 12. |
+| D3 | Cor da loja: uma só função (`corDaLoja`) — cor guardada, ou fallback pelo nome (Lidl, Mercadona, Pingo Doce, Intermarché), ou azul. Usada em todo o lado; o verde solto da Lista sai. Não se mudam as cores guardadas: Lidl e Intermarché iguais ficam ao critério do utilizador (Artigos → Lojas). |
+| D4 | Cor e ícone por categoria: função pelo nome normalizado (a mesma regra do `emojiCategoria`), com par neutro para as restantes. Sem coluna nova na base. |
+| D5 | Histórico: o ⋮ de cada compra mantém-se (o mais simples; o toque longo não acrescenta nada). |
+| D6 | Nada de `FittedBox`, `textScaler` limitado nem reticências em valores; com letra grande o layout passa a coluna ou mostra menos texto. Euros com `FontFeature.tabularFigures()`. |
+| D7 | Decisão nova `docs/decisions/0016-aspeto-heroi-com-cor.md` (completa a 0011 e revoga a D6 da Fase 6 quanto à altura do cabeçalho). |
+
+## A · Base comum [ ]
+- T1. Fundo `#F2F5FA`; cartões brancos sem contorno, com `sombraCartao` e raio 16, pelo `CardTheme` (e um `CartaoCabaz` em `lib/core/` só se a sombra não couber no `CardTheme`).
+- T2. Cabeçalho compacto: título 20–22 px numa linha, ☰ 36 px visível com área de toque de 48 px, filtros numa linha (`Wrap` só se não couberem). Histórico e Artigos: o cabeçalho encolhe ao rolar (`NestedScrollView`/`SliverAppBar` na `Pagina`), com os filtros acessíveis e sem conteúdo cortado.
+- T3. FAB (D2).
+- T4. Cor da loja (D3). T5. Cor e ícone por categoria (D4).
+- Testes: tokens e contrastes; FAB só no Painel e Histórico e abre a folha; `corDaLoja` com cor, sem cor e por nome.
+
+## B · Painel [ ]
+- T1. Herói no cabeçalho: "Gasto em <período>", total 30–34 px, "faltam X € de Y €" ou "passou X €"; anel do orçamento (66–72 px, traço 4) com a percentagem; sem orçamento, sem anel nem linha.
+- T2. Cartões sobrepostos ao cabeçalho (~50 px). T3. Três KPIs numa linha (Compras, Média por compra, Poupança); sai o cartão "Total gasto"; o cartão do orçamento mantém-se (barras de 6 px).
+- T4. "Por loja" em donut (92 px) com legenda; o toque abre o detalhe como hoje. T5. "Por categoria" com quadrado da categoria, barra de 5 px; o valor nunca parte.
+- Testes: anel (dentro, ultrapassado, sem orçamento); donut com 1 e 4 lojas.
+
+## C · Histórico [ ]
+- T1. Mini-gráfico de até 12 meses no cabeçalho (agregação local); tocar numa barra rola até ao mês.
+- T2. Cabeçalho de mês num cartão: mês e total (o nº de compras pode ir para a 2.ª linha).
+- T3. Linha: logótipo 34 px (iniciais, cor da loja, texto branco ou escuro pelo contraste), título = loja, subtítulo "22 nov. · <local sem a loja> · N art.", valor 14 px tabular, poupança em verde se > 0, ⋮, divisor suave.
+- T4. Pesquisa atrás de uma lupa no cabeçalho (o comportamento não muda).
+- Testes: local sem o nome da loja; poupança só > 0; 3 linhas no máximo com letra a 130 %.
+
+## D · Lista do mês [ ]
+- T1. Cabeçalho com "No carrinho X de N", "Estimado" e barra de progresso; os três filtros numa linha.
+- T2. Grupo em cartão com faixa de 4 px da categoria, contador e pré-visualização ("Abacate · Banana · +8"); expandir/recolher como hoje.
+- T3. Rodapé: "+ Adicionar" (tonal) e "Concluir compra" lado a lado, 48 px; com letra grande em coluna; linha curta do orçamento.
+- Testes: rodapé com `textScaler` 2,0 sem overflow.
+
+## Portão
+- `dart format --set-exit-if-changed .`, `flutter analyze` sem avisos, `flutter test` verde.
+- Web (`flutter run -d chrome`) abaixo e acima de 800 px, claro e escuro.
+- Telemóvel (APK `adb install -r`, nunca `flutter test` no aparelho): Painel, Histórico e Lista com letra a 100 % e 130 %; rolar listas compridas (cabeçalho encolhe, FAB esconde-se); mudar período e loja; escuro sem texto ilegível; nenhum botão flutuante tapa texto ou botões.
+- Ecrãs que mudam só pela base (A): Artigos, Definições, Importar e exportar, gaveta — listados no relatório.
+
+## Fora do âmbito
+Artigos, Definições, Importar/exportar e a gaveta (exceto o efeito da base); mudar as cores guardadas das lojas; redesenhar o tema escuro.

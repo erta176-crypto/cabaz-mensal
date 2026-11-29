@@ -1,9 +1,11 @@
 # Estado do projeto
 
-*Atualizado em 2026-11-25. Manter curto; o detalhe está nos ficheiros ligados.*
+*Atualizado em 2026-11-29. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Comparação de preços · P1 · Conector do Pingo Doce:** T1 e T2 feitas (função publicada, migração aplicada, Vault e 18 produtos seguidos no servidor; commits locais, por enviar). Próximo: **T3** (primeira execução manual e verificação), depois T4 e o portão. [`comparacao-precos/P1-conector-pingo-doce.md`](comparacao-precos/P1-conector-pingo-doce.md)
+**Comparação de preços · P1 · Conector do Pingo Doce:** T1 a T4 feitas; portão verificado, **à espera da confirmação do utilizador** (depois, push dos commits locais). O agendamento corre todos os dias desde 26/11; 12 produtos seguidos, todos com preço; decisão 0015. [`comparacao-precos/P1-conector-pingo-doce.md`](comparacao-precos/P1-conector-pingo-doce.md)
+
+**A seguir · Fase 17 · Aspeto "Herói com cor":** plano escrito ([`planning/fase-17.md`](planning/fase-17.md)); começa pelo bloco A (base comum) depois do portão do P1. Visto na inspeção: Lidl e Intermarché têm a mesma cor guardada (`#2a78d6`); mudar em Artigos → Lojas, se quiseres.
 
 ## Feito
 - **Fase 16 · Leitor do Intermarché:** concluída (portão a 2026-11-25; [`planning/fase-16.md`](planning/fase-16.md)). Talões em papel do Intermarché por fotografia (feito com um só exemplo; casos por ver em `notas.md`).
@@ -37,7 +39,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço.
 
 ## Próximo
-Acabar o P1 (T3, T4, portão). Depois, escolher entre o P2 (ecrã Comparar) e um ponto de [`planning/notas.md`](planning/notas.md), por exemplo os diálogos da Fase 5 com o telemóvel deitado ou atualizar pacotes.
+Confirmar o portão do P1 e fazer a Fase 17 (aspeto). Depois, escolher entre o P2 (ecrã Comparar) e um ponto de [`planning/notas.md`](planning/notas.md), por exemplo os diálogos da Fase 5 com o telemóvel deitado ou atualizar pacotes.
 
 ## Pendentes sem fase
 - Ligar a "Leaked Password Protection" no Supabase (Authentication → Policies). É o único aviso que os advisors ainda dão.
