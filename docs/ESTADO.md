@@ -39,7 +39,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço.
 
 ## Próximo
-Fase 18 (abrir uma conversa nova com o prompt de `planning/fase-18-prompt.md`). Depois, escolher entre o P2 (ecrã Comparar) e um ponto de [`planning/notas.md`](planning/notas.md), por exemplo os diálogos da Fase 5 com o telemóvel deitado ou atualizar pacotes.
+Fase 18: planear com o Opus (prompt 1 de `planning/fase-18-prompt.md`), depois executar cada bloco com o Sonnet numa conversa nova (prompt 2). Depois, escolher entre o P2 (ecrã Comparar) e um ponto de [`planning/notas.md`](planning/notas.md), por exemplo os diálogos da Fase 5 com o telemóvel deitado ou atualizar pacotes.
 
 ## Pendentes sem fase
 - Ligar a "Leaked Password Protection" no Supabase (Authentication → Policies). É o único aviso que os advisors ainda dão.
