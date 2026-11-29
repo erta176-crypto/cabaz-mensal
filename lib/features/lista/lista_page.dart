@@ -17,6 +17,7 @@ import 'adicionar_artigo.dart';
 import 'concluir_compra_page.dart';
 import '../artigos/ver_artigo.dart';
 import 'dialogos_lista.dart';
+import 'folha_sugestao.dart';
 import 'lista_logica.dart';
 import '../../export/escrever_pdf.dart';
 import '../../export/texto_lista.dart';
@@ -153,6 +154,42 @@ class _ListaPageState extends ConsumerState<ListaPage> {
     ),
   );
 
+  Future<void> _sugerir() async {
+    final repo = ref.read(listaRepositoryProvider);
+    final linhas = await abrirFolhaSugestao(context);
+    if (linhas == null || linhas.isEmpty || !mounted) return;
+    for (final (l, qtd) in linhas) {
+      await repo.incluir(lojaId: l.loja.id, artigoId: l.artigo.id, qtd: qtd);
+    }
+    if (!mounted) return;
+    final n = linhas.length;
+    _mensagem(
+      n == 1 ? '1 artigo junto à lista.' : '$n artigos juntos à lista.',
+      acao: SnackBarAction(
+        label: 'Anular',
+        onPressed: () {
+          for (final (l, qtd) in linhas) {
+            final anterior = l.anterior;
+            if (anterior != null) {
+              repo.repor(anterior);
+            } else {
+              repo.definirIncluido(
+                ItemLista(
+                  id: null,
+                  lojaId: l.loja.id,
+                  artigoId: l.artigo.id,
+                  qtdPadrao: qtd,
+                  incluido: true,
+                ),
+                incluido: false,
+              );
+            }
+          }
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final lojas = ref.watch(lojasProvider);
@@ -204,6 +241,11 @@ class _ListaPageState extends ConsumerState<ListaPage> {
               faltaOrcamentoCent: falta,
             ),
       acoes: [
+        IconButton(
+          tooltip: 'Sugerir lista do mês',
+          icon: const Icon(Icons.auto_awesome_outlined),
+          onPressed: _sugerir,
+        ),
         PopupMenuButton<bool>(
           tooltip: 'Partilhar lista',
           icon: const Icon(Icons.share_outlined),
