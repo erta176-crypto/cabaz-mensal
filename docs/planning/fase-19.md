@@ -38,7 +38,7 @@
 - `EstatisticasRepository` (`lib/data/repositorios.dart:307`) e `SupabaseEstatisticasRepository` (`lib/data/supabase/supabase_estatisticas.dart`):
   - `_comRede(f, semRede: …)` aplica o limite de 10 s e lança `ErroDados` com a mensagem;
   - testes em `test/estatisticas_repositorio_test.dart`, com o `_rpc` falso.
-  - Implementações falsas da interface nos testes, todas com `implements`: `detalhe_compra_test.dart:69`, `painel_orcamento_test.dart:26`, `painel_page_test.dart:33` e `rede_voltou_test.dart:21`. A de `historico_page_test.dart:53` usa `noSuchMethod` e não precisa de mudar.
+  - Implementações falsas da interface nos testes, todas com `implements`: `detalhe_compra_test.dart:69`, `painel_orcamento_test.dart:26`, `painel_page_test.dart:33` e `rede_voltou_test.dart:21`. A de `historico_page_test.dart:53` também precisa do método (o `noSuchMethod` desse ficheiro é de outra classe; corrigido no bloco B).
 - Lista (`lib/features/lista/lista_page.dart`):
   - `Pagina(acoes: [...])` tem uma ação, o `PopupMenuButton` de partilhar (linha 206);
   - `_adicionar` abre uma `showModalBottomSheet` e mostra o resultado com `_mensagem`;
@@ -219,7 +219,7 @@ Nunca `flutter test` no telemóvel, nunca `apply_migration` e nunca `git push`.
     - outro utilizador: 0 linhas;
     - advisors: sem avisos novos (segurança: só a "Leaked Password Protection", que já existia; desempenho: só o índice `lojas_user_id_atualizado_em_idx` por usar, que é informativo e não vem desta migração).
 
-### B · Lógica e repositório (Dart, sem UI) [x] (2026-11-29)
+### B · Lógica e repositório (Dart, sem UI) [x] (2026-11-29; revisto: format e analyze sem avisos, 723 testes verdes e 1 saltado, que já o estava)
 **Ficheiros:**
 - `lib/domain/estatisticas.dart` (classe nova);
 - `lib/data/repositorios.dart` (método novo);
