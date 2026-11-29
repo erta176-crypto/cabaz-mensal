@@ -3,7 +3,7 @@
 *Atualizado em 2026-11-29. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-Nenhuma em curso. A Fase 19 está concluída; o que vem a seguir está em "Próximo".
+**Comparação de preços · P2 · Ecrã Comparar:** plano aprovado a 2026-11-29 (A em Q1 a Q5; [`comparacao-precos/P2-ecra-comparar.md`](comparacao-precos/P2-ecra-comparar.md)). A seguir: o bloco 0 (leitura de "N X preço" no talão). Executa o DeepSeek no Kilo Code e revê o Claude Code, um bloco de cada vez.
 
 ## Feito
 - **Fase 19 · Sugerir a lista do mês pela média:** concluída (portão confirmado pelo utilizador a 2026-11-29; [`planning/fase-19.md`](planning/fase-19.md); decisão 0019). Botão ✨ na Lista que abre uma folha com a média das compras de 20 a 27 dos últimos 4 meses (artigos comprados em pelo menos 2 deles), agrupada pela loja mais frequente, com quantidade editável e "Juntar à lista" e "Anular". RPC `sugestao_lista` (só leitura, só com rede), verificada no servidor: 41 artigos. Executada pelo DeepSeek V4.1 Flash e revista pelo Claude Opus, bloco a bloco.
