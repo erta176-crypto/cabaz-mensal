@@ -41,8 +41,8 @@ class GraficoPreco extends StatelessWidget {
     final maior = precos.reduce(max);
     final folga = max((maior - menor) * 0.2, 10) / 100;
     final dias = x(registos.last);
-    // Margem nas pontas para os pontos não ficarem cortados.
-    final margemX = max(1, dias * 0.04).toDouble();
+    // Margem nas pontas: o último ponto e a linha vertical não ficam na borda.
+    final margemX = max(1, dias * 0.08).toDouble();
 
     final descricao = [
       for (final id in ids)
@@ -90,6 +90,8 @@ class GraficoPreco extends StatelessWidget {
                   lineTouchData: LineTouchData(
                     touchTooltipData: LineTouchTooltipData(
                       getTooltipColor: (_) => esquema.inverseSurface,
+                      fitInsideHorizontally: true,
+                      fitInsideVertically: true,
                       getTooltipItems: (pontos) => [
                         for (final p in pontos)
                           LineTooltipItem(
@@ -135,7 +137,7 @@ class GraficoPreco extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  Text(nome(id)),
+                  Flexible(child: Text(nome(id))),
                 ],
               ),
           ],

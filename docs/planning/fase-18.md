@@ -141,7 +141,7 @@ Ficheiros: `lib/features/shell/shell.dart`, `lib/features/lista/lista_page.dart`
   - Painel, Lista, Histórico, Artigos, Importar e Definições com a letra do utilizador e a 200 %, deitado, claro e escuro;
   - na Lista: rolar, marcar, adicionar e abrir Concluir compra (sem gravar).
 
-### B · Gráfico do preço sem cortes [ ] (só Dart)
+### B · Gráfico do preço sem cortes [x] (só Dart; 2026-11-29, por ver no telemóvel)
 Ficheiros: `lib/features/estatisticas/grafico_preco.dart`, `test/ver_artigo_test.dart`.
 
 - T1. Primeiro o teste que falha; depois `fitInsideHorizontally: true` e `fitInsideVertically: true` na dica.

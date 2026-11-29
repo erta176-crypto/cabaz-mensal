@@ -3,7 +3,7 @@
 *Atualizado em 2026-11-29. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Fase 18 · em curso** ([`planning/fase-18.md`](planning/fase-18.md), plano aprovado). Bloco A feito (2026-11-29): título na linha do ☰, Lista com cabeçalho que sai ao rolar, totais e orçamento no cabeçalho e rodapé numa linha; visto no telemóvel pelo utilizador.
+**Fase 18 · em curso** ([`planning/fase-18.md`](planning/fase-18.md), plano aprovado). Bloco A feito (2026-11-29): título na linha do ☰, Lista com cabeçalho que sai ao rolar, totais e orçamento no cabeçalho e rodapé numa linha; visto no telemóvel pelo utilizador. Depois disso, as linhas deixaram de passar por baixo da barra de estado. Bloco B feito (2026-11-29): a dica do gráfico do preço fica dentro do gráfico, margens de 8 % e legenda sem transbordos. APK instalado; a barra de estado e o B por confirmar no telemóvel.
 
 ## Feito
 - **Fase 17 · Aspeto "Herói com cor":** concluída (portão a 2026-11-29; [`planning/fase-17.md`](planning/fase-17.md); decisão 0016). Fundo e cartões novos, cabeçalho compacto, "Importar talão" no Painel e Histórico, total e anel do orçamento no Painel, mini-gráfico e cartão por mês no Histórico, progresso e grupos em cartões na Lista. Visto na inspeção: Lidl e Intermarché têm a mesma cor guardada (`#2a78d6`); mudar em Artigos → Lojas, se quiseres.
@@ -39,7 +39,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço.
 
 ## Próximo
-Fase 18, bloco B (gráfico do preço sem cortes), numa conversa nova (prompt 2 de [`planning/fase-18-prompt.md`](planning/fase-18-prompt.md)). Depois da fase, escolher entre o P2 (ecrã Comparar) e um ponto de [`planning/notas.md`](planning/notas.md), por exemplo os diálogos da Fase 5 com o telemóvel deitado ou atualizar pacotes.
+Fase 18, bloco C (compra concluída sem talão, com migração), numa conversa nova (prompt 2 de [`planning/fase-18-prompt.md`](planning/fase-18-prompt.md)). Depois da fase, escolher entre o P2 (ecrã Comparar) e um ponto de [`planning/notas.md`](planning/notas.md), por exemplo os diálogos da Fase 5 com o telemóvel deitado ou atualizar pacotes.
 
 ## Pendentes sem fase
 - Ligar a "Leaked Password Protection" no Supabase (Authentication → Policies). É o único aviso que os advisors ainda dão.

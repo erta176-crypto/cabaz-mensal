@@ -32,8 +32,12 @@ RegistoPreco _registo(String id, String loja, DateTime data, int cent) =>
 void main() {
   setUpAll(() => initializeDateFormatting('pt_PT'));
 
-  Future<void> abrir(WidgetTester t, List<RegistoPreco> registos) async {
-    t.view.physicalSize = const Size(600, 1400);
+  Future<void> abrir(
+    WidgetTester t,
+    List<RegistoPreco> registos, {
+    Size tamanho = const Size(600, 1400),
+  }) async {
+    t.view.physicalSize = tamanho;
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(
@@ -82,6 +86,53 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(LineChart), findsNothing);
+  });
+
+  /// 100 dias entre o primeiro e o último registo (sem mudança de hora).
+  final centoDias = [
+    _registo('r1', 'l1', DateTime(2026, 5, 1), 99),
+    _registo('r2', 'l2', DateTime(2026, 6, 10), 95),
+    _registo('r3', 'l1', DateTime(2026, 8, 9), 105),
+  ];
+  LineChartData dados(WidgetTester t) =>
+      t.widget<LineChart>(find.byType(LineChart)).data;
+
+  testWidgets('a dica do gráfico fica dentro do gráfico', (t) async {
+    await abrir(t, centoDias);
+    final dica = dados(t).lineTouchData.touchTooltipData;
+    expect(dica.fitInsideHorizontally, isTrue);
+    expect(dica.fitInsideVertically, isTrue);
+  });
+
+  testWidgets('margem lateral de pelo menos 8 % do intervalo', (t) async {
+    await abrir(t, centoDias);
+    final d = dados(t);
+    final xs = [
+      for (final barra in d.lineBarsData)
+        for (final p in barra.spots) p.x,
+    ]..sort();
+    final intervalo = xs.last - xs.first;
+    expect(intervalo, 100);
+    expect(xs.first - d.minX, greaterThanOrEqualTo(intervalo * 0.08));
+    expect(d.maxX - xs.last, greaterThanOrEqualTo(intervalo * 0.08));
+  });
+
+  testWidgets('registos no mesmo dia: margem de 1 dia', (t) async {
+    final dia = DateTime(2026, 1, 1);
+    await abrir(t, [
+      _registo('r1', 'l1', dia, 99),
+      _registo('r2', 'l2', dia, 95),
+    ]);
+    expect(dados(t).minX, -1);
+    expect(dados(t).maxX, 1);
+  });
+
+  testWidgets('letra ×2 a 360 px: o diálogo sem transbordos', (t) async {
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await abrir(t, centoDias, tamanho: const Size(360, 760));
+    expect(find.byType(LineChart), findsOneWidget);
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('"Fechar" fecha o diálogo', (t) async {
