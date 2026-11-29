@@ -3,7 +3,7 @@
 *Atualizado em 2026-11-29. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Fase 18 · em curso** ([`planning/fase-18.md`](planning/fase-18.md), plano aprovado). Bloco A feito (2026-11-29): título na linha do ☰, Lista com cabeçalho que sai ao rolar, totais e orçamento no cabeçalho e rodapé numa linha; APK instalado, por confirmar no telemóvel.
+**Fase 18 · em curso** ([`planning/fase-18.md`](planning/fase-18.md), plano aprovado). Bloco A feito (2026-11-29): título na linha do ☰, Lista com cabeçalho que sai ao rolar, totais e orçamento no cabeçalho e rodapé numa linha; visto no telemóvel pelo utilizador.
 
 ## Feito
 - **Fase 17 · Aspeto "Herói com cor":** concluída (portão a 2026-11-29; [`planning/fase-17.md`](planning/fase-17.md); decisão 0016). Fundo e cartões novos, cabeçalho compacto, "Importar talão" no Painel e Histórico, total e anel do orçamento no Painel, mini-gráfico e cartão por mês no Histórico, progresso e grupos em cartões na Lista. Visto na inspeção: Lidl e Intermarché têm a mesma cor guardada (`#2a78d6`); mudar em Artigos → Lojas, se quiseres.

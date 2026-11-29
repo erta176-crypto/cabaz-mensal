@@ -113,7 +113,7 @@ Comum a todos, no fim:
 
 Antes de editar um ficheiro partilhado, dizer o impacto segundo o grafo. Bug: primeiro o teste que falha.
 
-### A · Título ao lado do ☰ e mais lista [x] (só Dart; 2026-11-29, por ver no telemóvel)
+### A · Título ao lado do ☰ e mais lista [x] (só Dart; 2026-11-29, visto no telemóvel pelo utilizador)
 Ficheiros: `lib/features/shell/shell.dart`, `lib/features/lista/lista_page.dart`, `lib/features/painel/painel_page.dart`; testes `shell_test.dart`, `lista_test.dart`, `painel_page_test.dart`.
 
 - T0. Antes de mudar, medir num teste a 360×760 com letra 1,3 (3 filtros, herói e orçamento) a altura visível da lista, e escrever o valor no plano.
