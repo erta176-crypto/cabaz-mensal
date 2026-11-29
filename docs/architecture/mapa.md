@@ -68,12 +68,13 @@
 - `p1_produtos_online`: tabelas globais `produtos_online` (preço atual por `(cadeia, codigo)`, `obtido_em`, `valido_ate`, `erro`) e `produtos_online_seguidos` (URLs a ler), só leitura para `authenticated`; `pg_cron` e `pg_net`; agendamento diário da função `precos-pingo-doce` às 04:30 UTC, com o URL e a chave lidos do Vault (decisão 0015).
 - `fase18_espera_talao`: `compras.espera_talao`; `painel`, `artigos_do_painel` e `resumo_por_loja` não contam as compras à espera; `historico_compras` devolve o campo; `concluir_compra` grava-o e os preços ficam `lista`; `importar_seed` grava-o; `importar_lote` aceita `substitui`.
 - `fase18_embalagem`: `registos_preco.texto` (preenchido nos antigos a partir das linhas) e `artigos.embalagens`; `importar_seed` grava os dois e `importar_lote` grava o `texto` sem tocar em `embalagens`.
+- `fase19_sugestao_lista`: RPC `sugestao_lista` (só leitura, `security invoker`; média por artigo na janela dos dias 20 a 27 dos últimos 4 meses e loja sugerida; decisão 0019).
 
 ## `supabase/functions/`
 - `precos-pingo-doce/`: Edge Function (Deno, sem pacotes) que lê as páginas de produto dos seguidos e grava em `produtos_online`, com os limites da decisão 0015. `ler.ts` (funções puras: ler a página, URL permitido, escolher os mais antigos, recusar antes de 12 h), `index.ts` (pedidos e `upsert` pelo REST com a chave secreta) e `ler_test.ts` (`deno test`).
 
 ## `supabase/verificacao/`
-- SQL só de leitura para correr no servidor: `fase14.sql` compara cada barra do `painel` com a soma de `artigos_do_painel` (tem de dar 0 diferentes); `fase15.sql` compara o `painel`, o `historico_compras` e o `resumo_por_loja` com uma contagem direta sem as compras eliminadas nem as à espera do talão, e conta as eliminadas; `fase18c.sql` faz o mesmo, confirma que o `historico_compras` devolve as à espera e conta essas compras e os preços `lista`. Correr os três depois de mexer em compras ou nas RPCs. `fase18d.sql` confirma o `texto` dos registos de talão.
+- SQL só de leitura para correr no servidor: `fase14.sql` compara cada barra do `painel` com a soma de `artigos_do_painel` (tem de dar 0 diferentes); `fase15.sql` compara o `painel`, o `historico_compras` e o `resumo_por_loja` com uma contagem direta sem as compras eliminadas nem as à espera do talão, e conta as eliminadas; `fase18c.sql` faz o mesmo, confirma que o `historico_compras` devolve as à espera e conta essas compras e os preços `lista`. Correr os três depois de mexer em compras ou nas RPCs. `fase18d.sql` confirma o `texto` dos registos de talão. `fase19.sql` repete a consulta da `sugestao_lista` por artigo (com o `user_id` a substituir), mostra os limites da janela para três datas e conta os artigos sugeridos (41 a 2026-11-29).
 
 ## `test/`
 - Servidor falso em memória e drift em memória (`test/sync/`). Nenhum teste usa o Supabase real.
