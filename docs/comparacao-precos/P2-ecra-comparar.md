@@ -122,11 +122,17 @@ O executor não faz commit nem push (o revisor faz o commit depois de aprovar). 
 
 ### 0 · Leitura de "N X preço" na mesma linha [ ] (Q5 A)
 **Ficheiros:**
-- o leitor que produziu a linha, a descobrir com `graphify query "leitor do talão Pingo Doce quantidade X preço"` e procurando "X" em `lib/import/taloes/`;
-- o teste do leitor em `test/taloes/`.
+- `lib/import/taloes/pingo_doce.dart` (o leitor);
+- `test/taloes/pingo_doce_test.dart` (o teste);
+- novo `supabase/verificacao/p2_bechamel.sql` (a correção dos dados, para o utilizador correr).
 
 Passos:
-- T1. Descobrir se a compra de 22/11 veio de PDF ou de fotografia. O revisor diz-te qual pelo Supabase, antes de começares.
+- T1. **Causa (confirmada pelo revisor a 2026-11-29):**
+  - `lib/import/taloes/pingo_doce.dart:10` (`_comX`) só aceita a quantidade com 3 casas decimais ("3,000 X 0,89 2,67");
+  - com "3 X 0,89 2,67", a linha cai no `_simples` (1 unidade a 2,67 €);
+  - o leitor é o mesmo para o PDF e para a fotografia;
+  - o talão de 22/11 foi importado 2 vezes (uma das compras está eliminada), por isso há 2 linhas e 2 registos de preço com 2,67 €;
+  - na correção, a regra do peso (`!q.endsWith(",000")`) tem de continuar a dar "unidades" a uma quantidade sem vírgula.
 - T2. Primeiro o teste, com um talão fictício mínimo (como os outros testes do leitor), em que a linha "BECHAMEL PD 200ML 3 X 0,89" tem o total 2,67. Esperado: quantidade 3 e preço unitário 89. Tem de falhar antes da correção.
 - T3. Corrigir o leitor. Os testes dos talões reais (`test/taloes/*reais*`, se houver `dados-privados/`) continuam a bater.
 - T4. Escrever em `supabase/verificacao/p2_bechamel.sql` o SQL de correção, para o utilizador correr: um `select` antes, o `update` de `linhas_compra` (quantidade 3, `preco_unit_cent` 89) e de `registos_preco` (`preco_cent` 89) dessa compra e linha, e um `select` depois. Identificar pela data, pela loja e pelo `texto_original`; nunca por ids reais no ficheiro.
