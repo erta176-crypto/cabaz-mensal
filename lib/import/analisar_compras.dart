@@ -183,6 +183,7 @@ Previsualizacao analisarCompras(
           'data': dataIso(p.data),
           'preco_cent': x.precoUnit,
           'origem': 'talao',
+          'texto': x.texto ?? x.nome,
         });
       }
     }

@@ -11,6 +11,7 @@
 - `texto.dart`: pesquisa sem acentos.
 - `ean.dart`: `normalizarEan` (EAN-8/13, GTIN-14; UPC-A e GTIN-14 com 0 à frente → EAN-13; dígito de controlo GS1).
 - `compra.dart`: cálculos de Concluir compra.
+- `medida.dart`: `Medida` (g ou ml), `medidaDeTexto`, `precoPorMilCent`, `chaveEmbalagem`, `medidaDoRegisto` (definida → texto → nome) e o JSON de `artigos.embalagens` (decisão 0018).
 - `preferencias.dart`: preferências e gestos; `ModoTema` (Sistema/Claro/Escuro).
 - `orcamento.dart`: `Orcamento`, `idOrcamento` (uuid v5 determinístico), `nivel` (ok/quase/passou a 80 % e 100 %), `percentagemGasta`, `compararOrcamento`.
 - `estatisticas.dart`: períodos e filtros do Painel, `DadosPainel` (resultado da RPC `painel`), `BarraPainel`, `DetalhePainel` e `ArtigoDetalhe` (RPC `artigos_do_painel`), `CompraResumo` (RPC `historico_compras`; `esperaTalao`), `mesesCompletos`, `categoriasTopo`, `porMes`, `localSemLoja` e `mesesDoGrafico` (Histórico).
@@ -47,7 +48,7 @@
 - `entrada`: email e palavra-passe (com botão para a mostrar).
 - `bloqueio`: `CamadaBloqueio`, no `builder` do `MaterialApp.router`, por cima de todas as rotas (Fase 8): com sessão e bloqueio ligado, bloqueia ao abrir e ao voltar depois de 5 min (`AppLifecycleListener`, `agoraProvider`); ecrã com "Desbloquear" (pede logo) e "Sair".
 - `lista`: Lista do mês (cabeçalho que sai ao rolar, com o carrinho, o estimado, a linha do orçamento e o progresso; no Planear só o estimado e o orçamento; um cartão por grupo com a faixa da categoria, `GrupoLista.previsao` com o grupo fechado; rodapé numa linha com "+" e "Concluir compra"; decisão 0016 e Fase 18) e Concluir compra.
-- `artigos`: Artigos, categorias e lojas (tocar numa categoria mostra os seus artigos; renomear para um nome existente abre `DialogoJuntarCategoria`); `ver_artigo.dart` (Ver artigo com preços por loja e evolução do preço, aberto a partir de Artigos, Lista, Painel e detalhe da compra).
+- `artigos`: Artigos, categorias e lojas (tocar numa categoria mostra os seus artigos; renomear para um nome existente abre `DialogoJuntarCategoria`); `ver_artigo.dart` (Ver artigo com preços por loja e evolução do preço, aberto a partir de Artigos, Lista, Painel e detalhe da compra; nos artigos à unidade, gráfico por kg, litro ou unidade e "≈ X/kg" em cada loja); `dialogo_embalagem.dart` (secção "Embalagens" e diálogo do tamanho).
 - `importar_exportar`: `/importar?tipo=taloes|camera|galeria` (`AtalhoImportar`) escolhe o tipo e, no Android, abre o seletor; pré-visualização e arrastar e largar na web; "Talões (fotografia)" só no Android (câmara e galeria com o `image_picker`, OCR com `ocrFotosProvider`, fotografia recuperada com `retrieveLostData`, cópias temporárias apagadas ao importar ou cancelar); "Talões (PDF)" com `previsualizacao_taloes.dart` (um cartão por talão, estado e linhas; corrigir, apagar e acrescentar linhas, linhas por reconhecer, total e data, ver a fotografia).
 - `definicoes`: conta, sincronização, `sairDaConta` (também usado pelo ecrã de bloqueio), interruptor do bloqueio (só onde o aparelho o permite), tema, gestos.
 - `historico/grafico_historico.dart`: `MiniGraficoMeses` (barras dos meses no cabeçalho do Histórico; tocar rola até ao mês) e `LogoLoja` (iniciais na cor da loja). Decisão 0016.
@@ -66,12 +67,13 @@
 - `fase15_eliminar_compra`: `compras.apagado_em`; `painel`, `historico_compras`, `artigos_do_painel` e `resumo_por_loja` ignoram as compras eliminadas.
 - `p1_produtos_online`: tabelas globais `produtos_online` (preço atual por `(cadeia, codigo)`, `obtido_em`, `valido_ate`, `erro`) e `produtos_online_seguidos` (URLs a ler), só leitura para `authenticated`; `pg_cron` e `pg_net`; agendamento diário da função `precos-pingo-doce` às 04:30 UTC, com o URL e a chave lidos do Vault (decisão 0015).
 - `fase18_espera_talao`: `compras.espera_talao`; `painel`, `artigos_do_painel` e `resumo_por_loja` não contam as compras à espera; `historico_compras` devolve o campo; `concluir_compra` grava-o e os preços ficam `lista`; `importar_seed` grava-o; `importar_lote` aceita `substitui`.
+- `fase18_embalagem`: `registos_preco.texto` (preenchido nos antigos a partir das linhas) e `artigos.embalagens`; `importar_seed` grava os dois e `importar_lote` grava o `texto` sem tocar em `embalagens`.
 
 ## `supabase/functions/`
 - `precos-pingo-doce/`: Edge Function (Deno, sem pacotes) que lê as páginas de produto dos seguidos e grava em `produtos_online`, com os limites da decisão 0015. `ler.ts` (funções puras: ler a página, URL permitido, escolher os mais antigos, recusar antes de 12 h), `index.ts` (pedidos e `upsert` pelo REST com a chave secreta) e `ler_test.ts` (`deno test`).
 
 ## `supabase/verificacao/`
-- SQL só de leitura para correr no servidor: `fase14.sql` compara cada barra do `painel` com a soma de `artigos_do_painel` (tem de dar 0 diferentes); `fase15.sql` compara o `painel`, o `historico_compras` e o `resumo_por_loja` com uma contagem direta sem as compras eliminadas nem as à espera do talão, e conta as eliminadas; `fase18c.sql` faz o mesmo, confirma que o `historico_compras` devolve as à espera e conta essas compras e os preços `lista`. Correr os três depois de mexer em compras ou nas RPCs.
+- SQL só de leitura para correr no servidor: `fase14.sql` compara cada barra do `painel` com a soma de `artigos_do_painel` (tem de dar 0 diferentes); `fase15.sql` compara o `painel`, o `historico_compras` e o `resumo_por_loja` com uma contagem direta sem as compras eliminadas nem as à espera do talão, e conta as eliminadas; `fase18c.sql` faz o mesmo, confirma que o `historico_compras` devolve as à espera e conta essas compras e os preços `lista`. Correr os três depois de mexer em compras ou nas RPCs. `fase18d.sql` confirma o `texto` dos registos de talão.
 
 ## `test/`
 - Servidor falso em memória e drift em memória (`test/sync/`). Nenhum teste usa o Supabase real.

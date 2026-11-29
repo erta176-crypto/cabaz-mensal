@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:uuid/uuid.dart';
 
 import '../../domain/compra.dart';
+import '../../domain/medida.dart';
 import '../../domain/modelos.dart';
 import '../../domain/orcamento.dart';
 import '../../domain/preferencias.dart';
@@ -287,6 +288,24 @@ class LocalArtigosRepository implements ArtigosRepository {
       });
     }
   }
+
+  @override
+  Future<void> definirEmbalagem(
+    String artigoId,
+    String chave,
+    Medida? medida,
+  ) => _base.transaction(() async {
+    final atual = await _base.lerLinha('artigos', artigoId);
+    final embalagens = embalagensDeJson(atual?['embalagens']);
+    if (medida == null) {
+      embalagens.remove(chave);
+    } else {
+      embalagens[chave] = medida;
+    }
+    await _escrita.atualizar('artigos', artigoId, {
+      'embalagens': embalagensParaJson(embalagens),
+    });
+  });
 
   @override
   Future<void> eliminar(String id) => _escrita.apagar('artigos', id);

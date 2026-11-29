@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart';
 
+import '../domain/medida.dart';
+
 final _moeda = NumberFormat.currency(locale: 'pt_PT', symbol: '€');
 final _euros = NumberFormat.currency(
   locale: 'pt_PT',
@@ -23,6 +25,18 @@ String centParaCampo(int cent) =>
 String formatarData(DateTime d) => _data.format(d);
 
 String formatarInteiro(int n) => _inteiro.format(n);
+
+/// Tamanho de uma embalagem: "500 g", "1,5 kg", "330 ml", "1,5 L".
+String formatarMedida(Medida m) {
+  final (pequena, grande) = m.tipo == TipoMedida.g ? ('g', 'kg') : ('ml', 'L');
+  return m.quantidade < 1000
+      ? '${m.quantidade} $pequena'
+      : '${_inteiro.format(m.quantidade / 1000)} $grande';
+}
+
+/// Preço por kg ou por litro: "3,98 €/kg", "0,89 €/L".
+String formatarPorMedida(int precoCent, TipoMedida tipo) =>
+    '${formatarCent(precoCent)}/${tipo == TipoMedida.g ? 'kg' : 'L'}';
 
 /// 1250 g → "1,250 kg".
 String formatarKg(int gramas) => '${_kg.format(gramas / 1000)} kg';

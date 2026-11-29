@@ -2,6 +2,8 @@
 /// Os mapas `toMap`/`fromMap` usam os nomes das colunas.
 library;
 
+import 'medida.dart';
+
 enum Unidade {
   un('un', 'Unidade'),
   kg('kg', 'Quilo (ao peso)');
@@ -102,6 +104,7 @@ class Artigo {
     required this.unidade,
     this.ativo = true,
     this.ean,
+    this.embalagens = const {},
   });
 
   final String id;
@@ -113,6 +116,10 @@ class Artigo {
   /// Código de barras normalizado (ver normalizarEan), ou null.
   final String? ean;
 
+  /// Tamanhos definidos à mão, por chaveEmbalagem. Fica fora de [toMap]:
+  /// só definirEmbalagem a escreve (senão editar o artigo apagava-os).
+  final Map<String, Medida> embalagens;
+
   factory Artigo.fromMap(Map<String, dynamic> m) => Artigo(
     id: m['id'] as String,
     nome: m['nome'] as String,
@@ -120,6 +127,7 @@ class Artigo {
     unidade: Unidade.deCodigo(m['unidade'] as String),
     ativo: m['ativo'] as bool? ?? true,
     ean: m['ean'] as String?,
+    embalagens: embalagensDeJson(m['embalagens']),
   );
 
   Map<String, dynamic> toMap() => {
@@ -163,6 +171,7 @@ class RegistoPreco {
     required this.data,
     required this.precoCent,
     required this.origem,
+    this.texto,
   });
 
   final String id;
@@ -172,6 +181,9 @@ class RegistoPreco {
   final int precoCent;
   final OrigemPreco origem;
 
+  /// Texto do talão (distingue embalagens de tamanhos diferentes).
+  final String? texto;
+
   factory RegistoPreco.fromMap(Map<String, dynamic> m) => RegistoPreco(
     id: m['id'] as String,
     artigoId: m['artigo_id'] as String,
@@ -179,6 +191,7 @@ class RegistoPreco {
     data: DateTime.parse(m['data'] as String),
     precoCent: (m['preco_cent'] as num).toInt(),
     origem: OrigemPreco.values.byName(m['origem'] as String),
+    texto: m['texto'] as String?,
   );
 
   Map<String, dynamic> toMap() => {
@@ -188,6 +201,7 @@ class RegistoPreco {
     'data': dataIso(data),
     'preco_cent': precoCent,
     'origem': origem.name,
+    'texto': texto,
   };
 }
 

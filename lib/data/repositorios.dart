@@ -7,6 +7,7 @@ library;
 
 import '../domain/compra.dart';
 import '../domain/estatisticas.dart';
+import '../domain/medida.dart';
 import '../domain/modelos.dart';
 import '../domain/orcamento.dart';
 import '../domain/preferencias.dart';
@@ -90,6 +91,10 @@ abstract interface class ArtigosRepository {
     Map<String, int?> precosCent = const {},
     bool novo = false,
   });
+
+  /// Define à mão o tamanho de uma embalagem ([chave]: chaveEmbalagem);
+  /// null limpa. Vai pela fila, como as outras edições.
+  Future<void> definirEmbalagem(String artigoId, String chave, Medida? medida);
 
   Future<void> eliminar(String id);
 

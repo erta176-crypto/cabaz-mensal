@@ -390,6 +390,7 @@ typedef AliasNovo = ({String lojaId, String texto, String artigoId});
         'data': data,
         'preco_cent': l.linha.precoUnitCent,
         'origem': 'talao',
+        'texto': l.linha.texto,
       });
     }
   }

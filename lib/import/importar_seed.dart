@@ -12,6 +12,7 @@ import 'package:uuid/uuid.dart';
 
 import '../data/repositorios.dart';
 import '../domain/dinheiro.dart';
+import '../domain/medida.dart';
 import '../domain/modelos.dart';
 import 'seed_modelo.dart';
 
@@ -42,7 +43,10 @@ class PayloadImportacao {
   Map<String, dynamic> toJson() => {
     'lojas': [for (final x in lojas) x.toMap()],
     'categorias': [for (final x in categorias) x.toMap()],
-    'artigos': [for (final x in artigos) x.toMap()],
+    'artigos': [
+      for (final x in artigos)
+        {...x.toMap(), 'embalagens': embalagensParaJson(x.embalagens)},
+    ],
     'aliases': [for (final x in aliases) x.toMap()],
     'compras': [for (final x in compras) x.toMap()],
     'linhas_compra': [for (final x in linhas) x.toMap()],
@@ -86,6 +90,12 @@ PayloadImportacao montarPayload(SeedFicheiro f, {String Function()? novoId}) {
         categoriaId: a.categoriaId == null ? null : idCategoria[a.categoriaId],
         unidade: Unidade.deCodigo(a.unidade),
         ean: a.ean,
+        // Na cópia, a chave tem o slug da loja em vez do id.
+        embalagens: {
+          for (final MapEntry(:key, :value) in a.embalagens.entries)
+            idLoja[lojaDaChave(key)]! + key.substring(lojaDaChave(key).length):
+                value,
+        },
       ),
   ];
 
@@ -169,6 +179,7 @@ PayloadImportacao montarPayload(SeedFicheiro f, {String Function()? novoId}) {
           data: compra.data,
           precoCent: precoUnit,
           origem: OrigemPreco.talao,
+          texto: l.textoOriginal,
         ),
       );
     }

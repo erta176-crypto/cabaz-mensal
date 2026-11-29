@@ -7,6 +7,7 @@ library;
 import 'dart:convert';
 
 import '../domain/ean.dart';
+import '../domain/medida.dart';
 
 class SeedLoja {
   const SeedLoja({
@@ -41,12 +42,16 @@ class SeedArtigo {
     required this.categoriaId,
     required this.unidade,
     this.ean,
+    this.embalagens = const {},
   });
   final String id;
   final String nome;
   final String? categoriaId;
   final String unidade; // 'un' | 'kg'
   final String? ean; // opcional (ficheiros antigos não o têm)
+
+  /// Tamanhos definidos à mão, com a chave "slug da loja|texto"; opcional.
+  final Map<String, Medida> embalagens;
 }
 
 class SeedAlias {
@@ -249,6 +254,7 @@ class _Leitor {
         categoriaId: _id(m, 'categoria_id', onde, opcional: true),
         unidade: unidade,
         ean: ean,
+        embalagens: _embalagens(m, onde),
       );
     });
     final aliases = _lista('aliases', (m, onde) {
@@ -329,6 +335,15 @@ class _Leitor {
     _validarReferencias(ficheiro);
     if (erros.isNotEmpty) throw SeedInvalido(List.unmodifiable(erros));
     return ficheiro;
+  }
+
+  Map<String, Medida> _embalagens(Map<String, dynamic> m, String onde) {
+    final v = m['embalagens'];
+    final r = embalagensDeJson(v);
+    if (v != null && (v is! Map || v.length != r.length)) {
+      _erro('$onde: "embalagens" inválido.');
+    }
+    return r;
   }
 
   List<T> _lista<T>(
@@ -460,6 +475,9 @@ class _Leitor {
 
     for (final a in f.artigos) {
       ref(categorias, a.categoriaId, 'Artigo "${a.nome}"');
+      for (final chave in a.embalagens.keys) {
+        ref(lojas, lojaDaChave(chave), 'Embalagem de "${a.nome}"');
+      }
     }
     for (final a in f.aliases) {
       ref(artigos, a.artigoId, 'Alias "${a.texto}"');

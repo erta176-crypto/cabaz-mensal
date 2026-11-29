@@ -4,6 +4,7 @@ library;
 
 import 'dart:convert';
 
+import '../domain/medida.dart';
 import '../domain/modelos.dart';
 
 /// [tabelas] são as linhas em bruto de cada tabela (DadosRepository.lerTudo).
@@ -32,6 +33,12 @@ Map<String, dynamic> montarExportacao(
     for (final l in t('lojas')) l['id'] as String: l['slug'] as String,
   };
   String slug(Object? lojaId) => slugPorLoja[lojaId] ?? '$lojaId';
+  // Embalagens: o id da loja na chave passa a slug; sem loja ativa, ficam fora.
+  Map<String, dynamic> embalagens(Object? json) => embalagensParaJson({
+    for (final MapEntry(:key, :value) in embalagensDeJson(json).entries)
+      if (slugPorLoja[lojaDaChave(key)] case final s?)
+        s + key.substring(lojaDaChave(key).length): value,
+  });
 
   final compras = [...t('compras')]
     ..sort((a, b) => (a['data'] as String).compareTo(b['data'] as String));
@@ -78,6 +85,8 @@ Map<String, dynamic> montarExportacao(
               : null,
           'unidade': a['unidade'],
           'ean': a['ean'],
+          if (embalagens(a['embalagens']) case final e when e.isNotEmpty)
+            'embalagens': e,
         },
     ],
     'aliases': [

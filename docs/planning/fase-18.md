@@ -199,7 +199,7 @@ Ficheiros:
   - importar o talão: fica uma só compra, e o gráfico do artigo fica só com o preço do talão nesse dia;
   - concluir sem rede e depois ligar.
 
-### D · Preço por kg ou litro [ ] (migração; depois de C)
+### D · Preço por kg ou litro [x] (migração; depois de C; 2026-11-29, aplicada e verificada no servidor; por ver no telemóvel)
 Ficheiros:
 - `supabase/migrations/<data>_fase18_embalagem.sql`, `supabase/verificacao/fase18d.sql`;
 - `lib/domain/{medida.dart,modelos.dart}`;

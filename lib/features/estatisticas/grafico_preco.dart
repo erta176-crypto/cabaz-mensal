@@ -4,16 +4,26 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/formatos.dart';
+import '../../domain/medida.dart';
 import '../../domain/modelos.dart';
 import 'cores.dart';
 
 /// Evolução do preço de um artigo: uma linha por loja.
 class GraficoPreco extends StatelessWidget {
-  const GraficoPreco({super.key, required this.registos, required this.lojas});
+  const GraficoPreco({
+    super.key,
+    required this.registos,
+    required this.lojas,
+    this.medidas,
+  });
 
   /// Registos de um artigo, por data crescente.
   final List<RegistoPreco> registos;
   final List<Loja> lojas;
+
+  /// Tamanho de cada registo (pelo id), todos da mesma medida: o gráfico passa
+  /// a preço por kg ou por litro. null: o preço de cada registo.
+  final Map<String, Medida>? medidas;
 
   @override
   Widget build(BuildContext context) {
@@ -34,9 +44,23 @@ class GraficoPreco extends StatelessWidget {
       return l == null ? esquema.primary : corDaLoja(l, esquema);
     }
 
+    final tipo = medidas?[registos.first.id]!.tipo;
+    int valor(RegistoPreco r) => medidas == null
+        ? r.precoCent
+        : precoPorMilCent(r.precoCent, medidas![r.id]!);
+    String escrito(RegistoPreco r) => tipo == null
+        ? formatarCent(r.precoCent)
+        : formatarPorMedida(valor(r), tipo);
+    // Na dica: o preço (por kg ou litro) e, por baixo, o que se pagou.
+    String dica(RegistoPreco r) => [
+      '${nome(r.lojaId)}\n${formatarData(r.data)}: ${escrito(r)}',
+      if (medidas case final m?)
+        '${formatarCent(r.precoCent)} · ${formatarMedida(m[r.id]!)}',
+    ].join('\n');
+
     final inicio = registos.first.data;
     double x(RegistoPreco r) => r.data.difference(inicio).inDays.toDouble();
-    final precos = registos.map((r) => r.precoCent);
+    final precos = registos.map(valor);
     final menor = precos.reduce(min);
     final maior = precos.reduce(max);
     final folga = max((maior - menor) * 0.2, 10) / 100;
@@ -46,7 +70,7 @@ class GraficoPreco extends StatelessWidget {
 
     final descricao = [
       for (final id in ids)
-        '${nome(id)}: ${formatarCent(porLoja[id]!.last.precoCent)} '
+        '${nome(id)}: ${escrito(porLoja[id]!.last)} '
             'em ${formatarData(porLoja[id]!.last.data)}',
     ].join('; ');
 
@@ -95,9 +119,7 @@ class GraficoPreco extends StatelessWidget {
                       getTooltipItems: (pontos) => [
                         for (final p in pontos)
                           LineTooltipItem(
-                            '${nome(ids[p.barIndex])}\n'
-                            '${formatarData(porLoja[ids[p.barIndex]]![p.spotIndex].data)}: '
-                            '${formatarCent(porLoja[ids[p.barIndex]]![p.spotIndex].precoCent)}',
+                            dica(porLoja[ids[p.barIndex]]![p.spotIndex]),
                             TextStyle(color: esquema.onInverseSurface),
                           ),
                       ],
@@ -108,7 +130,7 @@ class GraficoPreco extends StatelessWidget {
                       LineChartBarData(
                         spots: [
                           for (final r in porLoja[id]!)
-                            FlSpot(x(r), r.precoCent / 100),
+                            FlSpot(x(r), valor(r) / 100),
                         ],
                         color: cor(id),
                         barWidth: 2,
