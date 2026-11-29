@@ -27,7 +27,7 @@ Origem: `prompt-aspeto-heroi-cor.md` (fora do repositório; maquete num artifact
 | D6 | Nada de `FittedBox`, `textScaler` limitado nem reticências em valores; com letra grande o layout passa a coluna ou mostra menos texto. Euros com `FontFeature.tabularFigures()`. |
 | D7 | Decisão nova `docs/decisions/0016-aspeto-heroi-com-cor.md` (completa a 0011 e revoga a D6 da Fase 6 quanto à altura do cabeçalho). |
 
-## A · Base comum [x] (2026-11-29; verificação visual por fazer)
+## A · Base comum [x] (2026-11-29; visto no telemóvel pelo utilizador)
 - Feito: tokens no `CoresCabaz`/`Cores`; fundo `#F2F5FA`; cartões sem contorno, raio 16, sombra de elevação 1 pelo `CardTheme` (sem `CartaoCabaz`); cabeçalho com título 22 px e ☰ 36/48 px; `encolheAoRolar` no Histórico e em Artigos; "+" central retirado, `botaoImportarTalao` no Painel e Histórico (só ecrã estreito), botão flutuante escondido ao rolar para baixo; `corDaLoja` com a cor da cadeia pelo nome (também em Artigos → Lojas, onde era cinzento); `coresCategoria`; os verdes soltos da Lista passaram a `CoresCabaz.ok`. Decisão 0016.
 - Desvios do prompt: sombra por elevação em vez de duas `BoxShadow`; âmbar da categoria `#B06000` em vez de `#F29900` (2,3:1 contra o branco); o botão "Importar talão" não aparece no ecrã largo (lá está no topo do menu fixo).
 - Testes: `tema_test` (texto sobre o fundo, anel sobre o gradiente, cartões sem contorno), `graficos_test` (cor da cadeia pelo nome, cor guardada vence, categorias e contraste do realce nos dois temas), `shell_test` (botão só no Painel e Histórico, por cima da barra, atalhos, ecrã largo sem botão, cabeçalho que sai e volta, botão que se esconde e volta). `flutter test` 575 passam.
@@ -39,7 +39,10 @@ Origem: `prompt-aspeto-heroi-cor.md` (fora do repositório; maquete num artifact
 - T4. Cor da loja (D3). T5. Cor e ícone por categoria (D4).
 - Testes: tokens e contrastes; FAB só no Painel e Histórico e abre a folha; `corDaLoja` com cor, sem cor e por nome.
 
-## B · Painel [ ]
+## B · Painel [x] (2026-11-29; por ver no telemóvel)
+- Feito: `graficos_painel.dart` (`HeroiPainel` com "Gasto em <mês>" ou "Gasto · <período>", total em `headlineLarge`, "faltam X de Y"/"passou X" e `AnelOrcamento` de 70 px; `DonutLojas` de 92 px com traço 7, nº de lojas ao centro e legenda arredondada ao euro; `LinhasCategoria` com quadrado de 28 px, valor e barra de 5 px); `Pagina.heroi` e `cartoesSobreCabecalho` (56 px; só com o cabeçalho fixo); três KPIs (numa linha se couberem com a letra atual, senão um por linha); `formatarEuros`; token `anelPassou`. Saiu `barras_horizontais.dart` (sem uso); os testes dela passaram para as `LinhasCategoria`.
+- Testes novos: `graficos_painel_test.dart` (anel dentro do limite, ultrapassado e sem orçamento; letra ×2; donut com 1 e 4 lojas, fatias seguidas e proporcionais, toque; legenda por baixo com letra ×2; categorias); `painel_page_test` (total no cabeçalho, cartões por cima do azul, 3 KPIs, letra ×2); `painel_orcamento_test` (percentagens dentro do cartão e no anel; "passou"). `flutter test` 585 passam.
+
 - T1. Herói no cabeçalho: "Gasto em <período>", total 30–34 px, "faltam X € de Y €" ou "passou X €"; anel do orçamento (66–72 px, traço 4) com a percentagem; sem orçamento, sem anel nem linha.
 - T2. Cartões sobrepostos ao cabeçalho (~50 px). T3. Três KPIs numa linha (Compras, Média por compra, Poupança); sai o cartão "Total gasto"; o cartão do orçamento mantém-se (barras de 6 px).
 - T4. "Por loja" em donut (92 px) com legenda; o toque abre o detalhe como hoje. T5. "Por categoria" com quadrado da categoria, barra de 5 px; o valor nunca parte.

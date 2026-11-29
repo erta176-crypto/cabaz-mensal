@@ -94,6 +94,7 @@ void main() {
     test('anel e progresso sobre o gradiente ≥ 3:1 (${brilho.name})', () {
       for (final azul in [c.gradienteInicio, c.gradienteFim]) {
         expect(_contraste(c.anelOk, azul), greaterThanOrEqualTo(3));
+        expect(_contraste(c.anelPassou, azul), greaterThanOrEqualTo(3));
       }
     });
 

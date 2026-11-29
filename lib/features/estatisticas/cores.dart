@@ -47,7 +47,10 @@ const _coresCategoria = [
     ['carne', 'charcut', 'talho'],
     (Cores.categoriaVermelho, Cores.vermelhoEscuro),
   ),
-  (['lactic', 'ovos', 'leite', 'queijo'], (Cores.azul, Cores.azulEscuroTema)),
+  (
+    ['latic', 'lactic', 'ovos', 'leite', 'queijo'],
+    (Cores.azul, Cores.azulEscuroTema),
+  ),
 ];
 
 CoresCategoria coresCategoria(String? nome, Brightness brilho) {

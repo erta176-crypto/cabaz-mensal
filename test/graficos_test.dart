@@ -2,7 +2,6 @@ import 'package:cabaz_mensal/core/formatos.dart';
 import 'package:cabaz_mensal/core/tema.dart';
 import 'package:cabaz_mensal/domain/estatisticas.dart';
 import 'package:cabaz_mensal/domain/modelos.dart';
-import 'package:cabaz_mensal/features/estatisticas/barras_horizontais.dart';
 import 'package:cabaz_mensal/features/estatisticas/cores.dart';
 import 'package:cabaz_mensal/features/estatisticas/grafico_meses.dart';
 import 'package:cabaz_mensal/features/estatisticas/grafico_preco.dart';
@@ -150,64 +149,6 @@ void main() {
     expect(corDeHex('#fff'), isNull);
     expect(corDeHex('#eb68341'), isNull);
     expect(corDeHex(null), isNull);
-  });
-
-  group('BarrasHorizontais', () {
-    testWidgets('mostra rótulos e valores formatados', (t) async {
-      await _mostrar(
-        t,
-        const BarrasHorizontais(
-          itens: [
-            (rotulo: 'Laticínios', cent: 12345, cor: Colors.red, aoTocar: null),
-            (rotulo: 'Fruta', cent: 500, cor: Colors.blue, aoTocar: null),
-          ],
-        ),
-      );
-      expect(find.text('Laticínios'), findsOneWidget);
-      expect(find.text('Fruta'), findsOneWidget);
-      expect(find.text(formatarCent(12345)), findsOneWidget);
-      expect(find.text(formatarCent(500)), findsOneWidget);
-      expect(
-        find.bySemanticsLabel('Laticínios: ${formatarCent(12345)}'),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('com aoTocar: botão com 48 px que chama aoTocar; sem '
-        'aoTocar: não é botão', (t) async {
-      var toques = 0;
-      await _mostrar(
-        t,
-        BarrasHorizontais(
-          itens: [
-            (
-              rotulo: 'Laticínios',
-              cent: 12345,
-              cor: Colors.red,
-              aoTocar: () => toques++,
-            ),
-            (rotulo: 'Fruta', cent: 500, cor: Colors.blue, aoTocar: null),
-          ],
-        ),
-      );
-      final botao = find.bySemanticsLabel(RegExp('^Laticínios: '));
-      expect(t.getSize(botao).height, greaterThanOrEqualTo(48));
-      expect(t.getSemantics(botao).flagsCollection.isButton, isTrue);
-      expect(
-        t
-            .getSemantics(find.bySemanticsLabel(RegExp('^Fruta: ')))
-            .flagsCollection
-            .isButton,
-        isFalse,
-      );
-      await t.tap(botao);
-      expect(toques, 1);
-    });
-
-    testWidgets('lista vazia mostra a mensagem', (t) async {
-      await _mostrar(t, const BarrasHorizontais(itens: []));
-      expect(find.text('Sem dados no período.'), findsOneWidget);
-    });
   });
 
   testWidgets('GraficoMeses: BarChart e Semantics com os 3 valores', (t) async {

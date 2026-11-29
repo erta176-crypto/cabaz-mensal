@@ -7,16 +7,18 @@ import '../../core/tema.dart';
 import '../../data/providers.dart';
 import '../../domain/estatisticas.dart';
 import '../../domain/modelos.dart';
-import '../estatisticas/barras_horizontais.dart';
+import '../../domain/orcamento.dart';
 import '../estatisticas/cores.dart';
 import '../estatisticas/grafico_meses.dart';
 import '../artigos/ver_artigo.dart';
 import '../shell/filtro_pilula.dart';
 import '../shell/shell.dart';
 import 'folha_detalhe.dart';
+import 'graficos_painel.dart';
 import 'orcamento_cartao.dart';
 
 final _hora = DateFormat('HH:mm', 'pt_PT');
+final _nomeMes = DateFormat('MMMM', 'pt_PT');
 
 /// Painel: totais do período e da loja escolhidos, calculados no servidor.
 class PainelPage extends ConsumerStatefulWidget {
@@ -36,10 +38,13 @@ class _PainelPageState extends ConsumerState<PainelPage> {
   Widget build(BuildContext context) {
     final painel = ref.watch(painelProvider(_filtro));
     final lojas = ref.watch(lojasProvider).value ?? const <Loja>[];
+    final dados = painel.value?.dados;
 
     return Pagina(
       titulo: 'Painel e estatísticas',
       botao: botaoImportarTalao(context),
+      cartoesSobreCabecalho: true,
+      heroi: dados == null ? null : _heroi(dados),
       filtros: [
         FiltroPilula<Periodo>(
           rotulo: 'Período',
@@ -70,25 +75,31 @@ class _PainelPageState extends ConsumerState<PainelPage> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1100),
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              // Em cima pouca margem: os cartões sobem por cima do azul.
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
               children: [
                 painel.when(
-                  loading: () => const Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Center(child: CircularProgressIndicator()),
+                  // Num cartão: o topo do corpo fica por cima do azul.
+                  loading: () => const Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(32),
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
                   ),
-                  error: (erro, _) => Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      children: [
-                        Text('$erro', textAlign: TextAlign.center),
-                        const SizedBox(height: 8),
-                        TextButton(
-                          onPressed: () =>
-                              ref.invalidate(painelProvider(_filtro)),
-                          child: const Text('Tentar outra vez'),
-                        ),
-                      ],
+                  error: (erro, _) => Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        children: [
+                          Text('$erro', textAlign: TextAlign.center),
+                          const SizedBox(height: 8),
+                          TextButton(
+                            onPressed: () =>
+                                ref.invalidate(painelProvider(_filtro)),
+                            child: const Text('Tentar outra vez'),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   data: (r) => _conteudo(r, lojas),
@@ -101,6 +112,28 @@ class _PainelPageState extends ConsumerState<PainelPage> {
     );
   }
 
+  /// O orçamento é do mês inteiro: só com "Este mês" e todas as lojas.
+  bool get _comOrcamento => _periodo == Periodo.esteMes && _lojaId == null;
+
+  Widget _heroi(DadosPainel d) {
+    final hoje = DateTime.now();
+    final mes = DateTime(hoje.year, hoje.month);
+    final doMes = [
+      for (final o
+          in ref.watch(orcamentosProvider).value ?? const <Orcamento>[])
+        if (o.mes == mes) o,
+    ];
+    return HeroiPainel(
+      rotulo: _periodo == Periodo.esteMes
+          ? 'Gasto em ${_nomeMes.format(hoje)}'
+          : 'Gasto · ${_periodo.rotulo}',
+      totalCent: d.totalCent,
+      orcamento: _comOrcamento && doMes.isNotEmpty
+          ? compararOrcamento(doMes, d).total
+          : null,
+    );
+  }
+
   Widget _conteudo(ResultadoPainel r, List<Loja> lojas) {
     final d = r.dados;
     final guardadoEm = r.guardadoEm;
@@ -108,10 +141,9 @@ class _PainelPageState extends ConsumerState<PainelPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (guardadoEm != null) _avisoCache(guardadoEm),
-        _numeros(d),
+        _kpis(d),
         const SizedBox(height: 16),
-        // O orçamento é do mês inteiro: só com "Este mês" e todas as lojas.
-        if (_periodo == Periodo.esteMes && _lojaId == null) ...[
+        if (_comOrcamento) ...[
           OrcamentoCartao(gasto: d, hoje: DateTime.now()),
           const SizedBox(height: 16),
         ],
@@ -145,69 +177,107 @@ class _PainelPageState extends ConsumerState<PainelPage> {
     );
   }
 
-  Widget _numeros(DadosPainel d) {
+  /// Três cartões pequenos (o total está no herói). Numa linha se couberem
+  /// com a letra atual; senão um por linha, sem encolher o texto.
+  Widget _kpis(DadosPainel d) {
     final tema = Theme.of(context);
+    final esquema = tema.colorScheme;
+    final ok = CoresCabaz.of(context).ok;
+    Widget cartao(
+      String rotulo,
+      String valor,
+      IconData icone,
+      Color fundo,
+      Color cor, {
+      Color? corValor,
+    }) => Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(CoresCabaz.raioKpi),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                color: fundo,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Icon(icone, size: 14, color: cor),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              valor,
+              style: tema.textTheme.titleMedium?.copyWith(
+                color: corValor,
+                fontWeight: FontWeight.bold,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            Text(
+              rotulo,
+              style: tema.textTheme.labelSmall?.copyWith(
+                color: esquema.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    final cartoes = [
+      cartao(
+        'Compras',
+        formatarInteiro(d.nCompras),
+        Icons.receipt_long,
+        esquema.primaryContainer,
+        esquema.onPrimaryContainer,
+      ),
+      cartao(
+        'Média por compra',
+        formatarCent(d.mediaCent),
+        Icons.shopping_basket_outlined,
+        esquema.secondaryContainer,
+        esquema.onSecondaryContainer,
+      ),
+      cartao(
+        'Poupança',
+        formatarCent(d.poupancaCent),
+        Icons.savings_outlined,
+        ok.withValues(alpha: 0.15),
+        ok,
+        corValor: ok,
+      ),
+    ];
     return LayoutBuilder(
       builder: (context, c) {
-        // 4 colunas se couberem com 160 px cada; senão 2, todas iguais.
-        final colunas = c.maxWidth >= 4 * 160 + 3 * 8 ? 4 : 2;
-        Widget cartao(String titulo, String valor, {Color? cor}) => Card(
-          margin: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  titulo,
-                  style: tema.textTheme.bodyMedium?.copyWith(
-                    color: tema.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  valor,
-                  style: tema.textTheme.headlineSmall?.copyWith(
-                    color: cor,
-                    fontWeight: FontWeight.bold,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-        final cartoes = [
-          cartao('Total gasto', formatarCent(d.totalCent)),
-          cartao('Compras', formatarInteiro(d.nCompras)),
-          cartao('Média por compra', formatarCent(d.mediaCent)),
-          cartao(
-            'Poupança',
-            formatarCent(d.poupancaCent),
-            cor: CoresCabaz.of(context).ok,
-          ),
-        ];
-        // Cada linha fica com a altura do cartão mais alto (um rótulo pode
-        // ocupar duas linhas).
-        return Column(
-          children: [
-            for (var i = 0; i < cartoes.length; i += colunas) ...[
-              if (i > 0) const SizedBox(height: 8),
-              IntrinsicHeight(
+        final escala = MediaQuery.textScalerOf(context);
+        final numaLinha = (c.maxWidth - 16) / 3 >= escala.scale(100);
+        return numaLinha
+            // Os três com a altura do mais alto (um rótulo pode partir).
+            ? IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (var j = i; j < i + colunas; j++) ...[
-                      if (j > i) const SizedBox(width: 8),
-                      Expanded(child: cartoes[j]),
+                    for (var i = 0; i < cartoes.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 8),
+                      Expanded(child: cartoes[i]),
                     ],
                   ],
                 ),
-              ),
-            ],
-          ],
-        );
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < cartoes.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 8),
+                    cartoes[i],
+                  ],
+                ],
+              );
       },
     );
   }
@@ -247,9 +317,10 @@ class _PainelPageState extends ConsumerState<PainelPage> {
           painelDaCache: daCache,
         );
 
+    final brilho = Theme.of(context).brightness;
     final porLoja = _seccao(
       'Por loja',
-      BarrasHorizontais(
+      DonutLojas(
         itens: [
           for (final t in d.porLoja)
             (
@@ -271,35 +342,44 @@ class _PainelPageState extends ConsumerState<PainelPage> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          BarrasHorizontais(
+          LinhasCategoria(
             itens: [
               for (final c in topo.topo)
                 (
-                  rotulo: rotuloCategoria(c.categoriaId),
-                  cent: c.totalCent,
-                  cor: esquema.primary,
-                  aoTocar: abrir(
-                    rotuloCategoria(c.categoriaId),
-                    BarraPainel(
-                      filtro: _filtro,
-                      categoriaIds: [?c.categoriaId],
-                      semCategoria: c.categoriaId == null,
+                  item: (
+                    rotulo: rotuloCategoria(c.categoriaId),
+                    cent: c.totalCent,
+                    cor: esquema.primary,
+                    aoTocar: abrir(
+                      rotuloCategoria(c.categoriaId),
+                      BarraPainel(
+                        filtro: _filtro,
+                        categoriaIds: [?c.categoriaId],
+                        semCategoria: c.categoriaId == null,
+                      ),
                     ),
+                  ),
+                  cores: coresCategoria(
+                    c.categoriaId == null ? null : categorias[c.categoriaId],
+                    brilho,
                   ),
                 ),
               if (topo.outrasCent > 0)
                 (
-                  rotulo: 'Outras',
-                  cent: topo.outrasCent,
-                  cor: esquema.primary,
-                  aoTocar: abrir(
-                    'Outras',
-                    BarraPainel(
-                      filtro: _filtro,
-                      categoriaIds: [for (final c in outras) ?c.categoriaId],
-                      semCategoria: outras.any((c) => c.categoriaId == null),
+                  item: (
+                    rotulo: 'Outras',
+                    cent: topo.outrasCent,
+                    cor: esquema.primary,
+                    aoTocar: abrir(
+                      'Outras',
+                      BarraPainel(
+                        filtro: _filtro,
+                        categoriaIds: [for (final c in outras) ?c.categoriaId],
+                        semCategoria: outras.any((c) => c.categoriaId == null),
+                      ),
                     ),
                   ),
+                  cores: coresCategoria(null, brilho),
                 ),
             ],
           ),
@@ -318,16 +398,16 @@ class _PainelPageState extends ConsumerState<PainelPage> {
         // Lado a lado só se houver espaço (não basta o ecrã ser largo: o
         // menu fixo também ocupa largura).
         LayoutBuilder(
+          // Sem IntrinsicHeight: o donut escolhe o arranjo pela largura
+          // (LayoutBuilder), que não sabe dar alturas intrínsecas.
           builder: (context, c) => c.maxWidth >= 700
-              ? IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(child: porLoja),
-                      const SizedBox(width: 8),
-                      Expanded(child: porCategoria),
-                    ],
-                  ),
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: porLoja),
+                    const SizedBox(width: 8),
+                    Expanded(child: porCategoria),
+                  ],
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

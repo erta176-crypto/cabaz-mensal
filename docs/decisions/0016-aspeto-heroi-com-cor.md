@@ -18,6 +18,7 @@ Opção B, com as cores da 0011 (que continua em vigor).
 - Cor da loja: `corDaLoja` é a única regra — a cor guardada; sem ela, a da cadeia pelo nome (Lidl, Mercadona, Pingo Doce, Intermarché); senão `primary`. As cores guardadas não se mudam.
 - Cor da categoria: `coresCategoria` pelo nome (as mesmas palavras-chave do emoji), com par neutro para as outras. O âmbar da maquete (`#F29900`) dá 2,3:1 contra o cartão branco; usa-se o âmbar do tema (`#B06000`, 4,6:1).
 - Nada de encolher texto para caber; euros com algarismos tabulares.
+- Painel (bloco B): o total sai do cartão "Total gasto" para o herói do cabeçalho, com o anel do orçamento (`CircularProgressIndicator` do SDK). O anel ultrapassado usa `anelPassou` (`#FFCDC7`): o vermelho do tema não se vê sobre o azul. "Por loja" passa a donut (`CustomPainter`) e "Por categoria" a linhas com o quadrado da categoria; as `BarrasHorizontais` deixam de existir. Com letra acima de 130 % o donut mostra só o número de lojas (o leitor de ecrã lê "N lojas"). Lado a lado, "Por loja" e "Por categoria" deixam de ter a mesma altura (o donut escolhe o arranjo pela largura e o `LayoutBuilder` não dá alturas intrínsecas).
 
 ## Consequências
 - `test/tema_test.dart` verifica também o texto sobre o `fundo` (≥ 4,5:1) e o anel sobre o gradiente (≥ 3:1); `graficos_test.dart` verifica o realce das categorias contra o cartão (≥ 3:1) nos dois temas.

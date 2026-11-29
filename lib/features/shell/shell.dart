@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:cabaz_mensal/core/tema.dart';
 import 'package:cabaz_mensal/features/importar_exportar/importar_exportar_page.dart';
 import 'package:flutter/material.dart';
@@ -374,6 +376,8 @@ class Pagina extends StatefulWidget {
     this.botao,
     this.rodape,
     this.encolheAoRolar = false,
+    this.heroi,
+    this.cartoesSobreCabecalho = false,
   });
 
   final String titulo;
@@ -393,6 +397,15 @@ class Pagina extends StatefulWidget {
   /// Listas compridas (Histórico, Artigos): o cabeçalho sai ao rolar para
   /// baixo e volta logo ao rolar para cima, com os filtros.
   final bool encolheAoRolar;
+
+  /// Destaque por baixo dos filtros, no azul (o total do Painel).
+  final Widget? heroi;
+
+  /// O corpo começa [sobreposicao] px acima do fim do cabeçalho: os cartões
+  /// sobem por cima do azul (só com o cabeçalho fixo).
+  final bool cartoesSobreCabecalho;
+
+  static const sobreposicao = 56.0;
 
   /// Abaixo desta altura o cabeçalho rola com o conteúdo em vez de o esmagar
   /// (telemóvel deitado, teclado aberto).
@@ -448,7 +461,7 @@ class _PaginaState extends State<Pagina> {
   Widget build(BuildContext context) {
     final escopo = ShellScope.of(context);
     final faixa = escopo?.faixa;
-    final cabecalho = CabecalhoPagina(
+    CabecalhoPagina cabecalho({required bool sobreposto}) => CabecalhoPagina(
       key: _cabecalho,
       titulo: widget.titulo,
       abrirMenu: escopo?.abrirMenu,
@@ -456,6 +469,8 @@ class _PaginaState extends State<Pagina> {
       acoes: widget.acoes,
       filtros: widget.filtros,
       pesquisa: widget.pesquisa,
+      heroi: widget.heroi,
+      margemBaixo: sobreposto ? Pagina.sobreposicao : 0,
     );
     // A faixa fica por baixo do cabeçalho (nunca por baixo da barra de estado).
     final corpo = SafeArea(
@@ -478,29 +493,75 @@ class _PaginaState extends State<Pagina> {
         child: NotificationListener<UserScrollNotification>(
           onNotification: _aoRolar,
           child: LayoutBuilder(
-            builder: (context, c) =>
-                c.maxHeight >= Pagina.alturaMinima && !widget.encolheAoRolar
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      cabecalho,
-                      Expanded(child: corpo),
-                    ],
-                  )
-                : NestedScrollView(
-                    // Ao rolar para cima o cabeçalho volta primeiro, sem ter
-                    // de chegar ao topo da lista.
-                    floatHeaderSlivers: widget.encolheAoRolar,
-                    headerSliverBuilder: (_, _) => [
-                      SliverToBoxAdapter(child: cabecalho),
-                    ],
-                    body: corpo,
-                  ),
+            builder: (context, c) {
+              final fixo =
+                  c.maxHeight >= Pagina.alturaMinima && !widget.encolheAoRolar;
+              if (fixo && widget.cartoesSobreCabecalho) {
+                return CustomMultiChildLayout(
+                  delegate: _CorpoSobreCabecalho(Pagina.sobreposicao),
+                  children: [
+                    LayoutId(
+                      id: #cabecalho,
+                      child: cabecalho(sobreposto: true),
+                    ),
+                    LayoutId(id: #corpo, child: corpo),
+                  ],
+                );
+              }
+              return fixo
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        cabecalho(sobreposto: false),
+                        Expanded(child: corpo),
+                      ],
+                    )
+                  : NestedScrollView(
+                      // Ao rolar para cima o cabeçalho volta primeiro, sem
+                      // ter de chegar ao topo da lista.
+                      floatHeaderSlivers: widget.encolheAoRolar,
+                      headerSliverBuilder: (_, _) => [
+                        SliverToBoxAdapter(child: cabecalho(sobreposto: false)),
+                      ],
+                      body: corpo,
+                    );
+            },
           ),
         ),
       ),
     );
   }
+}
+
+/// Cabeçalho em cima e o corpo por baixo, a começar [sobreposicao] px antes
+/// do fim do cabeçalho e pintado por cima dele.
+class _CorpoSobreCabecalho extends MultiChildLayoutDelegate {
+  _CorpoSobreCabecalho(this.sobreposicao);
+
+  final double sobreposicao;
+
+  @override
+  void performLayout(Size size) {
+    final altura = layoutChild(
+      #cabecalho,
+      BoxConstraints(
+        minWidth: size.width,
+        maxWidth: size.width,
+        maxHeight: size.height,
+      ),
+    ).height;
+    positionChild(#cabecalho, Offset.zero);
+    final topo = max(0.0, altura - sobreposicao);
+    layoutChild(
+      #corpo,
+      BoxConstraints.tight(Size(size.width, max(0.0, size.height - topo))),
+    );
+    positionChild(#corpo, Offset(0, topo));
+  }
+
+  @override
+  bool shouldRelayout(_CorpoSobreCabecalho old) =>
+      old.sobreposicao != sobreposicao;
 }
 
 /// Cabeçalho em gradiente da [Pagina], com cantos arredondados em baixo e a
@@ -514,6 +575,8 @@ class CabecalhoPagina extends StatelessWidget {
     required this.acoes,
     required this.filtros,
     required this.pesquisa,
+    this.heroi,
+    this.margemBaixo = 0,
   });
 
   final String titulo;
@@ -522,6 +585,10 @@ class CabecalhoPagina extends StatelessWidget {
   final List<Widget> acoes;
   final List<Widget> filtros;
   final Widget? pesquisa;
+  final Widget? heroi;
+
+  /// Azul a mais em baixo, por onde os cartões sobem.
+  final double margemBaixo;
 
   @override
   Widget build(BuildContext context) {
@@ -540,7 +607,12 @@ class CabecalhoPagina extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(16, linhaCima ? 4 : 12, 16, 12),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            linhaCima ? 4 : 12,
+            16,
+            12 + margemBaixo,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -600,6 +672,7 @@ class CabecalhoPagina extends StatelessWidget {
                 Wrap(spacing: 8, children: filtros),
               ],
               if (pesquisa case final p?) ...[const SizedBox(height: 8), p],
+              if (heroi case final h?) ...[const SizedBox(height: 16), h],
             ],
           ),
         ),

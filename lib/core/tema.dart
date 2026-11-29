@@ -30,6 +30,7 @@ abstract final class Cores {
   static const sombra = Color(0xFF101828);
   static const divisorSuave = Color(0xFFEEF1F5);
   static const anelOk = Color(0xFF7CF0A6);
+  static const anelPassou = Color(0xFFFFCDC7);
 
   // Lojas sem cor guardada (pelo nome).
   static const lojaLidl = Color(0xFFF2B705);
@@ -75,6 +76,7 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     required this.sombraCartao,
     required this.divisorSuave,
     required this.anelOk,
+    required this.anelPassou,
   });
 
   /// Raio dos cartões e dos cartões pequenos (KPIs).
@@ -110,6 +112,9 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
   /// Progresso do anel e das barras sobre o gradiente (≥ 3:1).
   final Color anelOk;
 
+  /// Anel do orçamento ultrapassado, sobre o gradiente (≥ 3:1).
+  final Color anelPassou;
+
   /// Fundos brancos translúcidos sobre o gradiente (botões, pista do anel).
   Color get brancoSobreAzul16 => sobreGradiente.withValues(alpha: 0.16);
   Color get brancoSobreAzul25 => sobreGradiente.withValues(alpha: 0.25);
@@ -126,6 +131,7 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     sombraCartao: Cores.sombra,
     divisorSuave: Cores.divisorSuave,
     anelOk: Cores.anelOk,
+    anelPassou: Cores.anelPassou,
   );
 
   static const escuro = CoresCabaz(
@@ -140,6 +146,7 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     sombraCartao: Color(0xFF000000),
     divisorSuave: Cores.contornoEscuro,
     anelOk: Cores.anelOk,
+    anelPassou: Cores.anelPassou,
   );
 
   /// As cores do tema atual. Lança se o tema não as tiver (não falhar em
@@ -161,6 +168,7 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     Color? sombraCartao,
     Color? divisorSuave,
     Color? anelOk,
+    Color? anelPassou,
   }) => CoresCabaz(
     gradienteInicio: gradienteInicio ?? this.gradienteInicio,
     gradienteFim: gradienteFim ?? this.gradienteFim,
@@ -173,6 +181,7 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     sombraCartao: sombraCartao ?? this.sombraCartao,
     divisorSuave: divisorSuave ?? this.divisorSuave,
     anelOk: anelOk ?? this.anelOk,
+    anelPassou: anelPassou ?? this.anelPassou,
   );
 
   @override
@@ -190,6 +199,7 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
       sombraCartao: Color.lerp(sombraCartao, other.sombraCartao, t)!,
       divisorSuave: Color.lerp(divisorSuave, other.divisorSuave, t)!,
       anelOk: Color.lerp(anelOk, other.anelOk, t)!,
+      anelPassou: Color.lerp(anelPassou, other.anelPassou, t)!,
     );
   }
 
@@ -206,7 +216,8 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
       other.fundo == fundo &&
       other.sombraCartao == sombraCartao &&
       other.divisorSuave == divisorSuave &&
-      other.anelOk == anelOk;
+      other.anelOk == anelOk &&
+      other.anelPassou == anelPassou;
 
   @override
   int get hashCode => Object.hash(
@@ -221,6 +232,7 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     sombraCartao,
     divisorSuave,
     anelOk,
+    anelPassou,
   );
 }
 

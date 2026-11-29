@@ -5,6 +5,8 @@ import 'package:cabaz_mensal/data/repositorios.dart';
 import 'package:cabaz_mensal/domain/estatisticas.dart';
 import 'package:cabaz_mensal/domain/modelos.dart';
 import 'package:cabaz_mensal/domain/orcamento.dart';
+import 'package:cabaz_mensal/features/painel/graficos_painel.dart';
+import 'package:cabaz_mensal/features/painel/orcamento_cartao.dart';
 import 'package:cabaz_mensal/features/painel/painel_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -160,15 +162,25 @@ void main() {
       _orc(_mes, 'c1', 10000), // 110 de 100: passou, 110 %
       _orc(_mes, 'c2', 5000), // 0 de 50: ok, 0 %
     ]);
-    expect(find.text('84 %'), findsOneWidget);
-    expect(find.text('110 %'), findsOneWidget);
-    expect(find.text('0 %'), findsOneWidget);
+    Finder noCartao(Finder f) =>
+        find.descendant(of: find.byType(OrcamentoCartao), matching: f);
+    expect(noCartao(find.text('84 %')), findsOneWidget);
+    expect(noCartao(find.text('110 %')), findsOneWidget);
+    expect(noCartao(find.text('0 %')), findsOneWidget);
     expect(find.text('Ultrapassado'), findsNothing);
+    // O anel do herói mostra a mesma percentagem do total do mês.
+    expect(
+      find.descendant(
+        of: find.byType(AnelOrcamento),
+        matching: find.text('84 %'),
+      ),
+      findsOneWidget,
+    );
 
     final tema = construirTema(Brightness.light, fontesGoogle: false);
     final barras = t
         .widgetList<LinearProgressIndicator>(
-          find.byType(LinearProgressIndicator),
+          noCartao(find.byType(LinearProgressIndicator)),
         )
         .toList();
     expect(barras.map((b) => b.color), [
@@ -184,8 +196,15 @@ void main() {
 
   testWidgets('"Ultrapassado" quando o total do mês passou', (t) async {
     await abrir(t, [_orc(_mes, null, 40000)]); // 420 de 400
-    expect(find.text('105 %'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(OrcamentoCartao),
+        matching: find.text('105 %'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Ultrapassado'), findsOneWidget);
+    expect(find.text('passou ${formatarCent(2000)}'), findsOneWidget);
   });
 
   testWidgets('cartões: valor da Poupança na cor ok', (t) async {

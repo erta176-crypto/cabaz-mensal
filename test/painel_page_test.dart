@@ -5,6 +5,7 @@ import 'package:cabaz_mensal/data/repositorios.dart';
 import 'package:cabaz_mensal/domain/estatisticas.dart';
 import 'package:cabaz_mensal/domain/modelos.dart';
 import 'package:cabaz_mensal/features/painel/painel_page.dart';
+import 'package:cabaz_mensal/features/shell/shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -125,42 +126,63 @@ void main() {
     expect(find.textContaining('sem rede'), findsNothing);
   });
 
-  testWidgets('a 400 px os 4 cartões têm a mesma largura', (t) async {
+  testWidgets('o total está no herói do cabeçalho, não num cartão', (t) async {
+    await abrir(t, _EstatisticasFalsas(() async => ResultadoPainel(_dados())));
+    expect(
+      find.descendant(
+        of: find.byType(CabecalhoPagina),
+        matching: find.text(formatarCent(12345)),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Total gasto'), findsNothing);
+    expect(find.textContaining('Gasto em '), findsOneWidget);
+  });
+
+  testWidgets('os cartões sobem por cima do cabeçalho', (t) async {
+    await abrir(t, _EstatisticasFalsas(() async => ResultadoPainel(_dados())));
+    final cartao = find.ancestor(
+      of: find.text('Compras'),
+      matching: find.byType(Card),
+    );
+    final fimCabecalho = t.getBottomLeft(find.byType(CabecalhoPagina)).dy;
+    expect(t.getTopLeft(cartao).dy, lessThan(fimCabecalho - 30));
+    // O herói não fica tapado.
+    expect(
+      t.getBottomLeft(find.text(formatarCent(12345))).dy,
+      lessThan(t.getTopLeft(cartao).dy),
+    );
+  });
+
+  testWidgets('a 400 px os 3 cartões ficam numa linha, com a mesma largura '
+      'e altura', (t) async {
     await abrir(
       t,
       _EstatisticasFalsas(() async => ResultadoPainel(_dados())),
       largura: 400,
     );
-    double largura(String titulo) => t
-        .getSize(
-          find.ancestor(of: find.text(titulo), matching: find.byType(Card)),
-        )
-        .width;
-    expect(largura('Total gasto'), largura('Média por compra'));
-    expect(largura('Compras'), largura('Poupança'));
-    expect(largura('Total gasto'), largura('Compras'));
+    Rect cartao(String titulo) => t.getRect(
+      find.ancestor(of: find.text(titulo), matching: find.byType(Card)),
+    );
+    expect(cartao('Compras').top, cartao('Poupança').top);
+    expect(cartao('Compras').width, cartao('Média por compra').width);
+    expect(cartao('Compras').width, cartao('Poupança').width);
+    expect(cartao('Média por compra').height, cartao('Poupança').height);
   });
 
-  testWidgets('a 360 px os cartões de cada linha têm a mesma altura', (
-    t,
-  ) async {
+  testWidgets('com letra ×2 os 3 cartões passam a um por linha', (t) async {
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     await abrir(
       t,
       _EstatisticasFalsas(() async => ResultadoPainel(_dados())),
       largura: 360,
     );
-    double altura(String titulo) => t
-        .getSize(
-          find.ancestor(of: find.text(titulo), matching: find.byType(Card)),
-        )
-        .height;
-    // "Média por compra" passa para duas linhas a esta largura.
+    expect(t.takeException(), isNull);
     expect(
-      t.getSize(find.text('Média por compra')).height,
-      greaterThan(t.getSize(find.text('Poupança')).height),
+      t.getTopLeft(find.text('Poupança')).dy,
+      greaterThan(t.getTopLeft(find.text('Compras')).dy),
     );
-    expect(altura('Média por compra'), altura('Poupança'));
-    expect(altura('Total gasto'), altura('Compras'));
   });
 
   testWidgets('com guardadoEm mostra o aviso sem rede', (t) async {
