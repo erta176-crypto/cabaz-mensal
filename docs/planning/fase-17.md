@@ -1,6 +1,6 @@
 # Fase 17 · Aspeto "Herói com cor"
 
-**Estado:** aprovado (2026-11-29); começa depois do portão do P1 da comparação de preços. Só Dart; sem migração, sem pacotes novos, sem mudanças nos dados. Depois de aprovado, as tarefas avançam sem pedir aprovação (decisão 0005), com paragem e verificação no fim de cada bloco (A a D).
+**Estado:** concluída (portão confirmado pelo utilizador no telemóvel a 2026-11-29; publicada). Pedidos seguintes em [`fase-18-prompt.md`](fase-18-prompt.md). Só Dart; sem migração, sem pacotes novos, sem mudanças nos dados. Depois de aprovado, as tarefas avançam sem pedir aprovação (decisão 0005), com paragem e verificação no fim de cada bloco (A a D).
 
 **Objetivo:** aplicar a direção "Herói com cor" (escolhida pelo utilizador a 2026-11-26) à base comum (fundo, cartões, cabeçalho, ação principal) e ao Painel, Histórico e Lista, sem alterar dados, regras de negócio nem navegação.
 
@@ -60,7 +60,7 @@ Origem: `prompt-aspeto-heroi-cor.md` (fora do repositório; maquete num artifact
 - T4. Pesquisa atrás de uma lupa no cabeçalho (o comportamento não muda).
 - Testes: local sem o nome da loja; poupança só > 0; 3 linhas no máximo com letra a 130 %.
 
-## D · Lista do mês [x] (2026-11-29; por ver no telemóvel)
+## D · Lista do mês [x] (2026-11-29; visto no telemóvel pelo utilizador)
 - Feito: `_HeroiLista` no cabeçalho (só no modo Supermercado: "No carrinho" "X de N" com o valor do carrinho, "Estimado" e barra de 6 px em `anelOk` sobre `brancoSobreAzul25`); os totais saíram do rodapé. `_CartaoGrupo`: cada grupo num cartão com faixa de 4 px no realce da categoria, nome, "comprados/total" e, fechado, a pré-visualização (`GrupoLista.previsao`: "Abacate · Banana · Cenoura · +8"); sem organizar por categoria, um cartão sem cabeçalho. Rodapé: "Adicionar" (tonal, com +) e "Concluir compra" a 48 px, lado a lado se couberem com a letra atual, senão em coluna; saiu o `FittedBox` que encolhia os rótulos; a linha do orçamento mantém-se. `ListaMontada.nIncluidos`.
 - Decisão de execução: a pré-visualização só aparece com o grupo fechado (aberto, os artigos estão por baixo).
 - Testes: `lista_test` (previsão; cabeçalho com "X de N", estimado, carrinho e progresso; Planear sem progresso; faixa da categoria e pré-visualização ao fechar; botões lado a lado com 48 px; letra ×2 a 360 px em coluna, sem `FittedBox`). `flutter test` 600 passam.
@@ -71,6 +71,7 @@ Origem: `prompt-aspeto-heroi-cor.md` (fora do repositório; maquete num artifact
 - Testes: rodapé com `textScaler` 2,0 sem overflow.
 
 ## Portão
+- Feito (2026-11-29): os 4 blocos vistos pelo utilizador no telemóvel (APK release, `adb install -r`, dados mantidos); `dart format`, `flutter analyze` e `flutter test` (600 passam, 1 saltado) verdes. A web não foi vista por dentro (a entrada pede a conta do utilizador). No portão o utilizador pediu mais mudanças (títulos ao lado do ☰, mais lista visível, compras sem talão, preço por kg no Ver artigo): ficam para a Fase 18 (`fase-18-prompt.md`).
 - `dart format --set-exit-if-changed .`, `flutter analyze` sem avisos, `flutter test` verde.
 - Web (`flutter run -d chrome`) abaixo e acima de 800 px, claro e escuro.
 - Telemóvel (APK `adb install -r`, nunca `flutter test` no aparelho): Painel, Histórico e Lista com letra a 100 % e 130 %; rolar listas compridas (cabeçalho encolhe, FAB esconde-se); mudar período e loja; escuro sem texto ilegível; nenhum botão flutuante tapa texto ou botões.

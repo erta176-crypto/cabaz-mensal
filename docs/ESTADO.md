@@ -3,9 +3,10 @@
 *Atualizado em 2026-11-29. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Fase 17 · Aspeto "Herói com cor":** bloco A (base comum) feito e visto no telemóvel; bloco B (Painel) feito e visto no telemóvel; bloco C (Histórico) feito e visto no telemóvel; bloco D (Lista) feito, por ver no telemóvel; a seguir o portão da fase. Decisão 0016. [`planning/fase-17.md`](planning/fase-17.md). Visto na inspeção: Lidl e Intermarché têm a mesma cor guardada (`#2a78d6`); mudar em Artigos → Lojas, se quiseres.
+**Fase 18 · por planear:** prompt para uma conversa nova em [`planning/fase-18-prompt.md`](planning/fase-18-prompt.md) (títulos ao lado do ☰, mais lista visível, compras concluídas sem talão, preço por kg no Ver artigo).
 
 ## Feito
+- **Fase 17 · Aspeto "Herói com cor":** concluída (portão a 2026-11-29; [`planning/fase-17.md`](planning/fase-17.md); decisão 0016). Fundo e cartões novos, cabeçalho compacto, "Importar talão" no Painel e Histórico, total e anel do orçamento no Painel, mini-gráfico e cartão por mês no Histórico, progresso e grupos em cartões na Lista. Visto na inspeção: Lidl e Intermarché têm a mesma cor guardada (`#2a78d6`); mudar em Artigos → Lojas, se quiseres.
 - **Comparação de preços · P1 · Conector do Pingo Doce:** concluído (portão a 2026-11-29, publicado). Agendamento diário desde 26/11; 12 produtos seguidos, todos com preço; decisão 0015. [`comparacao-precos/P1-conector-pingo-doce.md`](comparacao-precos/P1-conector-pingo-doce.md)
 - **Fase 16 · Leitor do Intermarché:** concluída (portão a 2026-11-25; [`planning/fase-16.md`](planning/fase-16.md)). Talões em papel do Intermarché por fotografia (feito com um só exemplo; casos por ver em `notas.md`).
 - **Fase 15 · Eliminar talão:** concluída (portão a 2026-11-25; [`planning/fase-15.md`](planning/fase-15.md)). "⋮ → Eliminar talão" no Histórico e no detalhe, com confirmação e "Anular" (só com rede); `compras.apagado_em` (migração aplicada) e todas as leituras sem as compras eliminadas. Fecha o pedido de 2026-11-25 (Fases 13 a 15).
@@ -38,7 +39,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço.
 
 ## Próximo
-Fase 17 (aspeto): blocos B, C e D e o portão. Depois, escolher entre o P2 (ecrã Comparar) e um ponto de [`planning/notas.md`](planning/notas.md), por exemplo os diálogos da Fase 5 com o telemóvel deitado ou atualizar pacotes.
+Fase 18 (abrir uma conversa nova com o prompt de `planning/fase-18-prompt.md`). Depois, escolher entre o P2 (ecrã Comparar) e um ponto de [`planning/notas.md`](planning/notas.md), por exemplo os diálogos da Fase 5 com o telemóvel deitado ou atualizar pacotes.
 
 ## Pendentes sem fase
 - Ligar a "Leaked Password Protection" no Supabase (Authentication → Policies). É o único aviso que os advisors ainda dão.
