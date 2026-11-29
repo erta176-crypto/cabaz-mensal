@@ -306,7 +306,7 @@ Nunca `flutter test` no telemóvel, nunca `apply_migration` e nunca `git push`.
 
   A regra do mês antes e depois do dia 27 está no SQL e é verificada no bloco A (T2.2), não no Dart.
 
-### C · Botão e folha na Lista [x] (2026-11-29)
+### C · Botão e folha na Lista [x] (2026-11-29; revisto: format e analyze sem avisos, 734 testes verdes e 1 saltado, que já o estava; o erro fica à vista durante as novas tentativas, como no detalhe do Painel)
 **Ficheiros:**
 - novo `lib/features/lista/folha_sugestao.dart`;
 - `lib/features/lista/lista_page.dart` (ação e `_sugerir`);
