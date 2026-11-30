@@ -186,6 +186,8 @@ Passos:
 - advisors: nada desta função; só os avisos que já existiam (proteção de palavras-passe vazadas no Auth, índice `lojas_user_id_atualizado_em_idx` por usar).
 
 ### B · Dados e lógica (Dart, sem UI) [ ]
+*Dividido pelo revisor a 2026-11-30, sem mudar o conteúdo: **B1** = T1 a T4 e os testes do repositório (GLM 5.3; `P2-prompt-bloco-B1.md`); **B2** = T5 e `comparar_logica_test.dart` (prompt depois de aprovar o B1). Artigos inativos e lojas arquivadas ficam de fora das ofertas, como no `DialogoVerArtigo` (a 2026-11-30 não há nenhum com preço).*
+
 **Ficheiros:**
 - novo `lib/domain/produto_online.dart`;
 - `lib/data/repositorios.dart`;
