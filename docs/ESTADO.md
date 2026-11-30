@@ -3,7 +3,7 @@
 *Atualizado em 2026-11-30. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Comparação de preços · P2 · Ecrã Comparar:** plano aprovado a 2026-11-29 (A em Q1 a Q5; [`comparacao-precos/P2-ecra-comparar.md`](comparacao-precos/P2-ecra-comparar.md)). Bloco 0 concluído a 2026-11-30: o leitor do Pingo Doce já lê "N X preço" sem as 3 casas decimais, e o béchamel de 22/11/2026 foi corrigido no servidor com [`supabase/verificacao/p2_bechamel.sql`](../supabase/verificacao/p2_bechamel.sql) (3 × 0,89 €, verificado). Bloco A concluído a 2026-11-30: RPC [`produtos_online_atuais`](../supabase/migrations/20261202000000_p2_produtos_online_atuais.sql) aplicada e verificada (12 produtos como `authenticated`), decisão 0020 registada. Bloco B concluído a 2026-11-30: `ProdutoOnline`, `produtosOnline`, `observarUltimosRegistos`, os providers `produtosOnlineProvider`/`ultimosRegistosProvider` e a lógica pura `comparar_logica.dart` (`compararOfertas`), com testes. A seguir: bloco C (ecrã Comparar), com o prompt em [`comparacao-precos/P2-prompt-bloco-C.md`](comparacao-precos/P2-prompt-bloco-C.md) (o Pré-requisito 0 corrige o "antigo" na mudança da hora de verão). Executa no Kilo Code e revê o Claude Code, um bloco de cada vez.
+**Comparação de preços · P2 · Ecrã Comparar:** plano aprovado a 2026-11-29 (A em Q1 a Q5; [`comparacao-precos/P2-ecra-comparar.md`](comparacao-precos/P2-ecra-comparar.md)). Bloco 0 concluído a 2026-11-30: o leitor do Pingo Doce já lê "N X preço" sem as 3 casas decimais, e o béchamel de 22/11/2026 foi corrigido no servidor com [`supabase/verificacao/p2_bechamel.sql`](../supabase/verificacao/p2_bechamel.sql) (3 × 0,89 €, verificado). Bloco A concluído a 2026-11-30: RPC [`produtos_online_atuais`](../supabase/migrations/20261202000000_p2_produtos_online_atuais.sql) aplicada e verificada (12 produtos como `authenticated`), decisão 0020 registada. Bloco B concluído a 2026-11-30: `ProdutoOnline`, `produtosOnline`, `observarUltimosRegistos`, os providers `produtosOnlineProvider`/`ultimosRegistosProvider` e a lógica pura `comparar_logica.dart` (`compararOfertas`), com testes. Bloco C concluído a 2026-11-30: destino "Comparar preços" no menu lateral (fora da barra inferior), rota `/comparar` e `CompararPage` (pesquisa, secções por escala, "Mais barata"/"+N %", antigas/desatualizadas, estado do online por cima, toque abre o Ver artigo), com o bug do "antigo" corrigido (`DateTime.utc`, hora de verão) e testes novos. A seguir: o portão (bloco D), do revisor e do utilizador. Executa no Kilo Code e revê o Claude Code, um bloco de cada vez.
 
 ## Feito
 - **Fase 19 · Sugerir a lista do mês pela média:** concluída (portão confirmado pelo utilizador a 2026-11-29; [`planning/fase-19.md`](planning/fase-19.md); decisão 0019). Botão ✨ na Lista que abre uma folha com a média das compras de 20 a 27 dos últimos 4 meses (artigos comprados em pelo menos 2 deles), agrupada pela loja mais frequente, com quantidade editável e "Juntar à lista" e "Anular". RPC `sugestao_lista` (só leitura, só com rede), verificada no servidor: 41 artigos. Executada pelo DeepSeek V4.1 Flash e revista pelo Claude Opus, bloco a bloco.
@@ -38,10 +38,10 @@
 
 ## Ecrãs
 - Tema azul com escolha Sistema/Claro/Escuro (Definições e botão sol/lua no menu lateral).
-- Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço.
+- Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-Escolher entre o P2 (ecrã Comparar; reutiliza `medida.dart` para `produtos_online.medida`) e um ponto de [`planning/notas.md`](planning/notas.md), por exemplo os diálogos da Fase 5 com o telemóvel deitado ou atualizar pacotes.
+Portão do P2 (bloco D: verificação completa, builds, APK com `adb install -r` e vista no telemóvel e na web). Depois, um ponto de [`planning/notas.md`](planning/notas.md), por exemplo os diálogos da Fase 5 com o telemóvel deitado ou atualizar pacotes.
 
 ## Pendentes sem fase
 - Ligar a "Leaked Password Protection" no Supabase (Authentication → Policies). É o único aviso que os advisors ainda dão.

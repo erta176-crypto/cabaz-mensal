@@ -109,7 +109,9 @@ List<SecaoComparacao> compararOfertas({
   final artigosPorId = {for (final a in artigos) a.id: a};
   final lojasPorId = {for (final l in lojas) l.id: l};
   final lojasPorSlug = {for (final l in lojas) l.slug: l};
-  final diaHoje = DateTime(hoje.year, hoje.month, hoje.day);
+  // Dias de calendário: com DateTime local, a hora de verão tira horas à
+  // diferença e o inDays perdia um dia na passagem (bug do B2).
+  final diaHoje = DateTime.utc(hoje.year, hoje.month, hoje.day);
   final ofertas = <Oferta>[];
 
   for (final r in ultimos) {
@@ -130,7 +132,7 @@ List<SecaoComparacao> compararOfertas({
     } else {
       escala = Escala.unidade;
     }
-    final dia = DateTime(r.data.year, r.data.month, r.data.day);
+    final dia = DateTime.utc(r.data.year, r.data.month, r.data.day);
     ofertas.add(
       Oferta(
         nome: artigo.nome,

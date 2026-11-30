@@ -62,6 +62,14 @@ const destinos = <Destino>[
     naBarraInferior: true,
   ),
   Destino(
+    caminho: '/comparar',
+    rotulo: 'Comparar preços',
+    rotuloCurto: 'Comparar',
+    icone: Icons.compare_arrows_outlined,
+    iconeSelecionado: Icons.compare_arrows,
+    naBarraInferior: false,
+  ),
+  Destino(
     caminho: '/importar',
     rotulo: 'Importar e exportar',
     rotuloCurto: 'Importar e exportar',
@@ -137,8 +145,8 @@ Widget? botaoImportarTalao(BuildContext context) {
 }
 
 /// Estrutura de navegação:
-/// - < 800 px: barra inferior (4 destinos) + menu lateral modal (☰, 6 destinos).
-/// - ≥ 800 px: menu lateral fixo à esquerda (6 destinos), sem barra nem ☰.
+/// - < 800 px: barra inferior (4 destinos) + menu lateral modal (☰, 7 destinos).
+/// - ≥ 800 px: menu lateral fixo à esquerda (7 destinos), sem barra nem ☰.
 class AppShell extends StatefulWidget {
   const AppShell({
     super.key,

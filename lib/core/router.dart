@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../data/providers.dart';
 import '../data/repositorios.dart';
 import '../features/artigos/artigos_page.dart';
+import '../features/comparar/comparar_page.dart';
 import '../features/definicoes/definicoes_page.dart';
 import '../features/entrada/entrada_page.dart';
 import '../features/historico/historico_page.dart';
@@ -80,6 +81,11 @@ GoRouter criarRouter(AuthRepository auth) {
           GoRoute(
             path: '/artigos',
             pageBuilder: (_, _) => const NoTransitionPage(child: ArtigosPage()),
+          ),
+          GoRoute(
+            path: '/comparar',
+            pageBuilder: (_, _) =>
+                const NoTransitionPage(child: CompararPage()),
           ),
           GoRoute(
             path: '/importar',

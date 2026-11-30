@@ -255,7 +255,7 @@ Passos:
     - o exemplo "atum" da secção 0 (as 4 ofertas, com os valores por kg).
   - Repositório: `produtosOnline` chama `produtos_online_atuais` e lê as linhas; sem resposta → `ErroDados('Sem rede: sem os preços online.')`. `observarUltimosRegistos` com 2 registos da mesma loja (fica o mais recente; mesma data → fica o de `criado_em` maior) e 2 lojas.
 
-### C · Ecrã Comparar [ ]
+### C · Ecrã Comparar [x] (2026-11-30)
 **Ficheiros:**
 - novo `lib/features/comparar/comparar_page.dart`;
 - `lib/features/shell/shell.dart` (destino) e `lib/core/router.dart` (rota);
@@ -288,6 +288,8 @@ Passos:
   - tocar numa oferta minha abre o Ver artigo;
   - 360×760 com letra ×2 sem transbordos;
   - tema escuro sem exceções.
+
+**Estado:** concluído a 2026-11-30. O Pré-requisito 0 (bug do B2) corrigido: os dias de "antigo" contam-se com `DateTime.utc` de ambos os lados (o `inDays` perdia um dia na passagem para a hora de verão), com o teste a falhar antes e a passar depois. O destino, a rota, a página e os testes como no plano; as linhas das ofertas são um equivalente do `ListTile` (`InkWell` + `Row`) porque o trailing do `ListTile` está limitado a 56 px e transbordava com a letra a 200 %. Na revisão corrigiu-se o subtítulo, que mostrava " · null · +null %" em todas as linhas (`case final x` aceitava `null`; passou a `case final x?`), com o teste a falhar antes e a passar depois.
 
 ### D · Portão [ ]
 - Verificação completa, `flutter build web` e `flutter build apk --release` (comandos em `AGENTS.md`), e o APK instalado com `adb install -r` (pelo revisor).

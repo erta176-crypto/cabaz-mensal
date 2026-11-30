@@ -222,7 +222,7 @@ void main() {
     });
   });
 
-  testWidgets('telemóvel (< 800 px): barra inferior com 4 e ☰ com 6', (
+  testWidgets('telemóvel (< 800 px): barra inferior com 4 e ☰ com 7', (
     tester,
   ) async {
     await _tamanho(tester, 400);
@@ -236,7 +236,7 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationDrawerDestination), findsNWidgets(6));
+    expect(find.byType(NavigationDrawerDestination), findsNWidgets(7));
 
     await tester.tap(find.text('Importar e exportar'));
     await tester.pumpAndSettle();
@@ -263,7 +263,7 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
     expect(find.byType(NavigationRail), findsNothing);
     expect(find.byIcon(Icons.menu), findsNothing);
-    expect(find.byType(NavigationDrawerDestination), findsNWidgets(6));
+    expect(find.byType(NavigationDrawerDestination), findsNWidgets(7));
 
     await tester.tap(find.text('Definições'));
     await tester.pumpAndSettle();
@@ -374,7 +374,7 @@ void main() {
     });
   }
 
-  testWidgets('gaveta: separador entre Artigos e Importar e os 6 navegam', (
+  testWidgets('gaveta: separador antes de Importar e os 7 navegam', (
     tester,
   ) async {
     await _tamanho(tester, 400);
@@ -389,8 +389,18 @@ void main() {
     );
     expect(separador, findsOneWidget);
     final y = tester.getCenter(separador).dy;
-    expect(y, greaterThan(tester.getCenter(find.text(destinos[3].rotulo)).dy));
-    expect(y, lessThan(tester.getCenter(find.text(destinos[4].rotulo)).dy));
+    // O separador fica imediatamente antes de "Importar e exportar".
+    final iImportar = destinos.indexWhere((d) => d.caminho == '/importar');
+    expect(
+      y,
+      greaterThan(
+        tester.getCenter(find.text(destinos[iImportar - 1].rotulo)).dy,
+      ),
+    );
+    expect(
+      y,
+      lessThan(tester.getCenter(find.text(destinos[iImportar].rotulo)).dy),
+    );
 
     for (final d in destinos.reversed) {
       if (find.byType(NavigationDrawer).evaluate().isEmpty) {

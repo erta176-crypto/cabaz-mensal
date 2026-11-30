@@ -317,6 +317,29 @@ void main() {
     expect(s.percentagemAcima(s.ofertas[3]), isNull);
   });
 
+  test('antigo na passagem para a hora de verão (bug do B2)', () {
+    // 2025-11-29 está 184 dias antes de 2026-06-01. Com DateTime local, a
+    // diferença perde 1 h na mudança para a hora de verão e o inDays ficava
+    // em 183: a oferta contava como recente.
+    final s = compararOfertas(
+      pesquisa: 'produto',
+      artigos: [
+        _artigo('a184', 'Produto Antigo'),
+        _artigo('a183', 'Produto No Limite'),
+      ],
+      lojas: _lojas,
+      ultimos: [
+        _registo('r1', 'a184', 'l1', DateTime(2025, 11, 29), 100),
+        _registo('r2', 'a183', 'l1', DateTime(2025, 11, 30), 150),
+      ],
+      online: const [],
+      hoje: DateTime(2026, 6, 1),
+    ).single;
+    final antigos = {for (final o in s.ofertas) o.nome: o.antigo};
+    expect(antigos['Produto Antigo'], isTrue); // 184 dias
+    expect(antigos['Produto No Limite'], isFalse); // 183 dias
+  });
+
   test('artigo inativo e loja arquivada ficam de fora', () {
     final s = _comparar(
       artigos: [
