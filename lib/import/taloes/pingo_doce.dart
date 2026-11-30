@@ -7,7 +7,9 @@ import 'talao.dart';
 // No papel o OCR estraga o cabeçalho ("Pingo Doce- Distritbuição").
 final _cabecalho = RegExp(r'Pingo Doce\W{0,3}Distri');
 // No papel o "X" sai minúsculo (normalizarOcr).
-final _comX = RegExp(r'^[A-Z] (.+?) (\d+,\d{3}) [Xx] (\d+,\d{2}) (\d+,\d{2})$');
+final _comX = RegExp(
+  r'^[A-Z] (.+?) (\d+(?:,\d{3})?) [Xx] (\d+,\d{2}) (\d+,\d{2})$',
+);
 final _simples = RegExp(r'^[A-Z] (.+?) (\d+,\d{2})$');
 
 /// Antes de "Descontos Extra": desconto do artigo anterior; depois: da compra.
@@ -68,7 +70,9 @@ TalaoLido? lerPingoDoce(String texto) {
   for (final l in ls.skip(inicio).takeWhile((l) => !l.startsWith('Resumo'))) {
     if (_comX.firstMatch(l) case final m?) {
       final q = m[2]!;
-      final peso = m[1]!.toUpperCase().endsWith(' KG') || !q.endsWith(',000');
+      final peso =
+          m[1]!.toUpperCase().endsWith(' KG') ||
+          (q.contains(',') && !q.endsWith(',000'));
       linhas.add(
         LinhaTalao(
           texto: m[1]!,

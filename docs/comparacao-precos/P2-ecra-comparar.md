@@ -120,7 +120,7 @@
 
 O executor não faz commit nem push (o revisor faz o commit depois de aprovar). Nunca `flutter test` no telemóvel nem SQL no Supabase.
 
-### 0 · Leitura de "N X preço" na mesma linha [ ] (Q5 A)
+### 0 · Leitura de "N X preço" na mesma linha [x] (Q5 A)
 **Ficheiros:**
 - `lib/import/taloes/pingo_doce.dart` (o leitor);
 - `test/taloes/pingo_doce_test.dart` (o teste);
@@ -136,6 +136,8 @@ Passos:
 - T2. Primeiro o teste, com um talão fictício mínimo (como os outros testes do leitor), em que a linha "BECHAMEL PD 200ML 3 X 0,89" tem o total 2,67. Esperado: quantidade 3 e preço unitário 89. Tem de falhar antes da correção.
 - T3. Corrigir o leitor. Os testes dos talões reais (`test/taloes/*reais*`, se houver `dados-privados/`) continuam a bater.
 - T4. Escrever em `supabase/verificacao/p2_bechamel.sql` o SQL de correção, para o utilizador correr: um `select` antes, o `update` de `linhas_compra` (quantidade 3, `preco_unit_cent` 89) e de `registos_preco` (`preco_cent` 89) dessa compra e linha, e um `select` depois. Identificar pela data, pela loja e pelo `texto_original`; nunca por ids reais no ficheiro.
+
+**Estado:** concluído a 2026-11-30. Código revisto (`_comX` aceita quantidade inteira; 5 testes novos). O utilizador correu `p2_bechamel.sql`, e o revisor confirmou no Supabase: as 2 linhas de 22/11/2026 (uma de compra eliminada) com quantidade 3, `preco_unit_cent` 89, `bruto_cent`/`pago_cent` 267 e `peso_g` null; os 2 registos de preço a 89 (o `atualizado_em` mudou pelo trigger, por isso a cache recebe-os na sincronização). Não há mais nenhuma linha nem registo com "N X preço" no texto.
 
 ### A · RPC `produtos_online_atuais` [ ]
 **Ficheiros:**

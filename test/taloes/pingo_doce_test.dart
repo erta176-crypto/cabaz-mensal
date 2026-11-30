@@ -90,6 +90,63 @@ void main() {
     );
   });
 
+  // "N X preço" na mesma linha, sem as 3 casas decimais na quantidade: o
+  // talão de 22/11/2026 trazia "BECHAMEL PD 200ML 3 X 0,89 2,67".
+  group('talão mínimo com "N X preço"', () {
+    TalaoLido minimo(String linha, String total) => lerPingoDoce(
+      'Pingo Doce - Distribuição Alimentar, S.A.\n'
+      'Artigos\n'
+      '$linha\n'
+      'Resumo\n'
+      'TOTAL A PAGAR $total\n'
+      '1ª Via Original Data de emissão:22/11/2026',
+    )!;
+
+    test('quantidade inteira sem vírgula: 3 X 0,89 2,67', () {
+      final b = minimo(' C BECHAMEL PD 200ML 3 X 0,89 2,67', '2,67');
+      final l = b.linhas.single;
+      expect(l.texto, 'BECHAMEL PD 200ML');
+      expect(l.quantidade, 3);
+      expect(l.pesoG, isNull);
+      expect(l.precoUnitCent, 89);
+      expect(l.brutoCent, 267);
+      expect(b.bate, isTrue);
+    });
+
+    test('quantidade com 3 casas e ",000": continua em unidades', () {
+      final l = minimo(
+        ' C SALADA MISTA 3,000 X 0,90 2,70',
+        '2,70',
+      ).linhas.single;
+      expect((l.quantidade, l.pesoG), (3, null));
+      expect((l.precoUnitCent, l.brutoCent), (90, 270));
+    });
+
+    test('quantidade com vírgula e sem ",000": continua em peso', () {
+      final l = minimo(
+        ' C PESCADA POSTA 0,452 X 1,99 0,90',
+        '0,90',
+      ).linhas.single;
+      expect((l.quantidade, l.pesoG), (null, 452));
+      expect((l.precoUnitCent, l.brutoCent), (199, 90));
+    });
+
+    test('nome terminado em " KG": continua em peso', () {
+      final l = minimo(
+        ' C PESCADA POSTA KG 2,000 X 10,00 20,00',
+        '20,00',
+      ).linhas.single;
+      expect((l.quantidade, l.pesoG), (null, 2000));
+    });
+
+    test('linha simples: continua a dar 1 unidade', () {
+      final l = minimo(' C PAO 1,20', '1,20').linhas.single;
+      expect(l.texto, 'PAO');
+      expect((l.quantidade, l.pesoG), (1, null));
+      expect((l.precoUnitCent, l.brutoCent), (120, 120));
+    });
+  });
+
   // Texto do OCR de um talão em papel (fictício, com os erros vistos na
   // fotografia real): logótipo antes do cabeçalho, "Distritbuição" sem espaço
   // antes do hífen, "x" minúsculo e a poupança numa linha à parte, antes ou
