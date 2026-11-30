@@ -41,7 +41,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-Portão do P2 (bloco D: verificação completa, builds, APK com `adb install -r` e vista no telemóvel e na web). Depois, um ponto de [`planning/notas.md`](planning/notas.md), por exemplo os diálogos da Fase 5 com o telemóvel deitado ou atualizar pacotes.
+Portão do P2 (bloco D: verificação completa, builds, APK com `adb install -r` e vista no telemóvel e na web), com o guião em [`comparacao-precos/P2-portao-D.md`](comparacao-precos/P2-portao-D.md). Depois, um ponto de [`planning/notas.md`](planning/notas.md), por exemplo os diálogos da Fase 5 com o telemóvel deitado ou atualizar pacotes.
 
 ## Pendentes sem fase
 - Ligar a "Leaked Password Protection" no Supabase (Authentication → Policies). É o único aviso que os advisors ainda dão.

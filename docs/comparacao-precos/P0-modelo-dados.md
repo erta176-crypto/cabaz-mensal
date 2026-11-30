@@ -110,6 +110,8 @@ Leitura escolhida (a confirmar no PR): como os meus registos ficam à parte e n�
 
 No P1, quando existir a tabela de preços online, a view e o `precosAtuaisDe` passam a juntar as duas origens. Os ecrãs já recebem a `fonte` e o `desatualizado` e só têm de os mostrar (no P2).
 
+> **Revisto no P2 (D6, 2026-11-29):** a junção acima não se fez. Os preços online **não** entram em `precos_atuais` nem na Lista, porque isso precisa da ligação artigo ↔ produto online, que fica para o P5. O ecrã Comparar lê-os à parte, pela RPC `produtos_online_atuais` (decisão 0020). A `fonte` continua sempre `'registado'`.
+
 **Alternativa**, se a intenção era outra: pôr `fonte` em `registos_preco` e gravar lá também os preços online. Não a recomendo, porque mistura dados que expiram com dados que não expiram e obriga a filtrar a `fonte` em todas as estatísticas de compras reais.
 
 ### 3.3 O que o P0 não faz
