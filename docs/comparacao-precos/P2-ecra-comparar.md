@@ -139,7 +139,7 @@ Passos:
 
 **Estado:** concluído a 2026-11-30. Código revisto (`_comX` aceita quantidade inteira; 5 testes novos). O utilizador correu `p2_bechamel.sql`, e o revisor confirmou no Supabase: as 2 linhas de 22/11/2026 (uma de compra eliminada) com quantidade 3, `preco_unit_cent` 89, `bruto_cent`/`pago_cent` 267 e `peso_g` null; os 2 registos de preço a 89 (o `atualizado_em` mudou pelo trigger, por isso a cache recebe-os na sincronização). Não há mais nenhuma linha nem registo com "N X preço" no texto.
 
-### A · RPC `produtos_online_atuais` [ ]
+### A · RPC `produtos_online_atuais` [x]
 **Ficheiros:**
 - novo `supabase/migrations/20261202000000_p2_produtos_online_atuais.sql`;
 - novo `docs/decisions/0020-ecra-comparar.md` (D1 a D8 e as respostas às perguntas);
@@ -179,6 +179,11 @@ Passos:
   - os advisors.
 
   Escreve os valores aqui.
+
+**Estado:** concluído a 2026-11-30. Migração aplicada pelo utilizador e verificada pelo revisor no Supabase:
+- `prosecdef = false` (`security invoker`), `stable`, `search_path=""`, `execute` só para `authenticated` (e `postgres`/`service_role`); `anon` sem acesso;
+- como `authenticated`: 12 linhas, 0 desatualizadas, as mesmas 12 de `produtos_online` com preço (0 diferentes); o béchamel a 0,89 € ("0.2 L | 4,45 €/L") e o pão Bimbo a 1,99 € (antes 2,49 €, "Promoção até 30/11");
+- advisors: nada desta função; só os avisos que já existiam (proteção de palavras-passe vazadas no Auth, índice `lojas_user_id_atualizado_em_idx` por usar).
 
 ### B · Dados e lógica (Dart, sem UI) [ ]
 **Ficheiros:**

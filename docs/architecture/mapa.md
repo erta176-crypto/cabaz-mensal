@@ -69,6 +69,7 @@
 - `fase18_espera_talao`: `compras.espera_talao`; `painel`, `artigos_do_painel` e `resumo_por_loja` não contam as compras à espera; `historico_compras` devolve o campo; `concluir_compra` grava-o e os preços ficam `lista`; `importar_seed` grava-o; `importar_lote` aceita `substitui`.
 - `fase18_embalagem`: `registos_preco.texto` (preenchido nos antigos a partir das linhas) e `artigos.embalagens`; `importar_seed` grava os dois e `importar_lote` grava o `texto` sem tocar em `embalagens`.
 - `fase19_sugestao_lista`: RPC `sugestao_lista` (só leitura, `security invoker`; média por artigo na janela dos dias 20 a 27 dos últimos 4 meses e loja sugerida; decisão 0019).
+- `p2_produtos_online_atuais`: RPC `produtos_online_atuais` (só leitura, `security invoker`; os preços online com `desatualizado` calculado no servidor; decisão 0020).
 
 ## `supabase/functions/`
 - `precos-pingo-doce/`: Edge Function (Deno, sem pacotes) que lê as páginas de produto dos seguidos e grava em `produtos_online`, com os limites da decisão 0015. `ler.ts` (funções puras: ler a página, URL permitido, escolher os mais antigos, recusar antes de 12 h), `index.ts` (pedidos e `upsert` pelo REST com a chave secreta) e `ler_test.ts` (`deno test`).
