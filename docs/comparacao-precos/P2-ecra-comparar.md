@@ -199,6 +199,8 @@ Passos:
 
 **Impacto (dizer antes de editar):** só acrescenta. `EstatisticasRepository` tem 1 implementação real e 5 falsas com `implements`; `ArtigosRepository` tem 1 real e 3 falsas com `noSuchMethod`.
 
+**Estado:** B1 (T1 a T4) [x] (2026-11-30); falta o B2 (T5 e `comparar_logica_test.dart`).
+
 - T1. `lib/domain/produto_online.dart`: a classe `ProdutoOnline` com `cadeia`, `codigo`, `nome`, `marca?`, `precoCent`, `porKg`, `precoAntesCent?`, `medida?` (o texto), `promocao?`, `obtidoEm` e `desatualizado`, mais um `fromMap` com os nomes da RPC.
 - T2. `EstatisticasRepository.produtosOnline()`: devolve `Future<List<ProdutoOnline>>` e é só com rede. Usa `_comRede(() => _rpc('produtos_online_atuais', {}), semRede: 'Sem rede: sem os preços online.')`. Nas 5 implementações falsas: `=> throw UnimplementedError();`.
 - T3. `ArtigosRepository.observarUltimosRegistos()`: devolve `Stream<List<RegistoPreco>>` com o último registo de cada (artigo, loja), pela mesma ordem do `observarRegistos` (data e depois `criado_em`). Na implementação local, a mesma leitura da tabela `registos_preco`, guardando o último por chave.

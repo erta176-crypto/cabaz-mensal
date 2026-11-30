@@ -11,6 +11,7 @@ import '../domain/medida.dart';
 import '../domain/modelos.dart';
 import '../domain/orcamento.dart';
 import '../domain/preferencias.dart';
+import '../domain/produto_online.dart';
 
 abstract interface class AuthRepository {
   bool get temSessao;
@@ -83,6 +84,9 @@ abstract interface class ArtigosRepository {
 
   /// Registos de preço de um artigo (não apagados), por data crescente.
   Stream<List<RegistoPreco>> observarRegistos(String artigoId);
+
+  /// O último registo de preço de cada (artigo, loja) (não apagados).
+  Stream<List<RegistoPreco>> observarUltimosRegistos();
 
   /// Cria ou atualiza o artigo. [precosCent] tem o preço por loja (id da loja);
   /// só os preços que mudaram geram um novo registo de preço 'manual'.
@@ -334,6 +338,9 @@ abstract interface class EstatisticasRepository {
 
   /// Média de compra por artigo para sugerir a lista (só com rede).
   Future<List<MediaCompra>> sugestaoLista({DateTime? hoje});
+
+  /// Preços online atuais (só com rede, sem cache; P2).
+  Future<List<ProdutoOnline>> produtosOnline();
 }
 
 /// Erro de dados com mensagem pronta a mostrar ao utilizador.

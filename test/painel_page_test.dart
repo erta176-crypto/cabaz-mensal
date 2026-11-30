@@ -4,6 +4,7 @@ import 'package:cabaz_mensal/data/providers.dart';
 import 'package:cabaz_mensal/data/repositorios.dart';
 import 'package:cabaz_mensal/domain/estatisticas.dart';
 import 'package:cabaz_mensal/domain/modelos.dart';
+import 'package:cabaz_mensal/domain/produto_online.dart';
 import 'package:cabaz_mensal/features/painel/painel_page.dart';
 import 'package:cabaz_mensal/features/shell/shell.dart';
 import 'package:flutter/material.dart';
@@ -80,6 +81,9 @@ class _EstatisticasFalsas implements EstatisticasRepository {
   @override
   Future<List<MediaCompra>> sugestaoLista({DateTime? hoje}) =>
       throw UnimplementedError();
+
+  @override
+  Future<List<ProdutoOnline>> produtosOnline() => throw UnimplementedError();
 }
 
 void main() {

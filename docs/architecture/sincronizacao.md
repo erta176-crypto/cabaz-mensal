@@ -28,7 +28,7 @@ A app funciona sem rede. Toda a escrita passa pela cache local (drift) e por uma
 - produtos_online_atuais é uma RPC só de leitura e só com rede, sem cache (P2, decisão 0020).
 - A chave `tema` em `estado` é do aparelho: não sincroniza e `limparTudo` mantém-na.
 - A cache do Painel (`estado`, chaves `painel:%`) não sincroniza; é apagada por `limparCache` (reinício) e por `limparTudo` (sair).
-- `produtos_online` e `produtos_online_seguidos` são globais (sem `user_id`) e só a Edge Function `precos-pingo-doce` escreve nelas: ficam fora da fila, da cache local e do `apagar_todos_dados`. A app ainda não as lê (P2; decisão 0015).
+- `produtos_online` e `produtos_online_seguidos` são globais (sem `user_id`) e só a Edge Function `precos-pingo-doce` escreve nelas: ficam fora da fila, da cache local e do `apagar_todos_dados`. A app lê `produtos_online` pela RPC `produtos_online_atuais` (só com rede, sem cache; decisão 0020).
 
 ## Limites de tempo (pedidos ao Supabase)
 - Leituras curtas (`contarCompras`, `comprasDaLoja`, `locaisUsados`, `temDados`, `resumoPorLoja`, `resumoDados`): 10 s para a leitura. Esgotado ou erro de rede → "sem rede" (`lerComRede`).

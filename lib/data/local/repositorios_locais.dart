@@ -200,6 +200,16 @@ class LocalCategoriasRepository implements CategoriasRepository {
   ];
 }
 
+/// Registos de preço: por data e, na mesma data, por criado_em.
+int _porDataECriadoEm(Map<String, dynamic> a, Map<String, dynamic> b) {
+  final porData = (a['data'] as String).compareTo(b['data'] as String);
+  return porData != 0
+      ? porData
+      : ((a['criado_em'] as String?) ?? '').compareTo(
+          (b['criado_em'] as String?) ?? '',
+        );
+}
+
 class LocalArtigosRepository implements ArtigosRepository {
   LocalArtigosRepository(this._base, this._escrita);
 
@@ -244,19 +254,23 @@ class LocalArtigosRepository implements ArtigosRepository {
   Stream<List<RegistoPreco>> observarRegistos(String artigoId) => _base
       .observarTabela('registos_preco')
       .map(
-        (l) => l.where((r) => r['artigo_id'] == artigoId).toList()
-          ..sort((a, b) {
-            final porData = (a['data'] as String).compareTo(
-              b['data'] as String,
-            );
-            return porData != 0
-                ? porData
-                : ((a['criado_em'] as String?) ?? '').compareTo(
-                    (b['criado_em'] as String?) ?? '',
-                  );
-          }),
+        (l) =>
+            l.where((r) => r['artigo_id'] == artigoId).toList()
+              ..sort(_porDataECriadoEm),
       )
       .map((l) => l.map(RegistoPreco.fromMap).toList());
+
+  @override
+  Stream<List<RegistoPreco>> observarUltimosRegistos() =>
+      _base.observarTabela('registos_preco').map((l) {
+        final ordenados = l.toList()..sort(_porDataECriadoEm);
+        final ultimos = <String, Map<String, dynamic>>{};
+        for (final r in ordenados) {
+          // O último da lista ordenada vence.
+          ultimos['${r['artigo_id']}|${r['loja_id']}'] = r;
+        }
+        return ultimos.values.map(RegistoPreco.fromMap).toList();
+      });
 
   @override
   Future<void> guardar(

@@ -380,6 +380,89 @@ void main() {
     });
   });
 
+  group('produtosOnline', () {
+    Future<dynamic> nunca(String _, Map<String, dynamic> _) =>
+        Completer<dynamic>().future;
+
+    SupabaseEstatisticasRepository lento() => SupabaseEstatisticasRepository(
+      rpc: (n, p) => comRede(n, p),
+      lerLinhas: (_) => Completer<List<Map<String, dynamic>>>().future,
+      base: base,
+      limite: const Duration(milliseconds: 50),
+    );
+
+    test('chama produtos_online_atuais e lê as linhas', () async {
+      comRede = (nome, params) async {
+        chamadas.add((nome, params));
+        return [
+          {
+            'cadeia': 'pingo-doce',
+            'codigo': '123',
+            'nome': 'Atum Posta em Óleo',
+            'marca': 'Pingo Doce',
+            'preco_cent': 99,
+            'por_kg': false,
+            'preco_antes_cent': 129,
+            'medida': '0.085 Kg | 11,65 €/Kg',
+            'promocao': 'Promoção até 30/11',
+            'obtido_em': '2026-11-30T04:35:00Z',
+            'desatualizado': false,
+          },
+          {
+            'cadeia': 'pingo-doce',
+            'codigo': '456',
+            'nome': 'Banana',
+            'marca': null,
+            'preco_cent': 119,
+            'por_kg': true,
+            'preco_antes_cent': null,
+            'medida': '0.2 Kg',
+            'promocao': null,
+            'obtido_em': '2026-11-30T04:35:00Z',
+            'desatualizado': true,
+          },
+        ];
+      };
+      final r = await repo.produtosOnline();
+      expect(chamadas.single.$1, 'produtos_online_atuais');
+      expect(chamadas.single.$2, {});
+      expect(r, hasLength(2));
+      final atum = r.first;
+      expect(atum.cadeia, 'pingo-doce');
+      expect(atum.codigo, '123');
+      expect(atum.nome, 'Atum Posta em Óleo');
+      expect(atum.marca, 'Pingo Doce');
+      expect(atum.precoCent, 99);
+      expect(atum.porKg, isFalse);
+      expect(atum.precoAntesCent, 129);
+      expect(atum.medida, '0.085 Kg | 11,65 €/Kg');
+      expect(atum.promocao, 'Promoção até 30/11');
+      expect(atum.obtidoEm, DateTime.utc(2026, 11, 30, 4, 35));
+      expect(atum.desatualizado, isFalse);
+      final banana = r.last;
+      expect(banana.nome, 'Banana');
+      expect(banana.marca, isNull);
+      expect(banana.precoAntesCent, isNull);
+      expect(banana.porKg, isTrue);
+      expect(banana.promocao, isNull);
+      expect(banana.desatualizado, isTrue);
+    });
+
+    test('sem resposta: ErroDados com a mensagem do Comparar', () async {
+      comRede = nunca;
+      await expectLater(
+        lento().produtosOnline(),
+        throwsA(
+          isA<ErroDados>().having(
+            (e) => e.mensagem,
+            'mensagem',
+            'Sem rede: sem os preços online.',
+          ),
+        ),
+      );
+    });
+  });
+
   group('linhas', () {
     test('lê as linhas da compra', () async {
       final r = SupabaseEstatisticasRepository(
@@ -439,6 +522,38 @@ void main() {
       escrita,
     ).observarRegistos('a1').first;
     expect(r.map((x) => x.id), ['r1', 'r2', 'r3']);
+  });
+
+  test('observarUltimosRegistos: o último de cada artigo e loja', () async {
+    final escrita = Escrita(base);
+    Future<void> preco(
+      String id,
+      String artigo,
+      String loja,
+      String data,
+      String criadoEm,
+    ) => escrita.inserir('registos_preco', {
+      'id': id,
+      'artigo_id': artigo,
+      'loja_id': loja,
+      'data': data,
+      'preco_cent': 1,
+      'origem': 'manual',
+      'criado_em': criadoEm,
+    });
+    await preco('r1', 'a1', 'l1', '2026-09-01', '2026-09-01T10:00:00');
+    await preco('r2', 'a1', 'l1', '2026-10-20', '2026-10-25T10:00:00');
+    await preco('r3', 'a1', 'l1', '2026-10-20', '2026-10-25T11:00:00');
+    await preco('r4', 'a1', 'l2', '2026-10-05', '2026-10-05T10:00:00');
+    await preco('r5', 'a2', 'l1', '2026-10-01', '2026-10-01T10:00:00');
+    await preco('r6', 'a1', 'l1', '2026-11-01', '2026-11-01T10:00:00');
+    await escrita.apagar('registos_preco', 'r6');
+
+    final r = await LocalArtigosRepository(
+      base,
+      escrita,
+    ).observarUltimosRegistos().first;
+    expect(r.map((x) => x.id).toSet(), {'r3', 'r4', 'r5'});
   });
 
   test('limparCache apaga painel:% e cursor:% e mantém o resto', () async {

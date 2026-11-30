@@ -4,6 +4,7 @@ import 'package:cabaz_mensal/data/providers.dart';
 import 'package:cabaz_mensal/data/repositorios.dart';
 import 'package:cabaz_mensal/domain/estatisticas.dart';
 import 'package:cabaz_mensal/domain/modelos.dart';
+import 'package:cabaz_mensal/domain/produto_online.dart';
 import 'package:cabaz_mensal/features/historico/detalhe_compra.dart';
 import 'package:cabaz_mensal/features/historico/grafico_historico.dart';
 import 'package:cabaz_mensal/features/historico/historico_page.dart';
@@ -87,6 +88,9 @@ class _EstatisticasFalsas implements EstatisticasRepository {
   @override
   Future<List<MediaCompra>> sugestaoLista({DateTime? hoje}) =>
       throw UnimplementedError();
+
+  @override
+  Future<List<ProdutoOnline>> produtosOnline() => throw UnimplementedError();
 }
 
 /// Só o que o Histórico usa para eliminar e repor talões (Fase 15).

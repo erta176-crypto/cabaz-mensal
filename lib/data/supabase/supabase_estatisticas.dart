@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../domain/estatisticas.dart';
 import '../../domain/modelos.dart';
+import '../../domain/produto_online.dart';
 import '../local/base_local.dart';
 import '../repositorios.dart';
 import 'base.dart';
@@ -149,6 +150,18 @@ class SupabaseEstatisticasRepository implements EstatisticasRepository {
     return [
       for (final m in resposta as List)
         MediaCompra.fromMap((m as Map).cast<String, dynamic>()),
+    ];
+  }
+
+  @override
+  Future<List<ProdutoOnline>> produtosOnline() async {
+    final resposta = await _comRede(
+      () => _rpc('produtos_online_atuais', {}),
+      semRede: 'Sem rede: sem os preços online.',
+    );
+    return [
+      for (final m in resposta as List)
+        ProdutoOnline.fromMap((m as Map).cast<String, dynamic>()),
     ];
   }
 

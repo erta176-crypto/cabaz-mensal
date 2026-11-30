@@ -7,6 +7,7 @@ import '../domain/estatisticas.dart';
 import '../domain/modelos.dart';
 import '../domain/orcamento.dart';
 import '../domain/preferencias.dart';
+import '../domain/produto_online.dart';
 import 'local/abrir_base.dart';
 import 'local/base_local.dart';
 import 'local/repositorios_locais.dart';
@@ -302,6 +303,19 @@ final sugestaoListaProvider = FutureProvider.autoDispose<List<MediaCompra>>(
     ref,
     ref.watch(estatisticasRepositoryProvider).sugestaoLista(),
   ),
+);
+
+/// Preços online atuais para o Comparar (só com rede, sem cache; P2).
+final produtosOnlineProvider = FutureProvider.autoDispose<List<ProdutoOnline>>(
+  (ref) => refazerQuandoVoltarARede(
+    ref,
+    ref.watch(estatisticasRepositoryProvider).produtosOnline(),
+  ),
+);
+
+/// Último registo de preço de cada (artigo, loja), para o Comparar.
+final ultimosRegistosProvider = StreamProvider<List<RegistoPreco>>(
+  (ref) => ref.watch(artigosRepositoryProvider).observarUltimosRegistos(),
 );
 
 final orcamentosProvider = StreamProvider<List<Orcamento>>(
