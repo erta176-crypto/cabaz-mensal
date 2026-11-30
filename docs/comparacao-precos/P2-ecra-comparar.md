@@ -185,7 +185,7 @@ Passos:
 - como `authenticated`: 12 linhas, 0 desatualizadas, as mesmas 12 de `produtos_online` com preço (0 diferentes); o béchamel a 0,89 € ("0.2 L | 4,45 €/L") e o pão Bimbo a 1,99 € (antes 2,49 €, "Promoção até 30/11");
 - advisors: nada desta função; só os avisos que já existiam (proteção de palavras-passe vazadas no Auth, índice `lojas_user_id_atualizado_em_idx` por usar).
 
-### B · Dados e lógica (Dart, sem UI) [ ]
+### B · Dados e lógica (Dart, sem UI) [x]
 *Dividido pelo revisor a 2026-11-30, sem mudar o conteúdo: **B1** = T1 a T4 e os testes do repositório (GLM 5.3; `P2-prompt-bloco-B1.md`); **B2** = T5 e `comparar_logica_test.dart` (prompt depois de aprovar o B1). Artigos inativos e lojas arquivadas ficam de fora das ofertas, como no `DialogoVerArtigo` (a 2026-11-30 não há nenhum com preço).*
 
 **Ficheiros:**
@@ -199,7 +199,7 @@ Passos:
 
 **Impacto (dizer antes de editar):** só acrescenta. `EstatisticasRepository` tem 1 implementação real e 5 falsas com `implements`; `ArtigosRepository` tem 1 real e 3 falsas com `noSuchMethod`.
 
-**Estado:** B1 (T1 a T4) [x] (2026-11-30); falta o B2 (T5 e `comparar_logica_test.dart`).
+**Estado:** B1 (T1 a T4) [x] e B2 (T5) [x] (2026-11-30); bloco B concluído.
 
 - T1. `lib/domain/produto_online.dart`: a classe `ProdutoOnline` com `cadeia`, `codigo`, `nome`, `marca?`, `precoCent`, `porKg`, `precoAntesCent?`, `medida?` (o texto), `promocao?`, `obtidoEm` e `desatualizado`, mais um `fromMap` com os nomes da RPC.
 - T2. `EstatisticasRepository.produtosOnline()`: devolve `Future<List<ProdutoOnline>>` e é só com rede. Usa `_comRede(() => _rpc('produtos_online_atuais', {}), semRede: 'Sem rede: sem os preços online.')`. Nas 5 implementações falsas: `=> throw UnimplementedError();`.
