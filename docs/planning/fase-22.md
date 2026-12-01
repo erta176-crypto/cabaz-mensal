@@ -32,7 +32,8 @@ Nenhum. A Fase 21 ficou concluída a 2026-12-01 (`b3bc24b`).
 
 ## 2. Blocos
 
-### A · Teste da semântica das linhas [ ]
+### A · Teste da semântica das linhas [x] (2026-12-01)
+**Estado:** feito a 2026-12-01; ver `fase-22-A-report.md`. Falta a revisão (bloco B).
 **Tarefas**
 1. **T1.** Ler o `AGENTS.md` (Segurança, Código e Comandos de validação), este plano por completo e depois os ficheiros da secção 0, nas linhas indicadas. Antes de qualquer grep, usar o graphify (`graphify explain "CompararPage"`).
 2. **T2.** Em `test/comparar_page_test.dart`, antes do `}` final do `main`, acrescentar um `group('semântica das linhas (TalkBack)', ...)` com estes 2 testes. Usar os helpers `abrir` e `pesquisar` e o `tester.getSemantics(finder)`, que devolve o nó de semântica a que o texto pertence:

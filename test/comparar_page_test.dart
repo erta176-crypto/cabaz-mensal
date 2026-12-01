@@ -11,6 +11,7 @@ import 'package:cabaz_mensal/features/artigos/ver_artigo.dart';
 import 'package:cabaz_mensal/features/comparar/comparar_page.dart';
 import 'package:cabaz_mensal/features/shell/shell.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -333,5 +334,45 @@ void main() {
     await pesquisar(tester, 'atum');
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+
+  group('semântica das linhas (TalkBack)', () {
+    testWidgets('"banana": cada linha é um só nó, com o nome, o subtítulo '
+        'e o preço', (tester) async {
+      await abrir(tester);
+      await pesquisar(tester, 'banana');
+      await tester.pumpAndSettle();
+
+      final minha = tester.getSemantics(find.text('Banana'));
+      expect(minha.label, contains('Banana'));
+      expect(minha.label, contains('Mais barata'));
+      expect(minha.label, contains(formatarPorMedida(119, TipoMedida.g)));
+      expect(
+        tester.getSemantics(find.text(formatarPorMedida(119, TipoMedida.g))).id,
+        minha.id,
+      );
+      expect(minha.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+
+      final online = tester.getSemantics(find.text('Banana Bio'));
+      expect(online.label, contains('online · hoje'));
+      expect(online.label, contains('+25 %'));
+      expect(online.label, contains(formatarPorMedida(149, TipoMedida.g)));
+      expect(online.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+      expect(online.id, isNot(minha.id));
+    });
+
+    testWidgets('"atum": o preço pago fica no mesmo nó da linha', (
+      tester,
+    ) async {
+      await abrir(tester);
+      await pesquisar(tester, 'atum');
+      await tester.pumpAndSettle();
+
+      final no = tester.getSemantics(find.text('Atum Posta em Óleo'));
+      expect(no.label, contains('Promoção até 30/11'));
+      expect(no.label, contains(formatarPorMedida(1165, TipoMedida.g)));
+      expect(no.label, contains(formatarCent(99)));
+      expect(tester.getSemantics(find.text(formatarCent(99))).id, no.id);
+    });
   });
 }

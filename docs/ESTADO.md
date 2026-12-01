@@ -3,7 +3,7 @@
 *Atualizado em 2026-12-01. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Nenhuma em curso.** A Fase 21 ficou concluída a 2026-12-01; o próximo passo está em "Próximo".
+**Fase 22 · bloco A feito; a seguir a revisão (bloco B).**
 
 ## Feito
 - **Fase 21 · Leitura confortável:** concluída (portão confirmado pelo utilizador a 2026-12-01; [`planning/fase-21.md`](planning/fase-21.md); decisão 0022). Cartões e superfícies do tema claro em creme `#FDFBF5` (âmbar e verde das categorias escurecidos para manter os contrastes); ✓ na opção atual das pílulas do cabeçalho, contorno na compra aberta do Histórico largo e menu lateral a negrito; "Espaço do texto" nas Definições (Normal/Amplo: linhas a 1,5, +1,5 px entre letras e +3 px entre palavras), guardado no aparelho. Executada pelo Kilo Code (DeepSeek V4.1 Flash e GLM 5.3) e revista pelo Claude Opus, bloco a bloco.
