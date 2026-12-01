@@ -265,6 +265,56 @@ void main() {
     expect(find.byType(HistoricoPage), findsOneWidget);
   });
 
+  testWidgets('a 1000 px a compra aberta tem contorno e é selecionada', (
+    t,
+  ) async {
+    await abrir(t, _EstatisticasFalsas(() async => _compras), largura: 1000);
+    await t.tap(find.text(formatarCent(1500)));
+    await t.pumpAndSettle();
+
+    final esquema = construirTema(
+      Brightness.light,
+      fontesGoogle: false,
+    ).colorScheme;
+    final semAberta = t.widget<Semantics>(
+      find.ancestor(
+        of: find.text(formatarCent(1500)),
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.selected == true,
+        ),
+      ),
+    );
+    final materialAberto = semAberta.child! as Material;
+    expect(materialAberto.color, esquema.secondaryContainer);
+    final forma = materialAberto.shape! as RoundedRectangleBorder;
+    expect(forma.side.color, esquema.primary);
+    expect(forma.side.width, 2);
+
+    // A compra que não está aberta não é selecionada nem tem contorno.
+    expect(
+      find.ancestor(
+        of: find.text(formatarCent(4000)),
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.selected == true,
+        ),
+      ),
+      findsNothing,
+    );
+    final semFechada = t.widget<Semantics>(
+      find.ancestor(
+        of: find.text(formatarCent(4000)),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is Semantics &&
+              w.properties.selected == false &&
+              w.child is Material &&
+              (w.child! as Material).color == Colors.transparent,
+        ),
+      ),
+    );
+    expect((semFechada.child! as Material).shape, isNull);
+  });
+
   testWidgets('ecrã largo mas pouco espaço ao lado do menu: uma coluna', (
     t,
   ) async {

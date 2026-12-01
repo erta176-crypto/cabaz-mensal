@@ -71,6 +71,7 @@ void main() {
         'onSurface/fundo': (e.onSurface, c.fundo),
         'onSurfaceVariant/fundo': (e.onSurfaceVariant, c.fundo),
         'primary/fundo': (e.primary, c.fundo),
+        'tertiary/fundo': (e.tertiary, c.fundo),
         'error/fundo': (e.error, c.fundo),
         'ok/fundo': (c.ok, c.fundo),
       };
@@ -120,16 +121,30 @@ void main() {
     final c = tema.extension<CoresCabaz>()!;
     expect(e.primary, const Color(0xFF0B57D0));
     expect(e.primaryContainer, const Color(0xFFD3E3FD));
-    expect(e.tertiary, const Color(0xFFB06000));
+    expect(e.tertiary, const Color(0xFFA85C00));
     expect(e.error, const Color(0xFFC5221F));
-    expect(e.surface, const Color(0xFFFFFFFF));
+    expect(e.surface, const Color(0xFFFDFBF5));
     expect(c.gradienteInicio, const Color(0xFF0B57D0));
     expect(c.gradienteFim, const Color(0xFF1A6CE8));
     expect(c.ok, const Color(0xFF1E7E34));
     expect(c.fundo, const Color(0xFFF2F5FA));
     expect(c.anelOk, const Color(0xFF7CF0A6));
     expect(c.divisorSuave, const Color(0xFFEEF1F5));
-    expect(e.surfaceContainerLow, const Color(0xFFFFFFFF));
+    expect(e.surfaceContainerLow, const Color(0xFFFDFBF5));
+  });
+
+  test('sem branco puro nas superfícies do tema claro', () {
+    final tema = construirTema(Brightness.light, fontesGoogle: false);
+    final e = tema.colorScheme;
+    final c = tema.extension<CoresCabaz>()!;
+    for (final cor in [
+      e.surface,
+      e.surfaceContainerLowest,
+      e.surfaceContainerLow,
+      c.fundoFiltro,
+    ]) {
+      expect(cor, isNot(const Color(0xFFFFFFFF)));
+    }
   });
 
   testWidgets('CoresCabaz.of nos dois temas', (t) async {

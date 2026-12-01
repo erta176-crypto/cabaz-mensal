@@ -40,15 +40,41 @@ void main() {
     final escolhas = await abrir(t, 'l1');
     await t.tap(find.text('Supermercado A'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Todas as lojas').last);
+    await t.tap(
+      find.ancestor(
+        of: find.text('Todas as lojas'),
+        matching: find.byWidgetPredicate((w) => w is CheckedPopupMenuItem),
+      ),
+    );
     await t.pumpAndSettle();
     expect(escolhas, [null]);
 
     await t.tap(find.text('Supermercado A'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Supermercado A').last);
+    await t.tap(
+      find.ancestor(
+        of: find.text('Supermercado A'),
+        matching: find.byWidgetPredicate((w) => w is CheckedPopupMenuItem),
+      ),
+    );
     await t.pumpAndSettle();
     expect(escolhas, [null, 'l1']);
+  });
+
+  testWidgets('o menu marca a opção atual com ✓', (t) async {
+    await abrir(t, 'l1');
+    await t.tap(find.text('Supermercado A'));
+    await t.pumpAndSettle();
+    expect(find.byIcon(Icons.done), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.text('Supermercado A'),
+        matching: find.byWidgetPredicate(
+          (w) => w is CheckedPopupMenuItem && w.checked,
+        ),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('leitor de ecrã: "Rótulo: valor" como botão', (t) async {

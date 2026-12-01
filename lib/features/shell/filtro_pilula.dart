@@ -48,7 +48,11 @@ class _FiltroPilulaState<T> extends State<FiltroPilula<T>> {
         onSelected: (i) => widget.aoMudar(valores[i]),
         itemBuilder: (_) => [
           for (var i = 0; i < valores.length; i++)
-            PopupMenuItem(value: i, child: Text(widget.opcoes[valores[i]]!)),
+            CheckedPopupMenuItem(
+              value: i,
+              checked: i == valores.indexOf(widget.valor),
+              child: Text(widget.opcoes[valores[i]]!),
+            ),
         ],
         // Área de toque de 48 px à volta da pílula de 40.
         child: Padding(

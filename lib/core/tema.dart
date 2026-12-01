@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Paleta azul: cabeçalho em gradiente, fundo e cartões brancos, verde/âmbar/
-/// vermelho para os níveis (decisão 0011, que substitui a 0008).
+/// Paleta azul: cabeçalho em gradiente, fundo e cartões em creme suave, verde/
+/// âmbar/vermelho para os níveis (decisão 0011, que substitui a 0008; decisão
+/// 0022, que tira o branco puro dos cartões no tema claro).
 abstract final class Cores {
   // Claro.
   static const azul = Color(0xFF0B57D0);
@@ -11,14 +12,16 @@ abstract final class Cores {
   static const azulEscuro = Color(0xFF0846AB);
   static const azulClaro = Color(0xFFD3E3FD);
   static const azulSuave = Color(0xFFE8F0FE);
-  static const ambar = Color(0xFFB06000);
+  static const ambar = Color(0xFFA85C00);
   static const ambarClaro = Color(0xFFFEEFC3);
   static const textoAmbar = Color(0xFF6E3900);
   static const vermelho = Color(0xFFC5221F);
   static const vermelhoClaro = Color(0xFFFCE8E6);
   static const textoVermelho = Color(0xFF8C1D18);
   static const verde = Color(0xFF1E7E34);
-  static const fundo = Color(0xFFFFFFFF);
+
+  /// Creme suave dos cartões e superfícies do tema claro (decisão 0022).
+  static const fundo = Color(0xFFFDFBF5);
   static const texto = Color(0xFF1A1C1E);
   static const textoSecundario = Color(0xFF5F6368);
   static const contorno = Color(0xFFDDE3EA);
@@ -40,7 +43,7 @@ abstract final class Cores {
 
   // Categorias: fundo do quadrado e realce (barras, faixas).
   static const categoriaVerdeFundo = Color(0xFFE6F4EA);
-  static const categoriaVerde = Color(0xFF34A853);
+  static const categoriaVerde = Color(0xFF2E9C4B);
   static const categoriaAmbarFundo = Color(0xFFFDF1E1);
   static const categoriaVermelhoFundo = Color(0xFFFCE8E6);
   static const categoriaVermelho = Color(0xFFD6302A);
@@ -408,7 +411,7 @@ ThemeData construirTema(Brightness brilho, {bool fontesGoogle = true}) {
           color: s.contains(WidgetState.selected)
               ? esquema.onPrimaryContainer
               : esquema.onSurface,
-          fontWeight: s.contains(WidgetState.selected) ? FontWeight.w500 : null,
+          fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : null,
         ),
       ),
       iconTheme: WidgetStateProperty.resolveWith(

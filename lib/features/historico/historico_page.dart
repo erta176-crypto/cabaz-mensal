@@ -452,80 +452,92 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
     final nomeLoja = loja?.nome ?? 'Loja apagada';
     final local = localSemLoja(c.local, nomeLoja);
     final selecionada = largo && c.id == _selecionada;
-    return Material(
-      color: selecionada ? esquema.secondaryContainer : Colors.transparent,
-      child: InkWell(
-        onTap: () => _abrir(c, loja, largo),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 0, 10),
-          child: Row(
-            children: [
-              LogoLoja(
-                nome: nomeLoja,
-                cor: loja == null ? esquema.primary : corDaLoja(loja, esquema),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return Semantics(
+      selected: selecionada,
+      child: Material(
+        color: selecionada ? esquema.secondaryContainer : Colors.transparent,
+        shape: selecionada
+            ? RoundedRectangleBorder(
+                side: BorderSide(color: esquema.primary, width: 2),
+                borderRadius: BorderRadius.circular(8),
+              )
+            : null,
+        child: InkWell(
+          onTap: () => _abrir(c, loja, largo),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 0, 10),
+            child: Row(
+              children: [
+                LogoLoja(
+                  nome: nomeLoja,
+                  cor: loja == null
+                      ? esquema.primary
+                      : corDaLoja(loja, esquema),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        nomeLoja,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tema.textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        [
+                          _diaMes.format(c.data),
+                          ?local,
+                          '${c.nLinhas} art.',
+                        ].join(' · '),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: tema.textTheme.bodySmall?.copyWith(
+                          color: esquema.onSurfaceVariant,
+                        ),
+                      ),
+                      if (c.esperaTalao) const MarcaFaltaTalao(),
+                    ],
+                  ),
+                ),
+                if (c.rever)
+                  Tooltip(
+                    message: avisoRever,
+                    child: Icon(Icons.error_outline, color: esquema.error),
+                  ),
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      nomeLoja,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: tema.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      [
-                        _diaMes.format(c.data),
-                        ?local,
-                        '${c.nLinhas} art.',
-                      ].join(' · '),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: tema.textTheme.bodySmall?.copyWith(
-                        color: esquema.onSurfaceVariant,
-                      ),
-                    ),
-                    if (c.esperaTalao) const MarcaFaltaTalao(),
-                  ],
-                ),
-              ),
-              if (c.rever)
-                Tooltip(
-                  message: avisoRever,
-                  child: Icon(Icons.error_outline, color: esquema.error),
-                ),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    formatarCent(c.totalCent),
-                    style: tema.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      fontFeatures: _tabular,
-                    ),
-                  ),
-                  if (c.poupancaCent > 0)
-                    Text(
-                      '−${formatarCent(c.poupancaCent)}',
-                      semanticsLabel: 'poupou ${formatarCent(c.poupancaCent)}',
-                      style: tema.textTheme.labelSmall?.copyWith(
-                        color: CoresCabaz.of(context).ok,
-                        fontWeight: FontWeight.w600,
+                      formatarCent(c.totalCent),
+                      style: tema.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
                         fontFeatures: _tabular,
                       ),
                     ),
-                ],
-              ),
-              MenuTalao(
-                compra: c,
-                aoEscolher: (acao) => _executar(acao, c, loja),
-              ),
-            ],
+                    if (c.poupancaCent > 0)
+                      Text(
+                        '−${formatarCent(c.poupancaCent)}',
+                        semanticsLabel:
+                            'poupou ${formatarCent(c.poupancaCent)}',
+                        style: tema.textTheme.labelSmall?.copyWith(
+                          color: CoresCabaz.of(context).ok,
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: _tabular,
+                        ),
+                      ),
+                  ],
+                ),
+                MenuTalao(
+                  compra: c,
+                  aoEscolher: (acao) => _executar(acao, c, loja),
+                ),
+              ],
+            ),
           ),
         ),
       ),

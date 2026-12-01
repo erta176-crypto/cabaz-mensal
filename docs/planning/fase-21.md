@@ -85,7 +85,8 @@ Nenhum. A Fase 20 ficou concluída e publicada a 2026-12-01 (`17ad02e`).
 
 ## 3. Blocos
 
-### A · Cores e estado ativo [ ]
+### A · Cores e estado ativo [x] (2026-12-01)
+**Estado:** feito a 2026-12-01; ver `fase-21-A-report.md`. Revisto e aprovado pelo revisor no mesmo dia: format sem alterações, analyze sem problemas, 780 testes a passar e 1 saltado (já o estava). Ressalva menor: `Semantics(selected: false)` também nas linhas do ecrã estreito, onde nada é selecionável (ver no portão com o TalkBack). Falta B1.
 **Modelo executor:** DeepSeek V4.1 Flash 1017.
 
 **Ficheiros afetados**
