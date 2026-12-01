@@ -1,6 +1,6 @@
 # Fase 21 · Leitura confortável
 
-**Estado:** plano aprovado pelo utilizador a 2026-12-01, com a opção A em Q1, Q2 e Q3 (em baixo). Pedido do utilizador: uma app mais fácil de ler para quem tem dislexia, depois da Fase 20. Três partes:
+**Estado:** concluída (portão confirmado pelo utilizador a 2026-12-01). Plano aprovado pelo utilizador a 2026-12-01, com a opção A em Q1, Q2 e Q3 (em baixo). Pedido do utilizador: uma app mais fácil de ler para quem tem dislexia, depois da Fase 20. Três partes:
 1. cartões sem branco puro;
 2. estado ativo marcado por mais do que a cor (contorno ou ✓);
 3. opção de espaçamento do texto nas Definições.
@@ -206,7 +206,7 @@ Nenhum. A Fase 20 ficou concluída e publicada a 2026-12-01 (`17ad02e`).
 - Cumprir a secção "Segurança" do `AGENTS.md`: nada de `flutter run`, `flutter install` nem `flutter test` com `-d`; sem `git commit`, `push` nem `reset`.
 - Se algo no código não bater certo com a secção 0, PARAR, não improvisar e registar no relatório.
 
-### C · Portão [ ]
+### C · Portão [x] (2026-12-01; builds web e APK release sem erros, APK instalado com `adb install -r` com `pt.cabazmensal.app` instalado antes e depois; o utilizador confirmou o portão no telemóvel e na web)
 Do revisor e do utilizador; o executor não entra aqui.
 - O revisor revê o diff de cada bloco, volta a correr os três comandos, faz os builds web e APK release (`AGENTS.md`, "Portão da fase"), instala o APK com `adb install -r` (com `pt.cabazmensal.app` instalado antes e depois) e abre a web com `flutter run -d chrome --dart-define-from-file=env/local.json`.
 - O utilizador vê no telemóvel e na web, em claro e escuro, abaixo e acima de 800 px:
