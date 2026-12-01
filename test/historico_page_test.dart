@@ -265,6 +265,21 @@ void main() {
     expect(find.byType(HistoricoPage), findsOneWidget);
   });
 
+  testWidgets('ecrã estreito: as linhas não têm estado de seleção', (t) async {
+    await abrir(t, _EstatisticasFalsas(() async => _compras));
+    for (final valor in [1500, 4000]) {
+      final sem = t.widget<Semantics>(
+        find.ancestor(
+          of: find.text(formatarCent(valor)),
+          matching: find.byWidgetPredicate(
+            (w) => w is Semantics && w.child is Material,
+          ),
+        ),
+      );
+      expect(sem.properties.selected, isNull, reason: '$valor');
+    }
+  });
+
   testWidgets('a 1000 px a compra aberta tem contorno e é selecionada', (
     t,
   ) async {

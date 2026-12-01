@@ -453,7 +453,9 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
     final local = localSemLoja(c.local, nomeLoja);
     final selecionada = largo && c.id == _selecionada;
     return Semantics(
-      selected: selecionada,
+      // No ecrã estreito nada fica selecionado: sem estado, para o leitor de
+      // ecrã não dizer "não selecionado" em cada compra.
+      selected: largo ? selecionada : null,
       child: Material(
         color: selecionada ? esquema.secondaryContainer : Colors.transparent,
         shape: selecionada
