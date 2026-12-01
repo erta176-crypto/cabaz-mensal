@@ -1,6 +1,6 @@
 # Fase 23 · Três correções pequenas do `notas.md`
 
-**Estado:** plano aprovado pelo utilizador a 2026-12-01. Falta o bloco A (executor) e o B (revisão e portão). O utilizador escolheu três pontos do `notas.md`:
+**Estado:** concluída (portão confirmado pelo utilizador a 2026-12-01). Plano aprovado pelo utilizador a 2026-12-01. O utilizador escolheu três pontos do `notas.md`:
 - o gráfico do preço que perde um dia na mudança para a hora de verão;
 - o emoji da categoria "Laticínios";
 - a mensagem do PDF sem texto.
@@ -58,7 +58,7 @@ Nenhum. A Fase 22 ficou concluída a 2026-12-01 (`461b8d5`).
 ## 3. Blocos
 
 ### A · As três correções, cada uma com o seu teste [x] (2026-12-01)
-**Estado:** feito a 2026-12-01; ver `fase-23-A-report.md`. Falta a revisão e o portão (bloco B).
+**Estado:** feito a 2026-12-01; ver `fase-23-A-report.md`. Revisto e no commit `29985a0`.
 **Tarefas**
 1. **T1.** Ler o `AGENTS.md` (Segurança, Código e Comandos de validação), este plano por completo e depois os ficheiros da secção 0, nas linhas indicadas. Antes de qualquer grep, usar o graphify (`graphify explain "GraficoPreco"`, `graphify explain "emojiCategoria"` e `graphify explain "lerPdfs"`).
 2. **T2 · Primeiro os testes, a falhar.** Escrever os 3 testes do T3 a T5 **antes** de mudar `lib/`. Correr `flutter test test/graficos_test.dart test/importar_ficheiros_test.dart test/taloes/ler_pdfs_test.dart --reporter compact` e colar a falha no relatório. Os 3 testes novos têm de falhar. Se algum passar já, PARAR e registar.
@@ -118,7 +118,7 @@ Nenhum. A Fase 22 ficou concluída a 2026-12-01 (`461b8d5`).
 6. `dart format`, `flutter analyze` (sem avisos) e `flutter test` passam (secção 4).
 7. Este plano, o `ESTADO.md` e o `notas.md` estão atualizados (T6).
 
-### B · Revisão e portão [ ]
+### B · Revisão e portão [x] (2026-12-01; diff revisto, format, analyze e 794 testes a passar e 1 saltado; sem as correções, os 3 testes novos falharam; builds web e APK release feitos; o utilizador confirmou o portão)
 Do revisor e do utilizador; o executor não entra aqui.
 - O revisor revê o diff e volta a correr os três comandos da secção 4.
 - O revisor faz o build web e o build do APK release (comandos do portão no `AGENTS.md`).

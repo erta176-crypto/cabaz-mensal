@@ -3,9 +3,10 @@
 *Atualizado em 2026-12-01. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Fase 23 · bloco A feito; a seguir a revisão (bloco B).**
+**Nenhuma em curso.** A Fase 23 ficou concluída a 2026-12-01; o próximo passo está em "Próximo".
 
 ## Feito
+- **Fase 23 · Três correções pequenas do `notas.md`:** concluída (portão confirmado pelo utilizador a 2026-12-01; [`planning/fase-23.md`](planning/fase-23.md)). O gráfico do preço conta os dias em UTC (já não perde um dia na mudança para a hora de verão); "Laticínios" passa a ter 🥛 na lista em texto e nos cartões de categoria; um PDF só com imagem mostra "PDF sem texto (é uma imagem digitalizada)". Cada correção com um teste que falhava antes. Executada pelo DeepSeek V4.1 Flash e revista pelo Claude Opus.
 - **Fase 22 · Comparar: uma linha, um nó para o TalkBack:** concluída (fecho confirmado pelo utilizador a 2026-12-01; [`planning/fase-22.md`](planning/fase-22.md)). Fecha o ponto do portão do P2: cada linha do Comparar já era um só nó de semântica, por isso o `MergeSemantics` não era preciso. Ficou só um teste que o guarda (nome, subtítulo e preços no mesmo nó; só as minhas linhas têm a ação de tocar). Sem mudanças na app. Executada pelo DeepSeek V4.1 Flash e revista pelo Claude Opus.
 - **Fase 21 · Leitura confortável:** concluída (portão confirmado pelo utilizador a 2026-12-01; [`planning/fase-21.md`](planning/fase-21.md); decisão 0022). Cartões e superfícies do tema claro em creme `#FDFBF5` (âmbar e verde das categorias escurecidos para manter os contrastes); ✓ na opção atual das pílulas do cabeçalho, contorno na compra aberta do Histórico largo e menu lateral a negrito; "Espaço do texto" nas Definições (Normal/Amplo: linhas a 1,5, +1,5 px entre letras e +3 px entre palavras), guardado no aparelho. Executada pelo Kilo Code (DeepSeek V4.1 Flash e GLM 5.3) e revista pelo Claude Opus, bloco a bloco.
 - **Fase 20 · "Gasto por mês" em lista legível:** concluída (portão confirmado pelo utilizador a 2026-12-01; [`planning/fase-20.md`](planning/fase-20.md); decisão 0021). O gráfico de barras do Painel passou a lista de meses: o mais recente em cima, mês por extenso, valor à direita, barra horizontal, 12 meses com botão "Ver os N meses", um nó de semântica por linha. Executada pelo DeepSeek V4.1 Flash e revista pelo Claude Opus.
