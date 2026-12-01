@@ -151,26 +151,101 @@ void main() {
     expect(corDeHex(null), isNull);
   });
 
-  testWidgets('GraficoMeses: BarChart e Semantics com os 3 valores', (t) async {
-    await _mostrar(
+  group('GraficoMeses', () {
+    final tres = [
+      TotalMes(DateTime(2026, 8), 1000, 1),
+      TotalMes(DateTime(2026, 9), 0, 0),
+      TotalMes(DateTime(2026, 10), 12345, 3),
+    ];
+
+    testWidgets('lista do mais recente para o mais antigo, sem BarChart', (
       t,
-      GraficoMeses(
-        meses: [
-          TotalMes(DateTime(2026, 8), 1000, 1),
-          TotalMes(DateTime(2026, 9), 0, 0),
-          TotalMes(DateTime(2026, 10), 12345, 3),
-        ],
-      ),
-    );
-    expect(find.byType(BarChart), findsOneWidget);
-    expect(
-      find.bySemanticsLabel(
-        'Gasto por mês. agosto 2026: ${formatarCent(1000)}; '
-        'setembro 2026: ${formatarCent(0)}; '
-        'outubro 2026: ${formatarCent(12345)}',
-      ),
-      findsOneWidget,
-    );
+    ) async {
+      await _mostrar(t, GraficoMeses(meses: tres));
+      expect(
+        t.getTopLeft(find.text('outubro 2026')).dy,
+        lessThan(t.getTopLeft(find.text('agosto 2026')).dy),
+      );
+      expect(find.text(formatarCent(12345)), findsOneWidget);
+      expect(find.text(formatarCent(0)), findsOneWidget);
+      expect(find.text(formatarCent(1000)), findsOneWidget);
+      expect(find.byType(BarChart), findsNothing);
+      expect(find.textContaining('Ver os'), findsNothing);
+    });
+
+    testWidgets('cada linha é um nó de semântica com mês e valor', (t) async {
+      await _mostrar(t, GraficoMeses(meses: tres));
+      expect(
+        find.bySemanticsLabel('outubro 2026: ${formatarCent(12345)}'),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel('setembro 2026: ${formatarCent(0)}'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('mais de 12 meses: mostra 12 e o botão alterna', (t) async {
+      // 14 meses seguidos: janeiro de 2025 a fevereiro de 2026.
+      final catorze = [
+        for (var i = 0; i < 14; i++)
+          TotalMes(DateTime(2025, 1 + i), 100 * (i + 1), 1),
+      ];
+      t.view.physicalSize = const Size(800, 1400);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await _mostrar(t, GraficoMeses(meses: catorze));
+
+      expect(find.text('fevereiro 2026'), findsOneWidget);
+      expect(find.text('março 2025'), findsOneWidget);
+      expect(find.text('fevereiro 2025'), findsNothing);
+      expect(find.text('janeiro 2025'), findsNothing);
+      expect(find.text('Ver os 14 meses'), findsOneWidget);
+
+      await t.tap(find.text('Ver os 14 meses'));
+      await t.pumpAndSettle();
+      expect(find.text('janeiro 2025'), findsOneWidget);
+      expect(find.text('Ver só os últimos 12'), findsOneWidget);
+
+      await t.tap(find.text('Ver só os últimos 12'));
+      await t.pumpAndSettle();
+      expect(find.text('janeiro 2025'), findsNothing);
+    });
+
+    testWidgets('exatamente 12 meses: sem botão', (t) async {
+      final doze = [
+        for (var i = 0; i < 12; i++)
+          TotalMes(DateTime(2025, 1 + i), 100 * (i + 1), 1),
+      ];
+      await _mostrar(t, GraficoMeses(meses: doze));
+      expect(find.textContaining('Ver os'), findsNothing);
+      expect(find.byType(TextButton), findsNothing);
+    });
+
+    testWidgets('letra grande num ecrã estreito não rebenta', (t) async {
+      t.view.physicalSize = const Size(320, 900);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        MaterialApp(
+          theme: construirTema(Brightness.light, fontesGoogle: false),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: SingleChildScrollView(child: GraficoMeses(meses: tres)),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+
+      expect(t.takeException(), isNull);
+      final valor = t.widget<Text>(find.text(formatarCent(12345)));
+      expect(valor.maxLines, isNull);
+      expect(valor.overflow, isNull);
+    });
   });
 
   group('GraficoPreco', () {

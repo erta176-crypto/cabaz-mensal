@@ -60,7 +60,8 @@ Nenhum. O P2 ficou concluído e publicado a 2026-12-01 (`add1f7a`).
 
 ## 3. Blocos
 
-### A · Lista dos meses [ ]
+### A · Lista dos meses [x] (2026-12-01)
+**Estado:** feito a 2026-12-01; ver `fase-20-A-report.md`. Revisto e aprovado pelo revisor no mesmo dia: format sem alterações, analyze sem problemas, 775 testes a passar e 1 saltado (já o estava). O desvio do T3 está certo (dos 14 meses, os 12 mais recentes vão de março de 2025 a fevereiro de 2026; o plano dizia fevereiro de 2025 por engano). Falta o portão (bloco B).
 **Tarefas**
 1. **T1.** Ler o `AGENTS.md` (Segurança, Código e UI/UX), este plano por completo e depois os ficheiros da secção 0, nas linhas indicadas. Antes de qualquer grep, usar o graphify (`graphify explain "GraficoMeses"`, `graphify explain "LinhasCategoria"`).
 2. **T2.** Reescrever o `GraficoMeses` em `lib/features/estatisticas/grafico_meses.dart`:

@@ -3,7 +3,7 @@
 *Atualizado em 2026-12-01. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Fase 20 · "Gasto por mês" em lista legível:** plano aprovado a 2026-12-01 ([`planning/fase-20.md`](planning/fase-20.md); opção B, pedido por causa da dislexia). A seguir: o bloco A, no Kilo Code com o DeepSeek V4.1 Flash 1017; depois o portão (bloco B).
+**Fase 20 · "Gasto por mês" em lista legível:** bloco A feito e revisto a 2026-12-01 ([`planning/fase-20.md`](planning/fase-20.md); decisão 0021). A seguir: o portão (bloco B), do revisor e do utilizador.
 
 ## Feito
 - **Comparação de preços · P2 · Ecrã Comparar:** concluído (portão confirmado pelo utilizador a 2026-12-01; [`comparacao-precos/P2-ecra-comparar.md`](comparacao-precos/P2-ecra-comparar.md); decisão 0020). "Comparar preços" no menu lateral: pesquisa por nome sobre os meus últimos registos e os preços online do Pingo Doce (RPC `produtos_online_atuais`), secções por kg/litro/unidade, "Mais barata" e "+N %", preços antigos a cinzento e sem contar, promoção no subtítulo, aviso sem rede; o leitor do Pingo Doce passou a ler "N X preço" (béchamel corrigido no servidor). Executado pelo Kilo Code (DeepSeek V4.1 Flash e GLM 5.3) e revisto pelo Claude Opus, bloco a bloco.
