@@ -426,8 +426,8 @@ class _ImportarExportarPageState extends ConsumerState<ImportarExportarPage> {
       setState(() => _versaoResumo++);
       try {
         await ref.read(syncRepositoryProvider).recarregarTudo();
-        // Depois de recarregar (que limpa a cache): os artigos já existem no
-        // servidor e os aliases vão pela fila, como as outras escritas.
+        // Depois de recarregar: os artigos já existem no servidor e os
+        // aliases vão pela fila, como as outras escritas.
         final artigos = ref.read(artigosRepositoryProvider);
         for (final a in aliases) {
           await artigos.guardarAlias(a.lojaId, a.texto, a.artigoId);

@@ -3,7 +3,7 @@
 *Atualizado em 2026-12-01. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Fase 25 · Recarregar tudo sem esvaziar a cache** ([`planning/fase-25.md`](planning/fase-25.md)): plano aprovado a 2026-12-01; a seguir o bloco A.
+**Fase 25 · Recarregar tudo sem esvaziar a cache** ([`planning/fase-25.md`](planning/fase-25.md)): bloco A feito (o `recarregarTudo` só limpa os cursores; a cache fica visível sem rede; "Apagar todos os dados" continua a limpá-la); a seguir a revisão (bloco B).
 
 ## Feito
 - **Fase 24 · O orçamento entra na cópia JSON:** concluída (portão confirmado pelo utilizador a 2026-12-01; [`planning/fase-24.md`](planning/fase-24.md)). A cópia JSON passa a levar os orçamentos (lista opcional `orcamentos`, sem id; continua na versão 2) e restaurá-la repõe-nos com o id recalculado para quem importa (`idOrcamento`). Migração `fase24_orcamentos_copia` (`importar_seed` grava e conta os orçamentos) aplicada e verificada no servidor; advisors sem avisos novos. Executada pelo Kilo Code (DeepSeek V4.1 Flash e GLM 5.3) e revista pelo Claude Opus, bloco a bloco.

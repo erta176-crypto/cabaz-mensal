@@ -278,9 +278,13 @@ class Sincronizador {
     await sincronizar();
   }
 
-  /// Volta a puxar tudo (ex.: depois de importar no servidor).
+  /// Volta a puxar tudo (ex.: depois de importar no servidor). Só limpa os
+  /// cursores: a cache fica visível até as linhas novas chegarem, mesmo que
+  /// a rede caia a meio.
   Future<void> recarregarTudo() async {
-    await base.limparCache();
+    for (final tabela in tabelasSync) {
+      await base.gravarEstado('cursor:$tabela', null);
+    }
     await sincronizar();
   }
 

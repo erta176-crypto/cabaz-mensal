@@ -54,7 +54,12 @@ class LocalSyncRepository implements SyncRepository {
 
   @override
   Future<void> recarregarTudo({bool descartarPendentes = false}) async {
-    if (descartarPendentes) await _base.delete(_base.pendentes).go();
+    if (descartarPendentes) {
+      // A fila foi descartada: as linhas que ela criou na cache nunca
+      // chegaram ao servidor e têm de sair, mesmo sem rede.
+      await _base.delete(_base.pendentes).go();
+      await _base.limparCache();
+    }
     await _sincronizador?.recarregarTudo();
   }
 

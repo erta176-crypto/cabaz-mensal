@@ -1,4 +1,5 @@
 import 'package:cabaz_mensal/data/sync/servidor.dart';
+import 'package:cabaz_mensal/data/sync/sync_repository.dart';
 import 'package:cabaz_mensal/domain/compra.dart';
 import 'package:cabaz_mensal/domain/modelos.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -439,5 +440,74 @@ void main() {
     await telemovel.sincronizar();
     await pc.sincronizar();
     expect((await pc.preferencias.observar().first).lojaId, lidl);
+  });
+
+  group('recarregar tudo', () {
+    Future<Iterable<String>> nomes() async =>
+        (await telemovel.artigos.observarArtigos().first).map((a) => a.nome);
+
+    Future<void> prepararAntigo() async {
+      servidor.avancar(const Duration(hours: 1));
+      await telemovel.sincronizar();
+      servidor.t('artigos').add({
+        'id': 'artigo-antigo',
+        'nome': 'Antigo',
+        'categoria_id': null,
+        'unidade': 'un',
+        'ativo': true,
+        'apagado_em': null,
+        'atualizado_em': servidor
+            .tique()
+            .subtract(const Duration(minutes: 30))
+            .toIso8601String(),
+      });
+    }
+
+    test('sem rede, recarregar tudo não esvazia a cache', () async {
+      servidor.online = false;
+      await telemovel.sync.recarregarTudo();
+      expect(await telemovel.artigos.observarArtigos().first, hasLength(2));
+      expect(await itens(telemovel), hasLength(1));
+      expect(await telemovel.lojas.observarLojas().first, hasLength(1));
+    });
+
+    test('recarregar tudo volta a puxar linhas antigas', () async {
+      await prepararAntigo();
+      await telemovel.sincronizar();
+      expect(await nomes(), isNot(contains('Antigo')));
+      await telemovel.sync.recarregarTudo();
+      expect(
+        await nomes(),
+        allOf(contains('Antigo'), contains('Banana'), contains('Leite')),
+      );
+    });
+
+    test('depois de recarregar sem rede, a volta seguinte puxa tudo', () async {
+      await prepararAntigo();
+      servidor.online = false;
+      await telemovel.sync.recarregarTudo();
+      servidor.online = true;
+      await telemovel.sincronizar();
+      expect(
+        await nomes(),
+        allOf(contains('Antigo'), contains('Banana'), contains('Leite')),
+      );
+    });
+
+    test(
+      'Apagar tudo: descartar a fila limpa a cache, mesmo sem rede',
+      () async {
+        await telemovel.lista.incluir(lojaId: lidl, artigoId: banana);
+        servidor.online = false;
+        await LocalSyncRepository(
+          telemovel.base,
+          telemovel.sync,
+        ).recarregarTudo(descartarPendentes: true);
+        expect(await telemovel.artigos.observarArtigos().first, isEmpty);
+        expect(await itens(telemovel), isEmpty);
+        expect(await telemovel.lojas.observarLojas().first, isEmpty);
+        expect(await telemovel.base.pendentesPorEnviar(), isEmpty);
+      },
+    );
   });
 }
