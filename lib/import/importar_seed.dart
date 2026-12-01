@@ -2,7 +2,8 @@
 ///
 /// 1. [SeedFicheiro.lerTexto] valida o ficheiro.
 /// 2. [montarPayload] converte-o no JSON enviado à RPC importar_seed:
-///    UUIDs novos, chaves estrangeiras resolvidas, pesos em gramas, preço
+///    UUIDs novos, chaves estrangeiras resolvidas, ids dos orçamentos
+///    recalculados para o utilizador (idOrcamento), pesos em gramas, preço
 ///    unitário, poupança e marca "rever".
 /// 3. A RPC insere tudo numa só transação (tudo-ou-nada).
 /// 4. [verificarControlo] compara o resultado com os totais do ficheiro.
@@ -14,6 +15,7 @@ import '../data/repositorios.dart';
 import '../domain/dinheiro.dart';
 import '../domain/medida.dart';
 import '../domain/modelos.dart';
+import '../domain/orcamento.dart';
 import 'seed_modelo.dart';
 
 class PayloadImportacao {
@@ -26,6 +28,7 @@ class PayloadImportacao {
     required this.linhas,
     required this.registosPreco,
     required this.itensLista,
+    required this.orcamentos,
   });
 
   final List<Loja> lojas;
@@ -36,6 +39,7 @@ class PayloadImportacao {
   final List<LinhaCompra> linhas;
   final List<RegistoPreco> registosPreco;
   final List<ItemLista> itensLista;
+  final List<Orcamento> orcamentos;
 
   int get comprasRever => compras.where((c) => c.rever).length;
   int get totalCent => compras.fold(0, (s, c) => s + c.totalCent);
@@ -52,12 +56,20 @@ class PayloadImportacao {
     'linhas_compra': [for (final x in linhas) x.toMap()],
     'registos_preco': [for (final x in registosPreco) x.toMap()],
     'itens_lista': [for (final x in itensLista) x.toMap()],
+    'orcamentos': [for (final x in orcamentos) x.toMap()],
   };
 }
 
 /// Converte o ficheiro validado no payload da RPC. [novoId] permite ids
 /// previsíveis nos testes.
-PayloadImportacao montarPayload(SeedFicheiro f, {String Function()? novoId}) {
+PayloadImportacao montarPayload(
+  SeedFicheiro f, {
+  String Function()? novoId,
+  String? utilizadorId,
+}) {
+  if (f.orcamentos.isNotEmpty && utilizadorId == null) {
+    throw StateError('Sem utilizador: não é possível importar os orçamentos.');
+  }
   final gerar = novoId ?? const Uuid().v4;
   final idLoja = {for (final l in f.lojas) l.id: gerar()};
   final idCategoria = {for (final c in f.categorias) c.id: gerar()};
@@ -208,6 +220,23 @@ PayloadImportacao montarPayload(SeedFicheiro f, {String Function()? novoId}) {
       ),
   ];
 
+  // O id é determinístico (idOrcamento): tem de ser o do utilizador que
+  // importa e da categoria nova, para o upsert da app bater certo.
+  final orcamentos = <Orcamento>[];
+  for (final o in f.orcamentos) {
+    final categoriaId = o.categoriaId == null
+        ? null
+        : idCategoria[o.categoriaId]!;
+    orcamentos.add(
+      Orcamento(
+        id: idOrcamento(utilizadorId!, o.mes, categoriaId),
+        mes: DateTime(o.mes.year, o.mes.month),
+        categoriaId: categoriaId,
+        valorCent: o.valorCent,
+      ),
+    );
+  }
+
   return PayloadImportacao(
     lojas: lojas,
     categorias: categorias,
@@ -217,6 +246,7 @@ PayloadImportacao montarPayload(SeedFicheiro f, {String Function()? novoId}) {
     linhas: linhas,
     registosPreco: registos,
     itensLista: itens,
+    orcamentos: orcamentos,
   );
 }
 
@@ -314,16 +344,21 @@ List<VerificacaoLoja> verificarControlo(
 /// Orquestra a importação. Recebe os repositórios para poder ser testada
 /// com versões em memória.
 class ImportadorSeed {
-  ImportadorSeed({required this.dados, this.novoId});
+  ImportadorSeed({required this.dados, this.utilizadorId, this.novoId});
 
   final DadosRepository dados;
+  final String? utilizadorId;
   final String Function()? novoId;
 
   Future<ResultadoImportacao> importar(
     SeedFicheiro ficheiro, {
     required bool substituir,
   }) async {
-    final payload = montarPayload(ficheiro, novoId: novoId);
+    final payload = montarPayload(
+      ficheiro,
+      novoId: novoId,
+      utilizadorId: utilizadorId,
+    );
     final contagens = await dados.importar(
       payload.toJson(),
       substituir: substituir,

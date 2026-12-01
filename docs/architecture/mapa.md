@@ -30,7 +30,7 @@
 
 ## `lib/import/`: importação sem interface, testável
 - `taloes/`: `texto_pdf.dart` (`textoDoPdf`, com o `pdfrx`), `talao.dart` (`TalaoLido`, `LinhaTalao`), `pingo_doce.dart`, `lidl.dart`, `leclerc.dart`, `mercadona.dart`, `intermarche.dart` (leitores; o do Intermarché lê o papel por fotografia; o do Mercadona lê o texto do OCR e a fatura simplificada em PDF, e escolhe o total que bate com a soma), `ler_talao.dart` (`lerTalao`: reconhece a loja) e `importar_taloes.dart` (`analisarTaloes` = `lerTaloes` + `analisarLidos`: estado de cada talão e artigo de cada linha; `analisarLidos` volta a analisar o lote depois das correções da pré-visualização; `loteDosTaloes`: lote para a `importar_lote` e aliases a gravar; `repartirDesconto`), `seccoes.dart` (secção do talão → categoria sugerida). Fotografias (Fase 7): `linhas_ocr.dart` (`CaixaOcr`, `linhasDasCaixas`: caixas do OCR → uma linha por artigo; `normalizarOcr`; `Faixa`, `faixasDa`, `caixasDaFaixa`), `ler_fotos.dart` (`lerFotos`: imagem inteira e, se não bater, em faixas; OCR injetável) e `texto_foto.dart` (ML Kit no aparelho; `ocrDoAparelho`). Testes com talões fictícios em `test/fixtures/taloes/`; `test/taloes/taloes_reais_test.dart` verifica os reais de `dados-privados/` (saltado sem a pasta).
-- Cópia completa JSON (formato v2 do `cabaz-seed.json`): `seed_modelo.dart`, `importar_seed.dart`, `exportar.dart`.
+- Cópia completa JSON (formato v2 do `cabaz-seed.json`): `seed_modelo.dart`, `importar_seed.dart`, `exportar.dart`. Com os orçamentos (lista opcional `orcamentos`; o id é recalculado na importação).
 - Ficheiros CSV e XLSX:
   - `tabela_lida.dart`: leitura;
   - `valores.dart`: datas e quantidades;
@@ -72,6 +72,7 @@
 - `fase18_embalagem`: `registos_preco.texto` (preenchido nos antigos a partir das linhas) e `artigos.embalagens`; `importar_seed` grava os dois e `importar_lote` grava o `texto` sem tocar em `embalagens`.
 - `fase19_sugestao_lista`: RPC `sugestao_lista` (só leitura, `security invoker`; média por artigo na janela dos dias 20 a 27 dos últimos 4 meses e loja sugerida; decisão 0019).
 - `p2_produtos_online_atuais`: RPC `produtos_online_atuais` (só leitura, `security invoker`; os preços online com `desatualizado` calculado no servidor; decisão 0020).
+- `fase24_orcamentos_copia`: `importar_seed` grava e conta os orçamentos (`payload -> 'orcamentos'`, opcional).
 
 ## `supabase/functions/`
 - `precos-pingo-doce/`: Edge Function (Deno, sem pacotes) que lê as páginas de produto dos seguidos e grava em `produtos_online`, com os limites da decisão 0015. `ler.ts` (funções puras: ler a página, URL permitido, escolher os mais antigos, recusar antes de 12 h), `index.ts` (pedidos e `upsert` pelo REST com a chave secreta) e `ler_test.ts` (`deno test`).

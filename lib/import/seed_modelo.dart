@@ -8,6 +8,7 @@ import 'dart:convert';
 
 import '../domain/ean.dart';
 import '../domain/medida.dart';
+import '../domain/modelos.dart';
 
 class SeedLoja {
   const SeedLoja({
@@ -135,6 +136,17 @@ class SeedPreco {
   final String origem;
 }
 
+class SeedOrcamento {
+  const SeedOrcamento({
+    required this.mes,
+    required this.categoriaId,
+    required this.valorCent,
+  });
+  final DateTime mes; // dia 1 do mês
+  final String? categoriaId; // null = total do mês
+  final int valorCent;
+}
+
 /// Totais de controlo que o ficheiro traz para verificar a importação.
 class SeedControlo {
   const SeedControlo({
@@ -164,6 +176,7 @@ class SeedFicheiro {
     required this.linhas,
     required this.listas,
     required this.precos,
+    required this.orcamentos,
     required this.controlo,
   });
 
@@ -178,6 +191,7 @@ class SeedFicheiro {
   final List<SeedLinha> linhas;
   final List<SeedItemLista> listas;
   final List<SeedPreco> precos;
+  final List<SeedOrcamento> orcamentos;
   final SeedControlo? controlo;
 
   /// Lê e valida o texto JSON. Lança [SeedInvalido] com todos os problemas
@@ -317,6 +331,21 @@ class _Leitor {
         origem: origem,
       );
     }, obrigatoria: false);
+    final orcamentos = _lista('orcamentos', (m, onde) {
+      final mes = _data(m, 'mes', onde);
+      if (mes.day != 1) {
+        _erro('$onde: "mes" tem de ser o dia 1 (AAAA-MM-01).');
+      }
+      final valorCent = _inteiro(m, 'valor_cent', onde);
+      if (valorCent != null && valorCent < 0) {
+        _erro('$onde: "valor_cent" não pode ser negativo.');
+      }
+      return SeedOrcamento(
+        mes: mes,
+        categoriaId: _id(m, 'categoria_id', onde, opcional: true),
+        valorCent: valorCent ?? 0,
+      );
+    }, obrigatoria: false);
 
     final ficheiro = SeedFicheiro(
       versao: versao is int ? versao : 0,
@@ -330,6 +359,7 @@ class _Leitor {
       linhas: linhas,
       listas: listas,
       precos: precos,
+      orcamentos: orcamentos,
       controlo: _controlo(),
     );
     _validarReferencias(ficheiro);
@@ -497,6 +527,15 @@ class _Leitor {
     for (final p in f.precos) {
       ref(lojas, p.lojaId, 'Preço');
       ref(artigos, p.artigoId, 'Preço');
+    }
+    final orcamentosVistos = <String>{};
+    for (final o in f.orcamentos) {
+      final dia = dataIso(o.mes);
+      final mes = dia.substring(0, 7);
+      ref(categorias, o.categoriaId, 'Orçamento de $mes');
+      if (!orcamentosVistos.add('$dia|${o.categoriaId ?? 'total'}')) {
+        _erro('Orçamento repetido: $mes (${o.categoriaId ?? 'total'}).');
+      }
     }
   }
 

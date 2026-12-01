@@ -699,8 +699,10 @@ class _ImportarExportarPageState extends ConsumerState<ImportarExportarPage> {
             'A importar ${seed.compras.length} compras e '
             '${seed.artigos.length} artigos…',
       );
-      final resultado = await ImportadorSeed(dados: dados)
-          .importar(seed, substituir: substituir);
+      final resultado = await ImportadorSeed(
+        dados: dados,
+        utilizadorId: ref.read(utilizadorIdProvider),
+      ).importar(seed, substituir: substituir);
       if (!mounted) return;
       setState(() {
         _resultado = resultado;

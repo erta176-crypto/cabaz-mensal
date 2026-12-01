@@ -134,7 +134,8 @@ Nenhum. A Fase 23 ficou concluída a 2026-12-01 (`1f04a8f`).
 4. `git diff --stat` só mostra os ficheiros do bloco A (secção 2).
 5. `dart format`, `flutter analyze` (sem avisos) e `flutter test` passam (secção 4).
 
-### B · Restaurar a cópia repõe os orçamentos [ ]
+### B · Restaurar a cópia repõe os orçamentos [x] (2026-12-01)
+**Estado:** feito a 2026-12-01; ver `fase-24-B-report.md`. Falta a revisão, a migração e o portão (bloco C).
 **Modelo executor:** GLM 5.3. Tem uma migração (RPC `importar_seed`) e liga leitura, payload e página.
 
 **Pré-requisito:** bloco A feito e no commit.
