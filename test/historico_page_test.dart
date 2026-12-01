@@ -141,12 +141,31 @@ void main() {
     double menu = 0,
     _Dados? dados,
     double letra = 1,
+    bool amplo = false,
   }) async {
     t.view.physicalSize = Size(largura, altura);
     t.view.devicePixelRatio = 1;
     t.platformDispatcher.textScaleFactorTestValue = letra;
     addTearDown(t.view.reset);
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    final ecra = Row(
+      children: [
+        SizedBox(width: menu),
+        const Expanded(child: HistoricoPage()),
+      ],
+    );
+    // [menu] simula o menu fixo do ecrã largo, ao lado da página.
+    final home = amplo
+        ? Builder(
+            builder: (context) => MediaQuery.applyTextStyleOverrides(
+              lineHeightScaleFactorOverride: 1.5,
+              letterSpacingOverride: 1.5,
+              wordSpacingOverride: 3,
+              paragraphSpacingOverride: null,
+              child: ecra,
+            ),
+          )
+        : ecra;
     await t.pumpWidget(
       ProviderScope(
         overrides: [
@@ -158,13 +177,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: construirTema(Brightness.light, fontesGoogle: false),
-          // [menu] simula o menu fixo do ecrã largo, ao lado da página.
-          home: Row(
-            children: [
-              SizedBox(width: menu),
-              const Expanded(child: HistoricoPage()),
-            ],
-          ),
+          home: home,
         ),
       ),
     );
@@ -407,6 +420,17 @@ void main() {
       final total = t.getBottomLeft(subtitulo).dy - t.getTopLeft(titulo).dy;
       // O subtítulo tem letra mais pequena: 3 linhas do título é o limite.
       expect(total, lessThanOrEqualTo(linha * 3 + 1));
+    });
+
+    testWidgets('com Amplo a 360 px e letra 1,3: sem transbordos', (t) async {
+      await abrir(
+        t,
+        _EstatisticasFalsas(() async => compras),
+        largura: 360,
+        letra: 1.3,
+        amplo: true,
+      );
+      expect(t.takeException(), isNull);
     });
   });
 

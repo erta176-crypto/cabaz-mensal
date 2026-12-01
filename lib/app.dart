@@ -7,6 +7,7 @@ import 'core/tema.dart';
 import 'data/providers.dart';
 import 'domain/preferencias.dart';
 import 'features/bloqueio/camada_bloqueio.dart';
+import 'features/shell/tema_controlos.dart';
 
 class CabazMensalApp extends ConsumerWidget {
   const CabazMensalApp({super.key});
@@ -27,8 +28,10 @@ class CabazMensalApp extends ConsumerWidget {
       supportedLocales: const [Locale('pt', 'PT')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: ref.watch(routerProvider),
-      // Por cima de todas as rotas (Fase 8).
-      builder: (_, filho) => CamadaBloqueio(child: filho!),
+      // Por cima de todas as rotas (Fase 8). O espaço do texto fica por fora
+      // da camada de bloqueio, para valer também no ecrã de bloqueio.
+      builder: (_, filho) =>
+          EspacoDoTexto(child: CamadaBloqueio(child: filho!)),
     );
   }
 }

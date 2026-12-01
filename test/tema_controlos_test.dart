@@ -82,4 +82,59 @@ void main() {
     expect(brilho(t), Brightness.dark);
     expect(await base.lerEstado('tema'), 'escuro');
   });
+
+  testWidgets('menu Espaço do texto: escolher Amplo muda o provider', (
+    t,
+  ) async {
+    await abrir(t, const SizedBox(width: 300, child: MenuEspacamento()));
+    expect(find.text('Normal'), findsOneWidget);
+
+    await t.tap(find.text('Normal'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Amplo').last);
+    await t.pumpAndSettle();
+    expect(find.text('Amplo'), findsOneWidget);
+    expect(await base.lerEstado('espacamento'), 'amplo');
+  });
+
+  testWidgets('EspacoDoTexto: Amplo aplica linhas e espaços; Normal não', (
+    t,
+  ) async {
+    await abrir(
+      t,
+      Column(
+        children: [
+          const SizedBox(width: 300, child: MenuEspacamento()),
+          EspacoDoTexto(
+            child: Builder(
+              key: const ValueKey('filho'),
+              builder: (_) => const SizedBox(),
+            ),
+          ),
+        ],
+      ),
+    );
+    ({double? altura, double? letras, double? palavras}) medidas() {
+      final c = t.element(find.byKey(const ValueKey('filho')));
+      return (
+        altura: MediaQuery.maybeLineHeightScaleFactorOverrideOf(c),
+        letras: MediaQuery.maybeLetterSpacingOverrideOf(c),
+        palavras: MediaQuery.maybeWordSpacingOverrideOf(c),
+      );
+    }
+
+    var m = medidas();
+    expect(m.altura, isNull);
+    expect(m.letras, isNull);
+    expect(m.palavras, isNull);
+
+    await t.tap(find.text('Normal'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Amplo').last);
+    await t.pumpAndSettle();
+    m = medidas();
+    expect(m.altura, 1.5);
+    expect(m.letras, 1.5);
+    expect(m.palavras, 3);
+  });
 }

@@ -165,7 +165,8 @@ Nenhum. A Fase 20 ficou concluída e publicada a 2026-12-01 (`17ad02e`).
 4. Nada mais muda em `base_local.dart`; o `base_local.g.dart` não muda.
 5. Testes de T5 a passar; nenhum teste apagado, saltado nem enfraquecido; os três comandos passam.
 
-### B2 · Aplicar o espaço e menu nas Definições [ ]
+### B2 · Aplicar o espaço e menu nas Definições [x] (2026-12-01)
+**Estado:** feito a 2026-12-01; ver `fase-21-B2-report.md`. Revisto e aprovado pelo revisor no mesmo dia: format sem alterações, analyze sem problemas, 790 testes a passar e 1 saltado (já o estava). Falta o portão (C).
 **Modelo executor:** DeepSeek V4.1 Flash 1017.
 **Pré-requisito:** B1 aprovado pelo revisor.
 

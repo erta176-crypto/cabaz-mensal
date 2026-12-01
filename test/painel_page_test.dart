@@ -94,10 +94,28 @@ void main() {
     _EstatisticasFalsas repo, {
     double largura = 500,
     double menu = 0,
+    bool amplo = false,
   }) async {
     t.view.physicalSize = Size(largura, 3000);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
+    final ecra = Row(
+      children: [
+        SizedBox(width: menu),
+        const Expanded(child: PainelPage()),
+      ],
+    );
+    final home = amplo
+        ? Builder(
+            builder: (context) => MediaQuery.applyTextStyleOverrides(
+              lineHeightScaleFactorOverride: 1.5,
+              letterSpacingOverride: 1.5,
+              wordSpacingOverride: 3,
+              paragraphSpacingOverride: null,
+              child: ecra,
+            ),
+          )
+        : ecra;
     await t.pumpWidget(
       ProviderScope(
         overrides: [
@@ -111,12 +129,7 @@ void main() {
         child: MaterialApp(
           theme: construirTema(Brightness.light, fontesGoogle: false),
           // [menu] simula o menu fixo do ecrã largo, ao lado da página.
-          home: Row(
-            children: [
-              SizedBox(width: menu),
-              const Expanded(child: PainelPage()),
-            ],
-          ),
+          home: home,
         ),
       ),
     );
@@ -203,6 +216,18 @@ void main() {
       t.getTopLeft(find.text('Poupança')).dy,
       greaterThan(t.getTopLeft(find.text('Compras')).dy),
     );
+  });
+
+  testWidgets('com Amplo a 360 px e letra 1,3: sem transbordos', (t) async {
+    t.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await abrir(
+      t,
+      _EstatisticasFalsas(() async => ResultadoPainel(_dados())),
+      largura: 360,
+      amplo: true,
+    );
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('com guardadoEm mostra o aviso sem rede', (t) async {

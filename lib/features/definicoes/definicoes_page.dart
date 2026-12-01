@@ -160,6 +160,8 @@ class DefinicoesPage extends ConsumerWidget {
                     Text('Aparência', style: tema.textTheme.titleMedium),
                     const SizedBox(height: 16),
                     const MenuTema(),
+                    const SizedBox(height: 16),
+                    const MenuEspacamento(),
                   ],
                 ),
               ),
