@@ -1,6 +1,6 @@
 # Fase 24 · O orçamento entra na cópia JSON
 
-**Estado:** plano aprovado pelo utilizador a 2026-12-01. O utilizador escolheu este ponto do `notas.md`: "Orçamento (Fase 4) fora da cópia JSON e da importação".
+**Estado:** concluída (portão confirmado pelo utilizador a 2026-12-01). Plano aprovado pelo utilizador a 2026-12-01. O utilizador escolheu este ponto do `notas.md`: "Orçamento (Fase 4) fora da cópia JSON e da importação".
 
 Blocos A → B → C. O A e o B são do executor. O C é do revisor e do utilizador.
 
@@ -243,7 +243,7 @@ Nenhum. A Fase 23 ficou concluída a 2026-12-01 (`1f04a8f`).
 - Cumprir a secção "Segurança" do `AGENTS.md`: nada de `flutter run`, `flutter install` nem `flutter test` com `-d`; nenhuma migração aplicada nem SQL contra o servidor; sem `git commit`, `push` nem `reset`.
 - Se algo no código não bater certo com a secção 0, PARAR, não improvisar e registar no relatório.
 
-### C · Revisão, migração e portão [ ]
+### C · Revisão, migração e portão [x] (2026-12-01; A e B revistos e no commit, format, analyze e 803 testes a passar e 1 saltado; migração aplicada pelo utilizador e verificada por SQL, advisors sem avisos novos; builds web e APK release feitos; APK instalado com `adb install -r`; a cópia exportada leva o orçamento de novembro; o utilizador confirmou o portão)
 Do revisor e do utilizador; o executor não entra aqui.
 1. O revisor revê o diff de cada bloco, volta a correr os comandos da secção 4 e faz o commit de cada bloco aprovado.
 2. O utilizador aplica `20261203000000_fase24_orcamentos_copia.sql` no SQL Editor, **antes** de instalar o APK novo. Sem a migração, a app nova restaura uma cópia sem os orçamentos e sem dar erro.
