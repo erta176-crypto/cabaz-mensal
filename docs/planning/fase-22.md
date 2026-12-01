@@ -1,6 +1,6 @@
 # Fase 22 · Comparar: uma linha, um nó para o TalkBack
 
-**Estado:** plano aprovado pelo utilizador a 2026-12-01. Vem do portão do P2 da comparação de preços: "se o TalkBack ler as linhas do Comparar aos pedaços, correção pequena com `MergeSemantics`". O revisor verificou a 2026-12-01, com um teste temporário que mostrou a árvore de semântica, que **cada linha já é um só nó**. O `MergeSemantics` não muda nada. O utilizador escolheu: **sem mudar o ecrã, só um teste que guarda este comportamento**, e fechar o ponto. Blocos A → B. O A é do executor e o B do revisor e do utilizador.
+**Estado:** concluída (fecho confirmado pelo utilizador a 2026-12-01). Plano aprovado pelo utilizador a 2026-12-01. Vem do portão do P2 da comparação de preços: "se o TalkBack ler as linhas do Comparar aos pedaços, correção pequena com `MergeSemantics`". O revisor verificou a 2026-12-01, com um teste temporário que mostrou a árvore de semântica, que **cada linha já é um só nó**. O `MergeSemantics` não muda nada. O utilizador escolheu: **sem mudar o ecrã, só um teste que guarda este comportamento**, e fechar o ponto. Blocos A → B. O A é do executor e o B do revisor e do utilizador.
 
 **Modelo executor (bloco A):** DeepSeek V4.1 Flash 1017. Só acrescenta testes a 1 ficheiro, numa só camada, sem dados, rede nem peças partilhadas.
 
@@ -72,7 +72,7 @@ Nenhum. A Fase 21 ficou concluída a 2026-12-01 (`b3bc24b`).
 4. `dart format`, `flutter analyze` (sem avisos) e `flutter test` passam (secção 3).
 5. Este plano e o `ESTADO.md` estão atualizados (T4).
 
-### B · Revisão e fecho [ ]
+### B · Revisão e fecho [x] (2026-12-01; diff revisto, format, analyze e 792 testes a passar e 1 saltado; com a linha partida de propósito, os 2 testes falharam; o utilizador confirmou o fecho)
 Do revisor e do utilizador; o executor não entra aqui.
 - O revisor:
   - revê o diff e volta a correr os três comandos;

@@ -3,9 +3,10 @@
 *Atualizado em 2026-12-01. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Fase 22 · bloco A feito; a seguir a revisão (bloco B).**
+**Nenhuma em curso.** A Fase 22 ficou concluída a 2026-12-01; o próximo passo está em "Próximo".
 
 ## Feito
+- **Fase 22 · Comparar: uma linha, um nó para o TalkBack:** concluída (fecho confirmado pelo utilizador a 2026-12-01; [`planning/fase-22.md`](planning/fase-22.md)). Fecha o ponto do portão do P2: cada linha do Comparar já era um só nó de semântica, por isso o `MergeSemantics` não era preciso. Ficou só um teste que o guarda (nome, subtítulo e preços no mesmo nó; só as minhas linhas têm a ação de tocar). Sem mudanças na app. Executada pelo DeepSeek V4.1 Flash e revista pelo Claude Opus.
 - **Fase 21 · Leitura confortável:** concluída (portão confirmado pelo utilizador a 2026-12-01; [`planning/fase-21.md`](planning/fase-21.md); decisão 0022). Cartões e superfícies do tema claro em creme `#FDFBF5` (âmbar e verde das categorias escurecidos para manter os contrastes); ✓ na opção atual das pílulas do cabeçalho, contorno na compra aberta do Histórico largo e menu lateral a negrito; "Espaço do texto" nas Definições (Normal/Amplo: linhas a 1,5, +1,5 px entre letras e +3 px entre palavras), guardado no aparelho. Executada pelo Kilo Code (DeepSeek V4.1 Flash e GLM 5.3) e revista pelo Claude Opus, bloco a bloco.
 - **Fase 20 · "Gasto por mês" em lista legível:** concluída (portão confirmado pelo utilizador a 2026-12-01; [`planning/fase-20.md`](planning/fase-20.md); decisão 0021). O gráfico de barras do Painel passou a lista de meses: o mais recente em cima, mês por extenso, valor à direita, barra horizontal, 12 meses com botão "Ver os N meses", um nó de semântica por linha. Executada pelo DeepSeek V4.1 Flash e revista pelo Claude Opus.
 - **Comparação de preços · P2 · Ecrã Comparar:** concluído (portão confirmado pelo utilizador a 2026-12-01; [`comparacao-precos/P2-ecra-comparar.md`](comparacao-precos/P2-ecra-comparar.md); decisão 0020). "Comparar preços" no menu lateral: pesquisa por nome sobre os meus últimos registos e os preços online do Pingo Doce (RPC `produtos_online_atuais`), secções por kg/litro/unidade, "Mais barata" e "+N %", preços antigos a cinzento e sem contar, promoção no subtítulo, aviso sem rede; o leitor do Pingo Doce passou a ler "N X preço" (béchamel corrigido no servidor). Executado pelo Kilo Code (DeepSeek V4.1 Flash e GLM 5.3) e revisto pelo Claude Opus, bloco a bloco.
@@ -44,7 +45,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-Um ponto de [`planning/notas.md`](planning/notas.md). Do portão do P2, se o TalkBack ler as linhas do Comparar aos pedaços: correção pequena com `MergeSemantics`.
+Um ponto de [`planning/notas.md`](planning/notas.md).
 
 ## Pendentes sem fase
 - Ligar a "Leaked Password Protection" no Supabase (Authentication → Policies). É o único aviso que os advisors ainda dão.
