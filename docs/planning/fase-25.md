@@ -1,6 +1,6 @@
 # Fase 25 · Recarregar tudo sem esvaziar a cache
 
-**Estado:** plano aprovado pelo utilizador a 2026-12-01; a seguir o bloco A. O utilizador escolheu este ponto do `notas.md`: "se a rede cair a meio do `recarregarTudo()` (depois de uma importação), a cache fica vazia até à próxima tentativa automática ou até a rede voltar".
+**Estado:** concluída (portão confirmado pelo utilizador a 2026-12-01). Plano aprovado pelo utilizador a 2026-12-01. O utilizador escolheu este ponto do `notas.md`: "se a rede cair a meio do `recarregarTudo()` (depois de uma importação), a cache fica vazia até à próxima tentativa automática ou até a rede voltar".
 
 Blocos A → B. O A é do executor. O B é do revisor e do utilizador.
 
@@ -51,7 +51,7 @@ Nenhum. A Fase 24 ficou concluída a 2026-12-01 (`9535cbb`).
 ## 3. Blocos
 
 ### A · Recarregar sem apagar a cache, com testes [x] (2026-12-01)
-**Estado:** feito a 2026-12-01; ver `fase-25-A-report.md`. Falta a revisão e o portão (bloco B).
+**Estado:** feito a 2026-12-01; ver `fase-25-A-report.md`. Revisto e no commit `ea6f453`.
 **Tarefas**
 1. **T1.** Ler o `AGENTS.md` (Segurança, Código e Comandos de validação), este plano por completo e depois os ficheiros da secção 0, nas linhas indicadas. Antes de qualquer grep, usar o graphify (`graphify explain "recarregarTudo"` e `graphify explain "limparCache"`).
 2. **T2 · Primeiro os testes.** Em `test/sync/sincronizacao_test.dart`, no fim de `main()`, criar `group('recarregar tudo', () { ... })` com os 4 testes abaixo. Usam o `setUp` que já existe (servidor com `semear`, `telemovel` e `pc` sincronizados). Para o teste 4, importar `package:cabaz_mensal/data/sync/sync_repository.dart` e criar `LocalSyncRepository(telemovel.base, telemovel.sync)`, como em `test/sync/aliases_sync_test.dart`.
@@ -131,7 +131,7 @@ Nenhum. A Fase 24 ficou concluída a 2026-12-01 (`9535cbb`).
 5. `dart format`, `flutter analyze` (sem avisos) e `flutter test` passam (secção 4).
 6. Este plano, o `ESTADO.md`, o `notas.md` e o `sincronizacao.md` estão atualizados (T5).
 
-### B · Revisão e portão [ ]
+### B · Revisão e portão [x] (2026-12-01; diff revisto, format, analyze e 807 testes a passar e 1 saltado; sem a correção, o teste 1 falhou; builds web e APK release feitos; o utilizador confirmou o portão)
 Do revisor e do utilizador; o executor não entra aqui.
 - O revisor revê o diff e volta a correr os três comandos da secção 4.
 - O revisor faz o build web e o build do APK release (comandos do portão no `AGENTS.md`).
