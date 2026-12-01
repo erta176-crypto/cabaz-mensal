@@ -3,7 +3,7 @@
 *Atualizado em 2026-12-01. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Nenhuma em curso.** A Fase 20 ficou concluída a 2026-12-01; o próximo passo está em "Próximo".
+**Fase 21 · Leitura confortável:** plano aprovado a 2026-12-01 (A em Q1 a Q3; [`planning/fase-21.md`](planning/fase-21.md)). Blocos A → B1 → B2 → C; a seguir o bloco A (DeepSeek V4.1 Flash).
 
 ## Feito
 - **Fase 20 · "Gasto por mês" em lista legível:** concluída (portão confirmado pelo utilizador a 2026-12-01; [`planning/fase-20.md`](planning/fase-20.md); decisão 0021). O gráfico de barras do Painel passou a lista de meses: o mais recente em cima, mês por extenso, valor à direita, barra horizontal, 12 meses com botão "Ver os N meses", um nó de semântica por linha. Executada pelo DeepSeek V4.1 Flash e revista pelo Claude Opus.
@@ -43,7 +43,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-A proposta de uma Fase 21 de leitura confortável (cartões sem branco puro, estado ativo com contorno ou ✓, opção de espaçamento nas Definições), se o utilizador a aprovar. Ou um ponto de [`planning/notas.md`](planning/notas.md). Do portão do P2, se o TalkBack ler as linhas do Comparar aos pedaços: correção pequena com `MergeSemantics`.
+Os blocos da Fase 21. Depois, um ponto de [`planning/notas.md`](planning/notas.md). Do portão do P2, se o TalkBack ler as linhas do Comparar aos pedaços: correção pequena com `MergeSemantics`.
 
 ## Pendentes sem fase
 - Ligar a "Leaked Password Protection" no Supabase (Authentication → Policies). É o único aviso que os advisors ainda dão.
