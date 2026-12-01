@@ -446,6 +446,7 @@ void main() {
   group('TXT e PDF da lista', () {
     test('emoji por categoria (🛍️ sem correspondência)', () {
       expect(emojiCategoria('Lacticínios e ovos'), '🥛');
+      expect(emojiCategoria('Laticínios'), '🥛');
       expect(emojiCategoria('Frutas e legumes'), '🍎');
       expect(emojiCategoria('Mercearia vegetariana'), '🌱');
       expect(emojiCategoria('Carne e charcutaria'), '🍗');

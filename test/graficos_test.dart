@@ -287,5 +287,22 @@ void main() {
       expect(find.text('Continente'), findsOneWidget);
       expect(find.text('Lidl'), findsOneWidget);
     });
+
+    testWidgets('mudança para a hora de verão: os dias contam certo', (
+      t,
+    ) async {
+      await _mostrar(
+        t,
+        GraficoPreco(
+          registos: [
+            _registo('r1', 'l1', DateTime(2026, 3, 28), 199),
+            _registo('r2', 'l1', DateTime(2026, 3, 30), 209),
+          ],
+          lojas: _lojas,
+        ),
+      );
+      final dados = t.widget<LineChart>(find.byType(LineChart)).data;
+      expect(dados.lineBarsData.single.spots.map((s) => s.x), [0, 2]);
+    });
   });
 }

@@ -25,4 +25,17 @@ void main() {
     expect(r.ilegiveis.single.motivo, 'PDF ilegível');
     expect(progresso, [(0, 3), (1, 3), (2, 3)]);
   });
+
+  test('um PDF sem texto (imagem) fica à parte com o motivo certo', () async {
+    final r = await lerPdfs([
+      (nome: 'a.pdf', bytes: Uint8List.fromList([1])),
+      (nome: 'b.pdf', bytes: Uint8List.fromList([2])),
+    ], (bytes) async => bytes.first == 1 ? '\n\n' : 'texto 2');
+    expect(r.lidos.map((l) => (l.ficheiro, l.texto)), [('b.pdf', 'texto 2')]);
+    expect(r.ilegiveis.single.ficheiro, 'a.pdf');
+    expect(
+      r.ilegiveis.single.motivo,
+      'PDF sem texto (é uma imagem digitalizada)',
+    );
+  });
 }

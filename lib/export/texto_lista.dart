@@ -33,7 +33,7 @@ class BlocoLista {
 /// "mercearia vegetariana" → 🌱, "carne e charcutaria" → 🍗.
 const _emojis = [
   (['vegetarian', 'vegan'], '🌱'),
-  (['lactic', 'leite', 'ovos', 'queijo', 'iogurt'], '🥛'),
+  (['latic', 'lactic', 'leite', 'ovos', 'queijo', 'iogurt'], '🥛'),
   (['fruta'], '🍎'),
   (['legum', 'verdura', 'horta'], '🥕'),
   (['carne', 'talho', 'aves', 'frango'], '🍗'),

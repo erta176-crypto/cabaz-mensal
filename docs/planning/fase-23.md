@@ -57,7 +57,8 @@ Nenhum. A Fase 22 ficou concluída a 2026-12-01 (`461b8d5`).
 
 ## 3. Blocos
 
-### A · As três correções, cada uma com o seu teste [ ]
+### A · As três correções, cada uma com o seu teste [x] (2026-12-01)
+**Estado:** feito a 2026-12-01; ver `fase-23-A-report.md`. Falta a revisão e o portão (bloco B).
 **Tarefas**
 1. **T1.** Ler o `AGENTS.md` (Segurança, Código e Comandos de validação), este plano por completo e depois os ficheiros da secção 0, nas linhas indicadas. Antes de qualquer grep, usar o graphify (`graphify explain "GraficoPreco"`, `graphify explain "emojiCategoria"` e `graphify explain "lerPdfs"`).
 2. **T2 · Primeiro os testes, a falhar.** Escrever os 3 testes do T3 a T5 **antes** de mudar `lib/`. Correr `flutter test test/graficos_test.dart test/importar_ficheiros_test.dart test/taloes/ler_pdfs_test.dart --reporter compact` e colar a falha no relatório. Os 3 testes novos têm de falhar. Se algum passar já, PARAR e registar.

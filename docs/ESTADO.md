@@ -3,7 +3,7 @@
 *Atualizado em 2026-12-01. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Nenhuma em curso.** A Fase 22 ficou concluída a 2026-12-01; o próximo passo está em "Próximo".
+**Fase 23 · bloco A feito; a seguir a revisão (bloco B).**
 
 ## Feito
 - **Fase 22 · Comparar: uma linha, um nó para o TalkBack:** concluída (fecho confirmado pelo utilizador a 2026-12-01; [`planning/fase-22.md`](planning/fase-22.md)). Fecha o ponto do portão do P2: cada linha do Comparar já era um só nó de semântica, por isso o `MergeSemantics` não era preciso. Ficou só um teste que o guarda (nome, subtítulo e preços no mesmo nó; só as minhas linhas têm a ação de tocar). Sem mudanças na app. Executada pelo DeepSeek V4.1 Flash e revista pelo Claude Opus.

@@ -59,7 +59,11 @@ class GraficoPreco extends StatelessWidget {
     ].join('\n');
 
     final inicio = registos.first.data;
-    double x(RegistoPreco r) => r.data.difference(inicio).inDays.toDouble();
+    double x(RegistoPreco r) =>
+        DateTime.utc(r.data.year, r.data.month, r.data.day)
+            .difference(DateTime.utc(inicio.year, inicio.month, inicio.day))
+            .inDays
+            .toDouble();
     final precos = registos.map(valor);
     final menor = precos.reduce(min);
     final maior = precos.reduce(max);

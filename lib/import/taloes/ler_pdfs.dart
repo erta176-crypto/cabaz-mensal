@@ -1,4 +1,5 @@
-/// Lê vários PDFs de talões; os que não abrem ficam como não reconhecidos.
+/// Lê vários PDFs de talões; os que não abrem ou não têm texto ficam como
+/// não reconhecidos.
 library;
 
 import 'dart:typed_data';
@@ -22,7 +23,14 @@ lerPdfs(
   for (final (i, f) in ficheiros.indexed) {
     progresso?.call(i, ficheiros.length);
     try {
-      lidos.add((ficheiro: f.nome, texto: await ler(f.bytes)));
+      final texto = await ler(f.bytes);
+      if (texto.trim().isEmpty) {
+        ilegiveis.add(
+          NaoReconhecido(f.nome, 'PDF sem texto (é uma imagem digitalizada)'),
+        );
+      } else {
+        lidos.add((ficheiro: f.nome, texto: texto));
+      }
     } on FormatException {
       ilegiveis.add(NaoReconhecido(f.nome, 'PDF ilegível'));
     }
