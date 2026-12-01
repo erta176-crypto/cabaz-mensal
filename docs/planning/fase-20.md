@@ -1,6 +1,6 @@
 # Fase 20 · "Gasto por mês" em lista legível
 
-**Estado:** plano aprovado pelo utilizador a 2026-12-01. Pedido do utilizador a 2026-12-01: o gráfico "Gasto por mês" do Painel está confuso (rótulos dos meses sobrepostos, barras coladas) e o utilizador tem dislexia. Escolheu a **opção B**: trocar o gráfico de barras verticais por uma lista de meses com barras horizontais. Blocos A → B. O A é do executor e o B (portão) do revisor e do utilizador.
+**Estado:** concluída (portão confirmado pelo utilizador a 2026-12-01). Plano aprovado pelo utilizador a 2026-12-01. Pedido do utilizador a 2026-12-01: o gráfico "Gasto por mês" do Painel está confuso (rótulos dos meses sobrepostos, barras coladas) e o utilizador tem dislexia. Escolheu a **opção B**: trocar o gráfico de barras verticais por uma lista de meses com barras horizontais. Blocos A → B. O A é do executor e o B (portão) do revisor e do utilizador.
 
 **Modelo executor (bloco A):** DeepSeek V4.1 Flash 1017. Toca em 2 ficheiros de código, numa só camada (UI), sem dados, rede nem peças partilhadas.
 
@@ -112,7 +112,7 @@ Nenhum. O P2 ficou concluído e publicado a 2026-12-01 (`add1f7a`).
 8. `dart format`, `flutter analyze` (sem avisos) e `flutter test` passam (secção 4).
 9. Existem a decisão 0021 e a linha nova no `mapa.md`, e o `ESTADO.md` e este plano estão atualizados.
 
-### B · Portão [ ]
+### B · Portão [x] (2026-12-01; builds web e APK release sem erros, APK instalado com `adb install -r` com `pt.cabazmensal.app` instalado antes e depois; o utilizador confirmou o portão no telemóvel e na web)
 Do revisor e do utilizador; o executor não entra aqui.
 - O revisor:
   - revê o diff e volta a correr os três comandos;
