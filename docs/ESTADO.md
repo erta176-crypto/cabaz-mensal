@@ -48,7 +48,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-Um ponto de [`planning/notas.md`](planning/notas.md).
+**Fase 26 · Reimportar um talão não repete os preços** ([`planning/fase-26.md`](planning/fase-26.md)): plano proposto a 2026-12-01, à espera da aprovação (Q1 e Q2).
 
 ## Pendentes sem fase
 - Ligar a "Leaked Password Protection" no Supabase (Authentication → Policies). É o único aviso que os advisors ainda dão.
