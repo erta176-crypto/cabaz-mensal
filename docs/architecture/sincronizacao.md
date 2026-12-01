@@ -26,7 +26,7 @@ A app funciona sem rede. Toda a escrita passa pela cache local (drift) e por uma
 - Tamanhos das embalagens (`artigos.embalagens`; Fase 18, decisão 0018): `definirEmbalagem` lê o mapa da cache, muda uma chave e envia a coluna inteira pela fila (vence a última escrita). `Artigo.toMap` não a leva, por isso editar o artigo não a toca, e o upsert do `importar_lote` também não. `registos_preco.texto` vem das importações (talões, CSV/XLSX e cópia JSON); os registos criados à mão ou pela Lista não têm texto.
 - sugestao_lista é uma RPC só de leitura e só com rede (Fase 19, decisão 0019).
 - produtos_online_atuais é uma RPC só de leitura e só com rede, sem cache (P2, decisão 0020).
-- A chave `tema` em `estado` é do aparelho: não sincroniza e `limparTudo` mantém-na.
+- As chaves `tema` e `espacamento` em `estado` são do aparelho: não sincronizam e `limparTudo` mantém-nas (decisão 0022).
 - A cache do Painel (`estado`, chaves `painel:%`) não sincroniza; é apagada por `limparCache` (reinício) e por `limparTudo` (sair).
 - `produtos_online` e `produtos_online_seguidos` são globais (sem `user_id`) e só a Edge Function `precos-pingo-doce` escreve nelas: ficam fora da fila, da cache local e do `apagar_todos_dados`. A app lê `produtos_online` pela RPC `produtos_online_atuais` (só com rede, sem cache; decisão 0020).
 

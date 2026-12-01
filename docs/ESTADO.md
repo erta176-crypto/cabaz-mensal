@@ -3,7 +3,7 @@
 *Atualizado em 2026-12-01. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Fase 21 · Leitura confortável** ([`planning/fase-21.md`](planning/fase-21.md)): bloco A feito e revisto (cartões creme, ✓ nas pílulas, contorno no Histórico largo, menu lateral a negrito); a seguir B1 (GLM 5.3).
+**Fase 21 · Leitura confortável** ([`planning/fase-21.md`](planning/fase-21.md)): bloco A feito e revisto (cartões creme, ✓ nas pílulas, contorno no Histórico largo, menu lateral a negrito) e B1 feito e revisto (preferência "Espaço do texto" guardada no aparelho); a seguir B2 (DeepSeek V4.1 Flash).
 
 ## Feito
 - **Fase 20 · "Gasto por mês" em lista legível:** concluída (portão confirmado pelo utilizador a 2026-12-01; [`planning/fase-20.md`](planning/fase-20.md); decisão 0021). O gráfico de barras do Painel passou a lista de meses: o mais recente em cima, mês por extenso, valor à direita, barra horizontal, 12 meses com botão "Ver os N meses", um nó de semântica por linha. Executada pelo DeepSeek V4.1 Flash e revista pelo Claude Opus.

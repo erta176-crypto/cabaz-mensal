@@ -86,7 +86,7 @@ Nenhum. A Fase 20 ficou concluída e publicada a 2026-12-01 (`17ad02e`).
 ## 3. Blocos
 
 ### A · Cores e estado ativo [x] (2026-12-01)
-**Estado:** feito a 2026-12-01; ver `fase-21-A-report.md`. Revisto e aprovado pelo revisor no mesmo dia: format sem alterações, analyze sem problemas, 780 testes a passar e 1 saltado (já o estava). Ressalva menor: `Semantics(selected: false)` também nas linhas do ecrã estreito, onde nada é selecionável (ver no portão com o TalkBack). Falta B1.
+**Estado:** feito a 2026-12-01; ver `fase-21-A-report.md`. Revisto e aprovado pelo revisor no mesmo dia: format sem alterações, analyze sem problemas, 780 testes a passar e 1 saltado (já o estava). A ressalva (`Semantics(selected: false)` também nas linhas do ecrã estreito) foi corrigida pelo revisor a pedido do utilizador, com teste (`de6ecb1`).
 **Modelo executor:** DeepSeek V4.1 Flash 1017.
 
 **Ficheiros afetados**
@@ -127,7 +127,8 @@ Nenhum. A Fase 20 ficou concluída e publicada a 2026-12-01 (`17ad02e`).
 6. Nenhum teste apagado, saltado nem enfraquecido; `dart format`, `flutter analyze` (sem avisos) e `flutter test` passam.
 7. Decisão 0022 criada; `ESTADO.md` e este plano atualizados.
 
-### B1 · Preferência "Espaço do texto" guardada [ ]
+### B1 · Preferência "Espaço do texto" guardada [x] (2026-12-01)
+**Estado:** feito a 2026-12-01; ver `fase-21-B1-report.md`. Revisto e aprovado pelo revisor no mesmo dia: format sem alterações, analyze sem problemas, 786 testes a passar e 1 saltado (já o estava); `base_local.g.dart` sem mudanças. Desvios aceites: uma linha em `sincronizacao.md` e o comentário do `BloqueioNotifier`. Falta B2.
 **Modelo executor:** GLM 5.3.
 
 **Ficheiros afetados**

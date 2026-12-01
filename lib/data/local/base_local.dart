@@ -153,11 +153,13 @@ class BaseLocal extends _$BaseLocal {
   });
 
   /// Limpa tudo, incluindo a fila (outro utilizador / sair da conta). O tema
-  /// é do aparelho, não da conta: fica.
+  /// e o espaço do texto são do aparelho, não da conta: ficam.
   Future<void> limparTudo() => transaction(() async {
     await delete(registos).go();
     await delete(pendentes).go();
-    await (delete(estado)..where((e) => e.chave.equals('tema').not())).go();
+    await (delete(
+      estado,
+    )..where((e) => e.chave.isIn(const ['tema', 'espacamento']).not())).go();
   });
 
   // ---- Fila --------------------------------------------------------------

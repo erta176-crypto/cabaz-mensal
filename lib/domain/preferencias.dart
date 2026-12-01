@@ -12,6 +12,16 @@ enum ModoTema {
   final String rotulo;
 }
 
+/// Espaço entre letras, palavras e linhas neste aparelho (não sincroniza;
+/// decisão 0022).
+enum EspacamentoTexto {
+  normal('Normal'),
+  amplo('Amplo');
+
+  const EspacamentoTexto(this.rotulo);
+  final String rotulo;
+}
+
 enum AcaoGesto {
   marcarComprado('Marcar comprado'),
   removerDaLista('Remover da lista'),

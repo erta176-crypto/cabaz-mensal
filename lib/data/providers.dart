@@ -111,6 +111,37 @@ class TemaNotifier extends Notifier<ModoTema> {
   }
 }
 
+// ---- Espaço do texto (só neste aparelho) ----------------------------------
+
+final espacamentoProvider =
+    NotifierProvider<EspacamentoNotifier, EspacamentoTexto>(
+      EspacamentoNotifier.new,
+    );
+
+/// Espaço do texto escolhido neste aparelho, guardado na tabela `estado`
+/// (chave `espacamento`).
+class EspacamentoNotifier extends Notifier<EspacamentoTexto> {
+  /// Uma escolha feita antes de a leitura inicial acabar prevalece.
+  bool _escolhido = false;
+
+  @override
+  EspacamentoTexto build() {
+    ref.read(baseLocalProvider).lerEstado('espacamento').then((v) {
+      if (!ref.mounted || _escolhido) return;
+      state =
+          EspacamentoTexto.values.where((e) => e.name == v).firstOrNull ??
+          EspacamentoTexto.normal;
+    });
+    return EspacamentoTexto.normal;
+  }
+
+  Future<void> escolher(EspacamentoTexto e) async {
+    _escolhido = true;
+    state = e;
+    await ref.read(baseLocalProvider).gravarEstado('espacamento', e.name);
+  }
+}
+
 // ---- Bloqueio (só neste aparelho) -----------------------------------------
 
 final bloqueioProvider = AsyncNotifierProvider<BloqueioNotifier, bool>(
@@ -119,7 +150,7 @@ final bloqueioProvider = AsyncNotifierProvider<BloqueioNotifier, bool>(
 
 /// Bloqueio com biometria ou PIN ligado neste aparelho (Fase 8, D4), na
 /// tabela `estado` (chave `bloqueio`). Sair da conta desliga-o (`limparTudo`
-/// só guarda o tema).
+/// só guarda o tema e o espaço do texto).
 class BloqueioNotifier extends AsyncNotifier<bool> {
   @override
   Future<bool> build() async =>
