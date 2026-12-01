@@ -291,7 +291,7 @@ Passos:
 
 **Estado:** concluído a 2026-11-30. O Pré-requisito 0 (bug do B2) corrigido: os dias de "antigo" contam-se com `DateTime.utc` de ambos os lados (o `inDays` perdia um dia na passagem para a hora de verão), com o teste a falhar antes e a passar depois. O destino, a rota, a página e os testes como no plano; as linhas das ofertas são um equivalente do `ListTile` (`InkWell` + `Row`) porque o trailing do `ListTile` está limitado a 56 px e transbordava com a letra a 200 %. Na revisão corrigiu-se o subtítulo, que mostrava " · null · +null %" em todas as linhas (`case final x` aceitava `null`; passou a `case final x?`), com o teste a falhar antes e a passar depois.
 
-### D · Portão [ ]
+### D · Portão [x] (2026-12-01)
 - Verificação completa, `flutter build web` e `flutter build apk --release` (comandos em `AGENTS.md`), e o APK instalado com `adb install -r` (pelo revisor).
 - Visto pelo utilizador no telemóvel e na web, em claro e escuro, abaixo e acima de 800 px e com letra a 200 %:
   - "atum" (as 4 ofertas da secção 0, ordenadas por kg, com o online de hoje);
@@ -300,6 +300,8 @@ Passos:
   - uma pesquisa sem resultados;
   - sem rede (modo avião): os meus preços e a mensagem.
 - `docs/` atualizado: `ESTADO.md`, este ficheiro, `P0-modelo-dados.md` (nota da D6), `mapa.md` e `sincronizacao.md`. Push só depois de o utilizador confirmar o portão.
+
+**Estado:** portão confirmado pelo utilizador a 2026-12-01 (guião em [`P2-portao-D.md`](P2-portao-D.md)). Revisor: `dart format` sem alterações, `flutter analyze` sem problemas, 771 testes a passar (1 saltado); no Supabase, 12 produtos online com preço de hoje, 2 com promoção (pão de forma e brócolos, "Promoção até 07/12"), advisors só com a "Leaked Password Protection"; builds web e APK release feitos e APK instalado com `adb install -r` (`pt.cabazmensal.app` instalado antes e depois). P2 concluído.
 
 ## 4. Papéis
 Regras completas em `AGENTS.md` (secções Papéis, Segurança e Regras do executor).
