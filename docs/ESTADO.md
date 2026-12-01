@@ -3,7 +3,7 @@
 *Atualizado em 2026-12-01. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Fase 24 · O orçamento entra na cópia JSON** ([`planning/fase-24.md`](planning/fase-24.md)): plano aprovado a 2026-12-01; a seguir o bloco A.
+**Fase 24 · O orçamento entra na cópia JSON** ([`planning/fase-24.md`](planning/fase-24.md)): bloco A feito (a cópia leva os orçamentos); a seguir o bloco B (restaurar os orçamentos).
 
 ## Feito
 - **Fase 23 · Três correções pequenas do `notas.md`:** concluída (portão confirmado pelo utilizador a 2026-12-01; [`planning/fase-23.md`](planning/fase-23.md)). O gráfico do preço conta os dias em UTC (já não perde um dia na mudança para a hora de verão); "Laticínios" passa a ter 🥛 na lista em texto e nos cartões de categoria; um PDF só com imagem mostra "PDF sem texto (é uma imagem digitalizada)". Cada correção com um teste que falhava antes. Executada pelo DeepSeek V4.1 Flash e revista pelo Claude Opus.

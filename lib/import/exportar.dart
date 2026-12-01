@@ -56,6 +56,13 @@ Map<String, dynamic> montarExportacao(
       .where((p) => p['origem'] != 'talao' && artigo(p['artigo_id']) != null);
   final aliases = deLojasAtivas('aliases');
   final itensLista = deLojasAtivas('itens_lista');
+  // O id é recalculado na importação (idOrcamento), por isso não vai.
+  final orcamentos = [
+    for (final o in t('orcamentos'))
+      if (o['categoria_id'] == null ||
+          categoriasAtivas.contains(o['categoria_id']))
+        o,
+  ];
 
   return {
     'versao': 2,
@@ -146,6 +153,14 @@ Map<String, dynamic> montarExportacao(
           'origem': p['origem'],
         },
     ],
+    'orcamentos': [
+      for (final o in orcamentos)
+        {
+          'mes': o['mes'],
+          'categoria_id': o['categoria_id'],
+          'valor_cent': o['valor_cent'],
+        },
+    ],
     'controlo': {
       'compras': compras.length,
       'linhas': t('linhas_compra').length,
@@ -154,6 +169,7 @@ Map<String, dynamic> montarExportacao(
       'aliases': aliases.length,
       'itens_lista': itensLista.length,
       'precos': precos.length,
+      'orcamentos': orcamentos.length,
       'total_cent': total,
       'total_por_loja_cent': totalPorLoja,
     },

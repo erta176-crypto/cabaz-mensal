@@ -149,6 +149,7 @@ class SupabaseDadosRepository implements DadosRepository {
   static const tabelas = [
     'lojas',
     'categorias',
+    'orcamentos',
     'artigos',
     'aliases',
     'compras',

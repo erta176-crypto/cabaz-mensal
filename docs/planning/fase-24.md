@@ -77,7 +77,8 @@ Nenhum. A Fase 23 ficou concluída a 2026-12-01 (`1f04a8f`).
 
 ## 3. Blocos
 
-### A · A cópia JSON passa a levar os orçamentos [ ]
+### A · A cópia JSON passa a levar os orçamentos [x] (2026-12-01)
+**Estado:** feito a 2026-12-01; ver `fase-24-A-report.md`. Falta o bloco B.
 **Modelo executor:** DeepSeek V4.1 Flash 1017. São 3 ficheiros, só Dart, sem servidor nem esquema.
 
 **Tarefas**
