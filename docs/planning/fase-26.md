@@ -123,6 +123,7 @@ Feito: migração criada (não aplicada), diff da função só no `insert` dos p
 6. O relatório diz onde a contagem `precos` aparece na UI (T1).
 
 ### B · Revisão, migração e portão [ ]
+Em curso (2026-12-06): migração aplicada pelo utilizador e verificada (função nova, 0 grupos repetidos, 23 preços `talao` com `apagado_em` e `atualizado_em` novo, `grant` só a `authenticated` além dos papéis do sistema, advisors sem avisos novos); build web e APK release feitos. Falta a prova no telemóvel e a confirmação do portão.
 Do revisor e do utilizador; o executor não entra aqui.
 - O revisor revê o diff e volta a correr os três comandos da secção 4.
 - O revisor conta os repetidos antes (esperado: 23 grupos, todos `talao`).
