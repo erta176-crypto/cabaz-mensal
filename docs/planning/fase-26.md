@@ -1,6 +1,6 @@
 # Fase 26 · Reimportar um talão não repete os preços
 
-**Estado:** aprovada a 2026-12-06 (A em Q1 e A em Q2). Bloco A feito pelo revisor (Claude Opus), a pedido do utilizador, em vez do Kilo Code; a seguir o bloco B (migração no SQL Editor e portão). O utilizador escolheu este ponto do `notas.md`: "reimportar o mesmo talão cria registos repetidos para a mesma data".
+**Estado:** concluída a 2026-12-06 (portão confirmado pelo utilizador). Aprovada a 2026-12-06 (A em Q1 e A em Q2). Bloco A feito pelo revisor (Claude Opus), a pedido do utilizador, em vez do Kilo Code; a seguir o bloco B (migração no SQL Editor e portão). O utilizador escolheu este ponto do `notas.md`: "reimportar o mesmo talão cria registos repetidos para a mesma data".
 
 Blocos A → B. O A é do executor. O B é do revisor e do utilizador.
 
@@ -122,7 +122,8 @@ Feito: migração criada (não aplicada), diff da função só no `insert` dos p
 5. Este plano, o `ESTADO.md`, o `notas.md` e o `sincronizacao.md` estão atualizados (T4).
 6. O relatório diz onde a contagem `precos` aparece na UI (T1).
 
-### B · Revisão, migração e portão [ ]
+### B · Revisão, migração e portão [x] (2026-12-06)
+Portão confirmado pelo utilizador a 2026-12-06. Fase 26 concluída.
 Em curso (2026-12-06): migração aplicada pelo utilizador e verificada (função nova, 0 grupos repetidos, 23 preços `talao` com `apagado_em` e `atualizado_em` novo, `grant` só a `authenticated` além dos papéis do sistema, advisors sem avisos novos); build web e APK release feitos. Falta a prova no telemóvel e a confirmação do portão.
 Do revisor e do utilizador; o executor não entra aqui.
 - O revisor revê o diff e volta a correr os três comandos da secção 4.

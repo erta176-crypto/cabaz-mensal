@@ -1,11 +1,12 @@
 # Estado do projeto
 
-*Atualizado em 2026-12-01. Manter curto; o detalhe está nos ficheiros ligados.*
+*Atualizado em 2026-12-06. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Fase 26 · Reimportar um talão não repete os preços** ([`planning/fase-26.md`](planning/fase-26.md)): bloco A feito; a seguir a revisão e a migração (bloco B).
+**Nenhuma em curso.** A Fase 26 ficou concluída a 2026-12-06; o próximo passo está em "Próximo".
 
 ## Feito
+- **Fase 26 · Reimportar um talão não repete os preços:** concluída (portão confirmado pelo utilizador a 2026-12-06; [`planning/fase-26.md`](planning/fase-26.md)). O `importar_lote` deixa de gravar um preço igual a um preço ativo (mesmo artigo, loja, data, valor e origem) e não o repete no mesmo lote; os 23 preços repetidos que já existiam ficaram eliminados (`apagado_em`). Migração `fase26_precos_sem_repetir` aplicada e verificada no servidor; advisors sem avisos novos. Sem mudanças no Dart. Bloco A feito pelo Claude Opus, a pedido do utilizador.
 - **Fase 25 · Recarregar tudo sem esvaziar a cache:** concluída (portão confirmado pelo utilizador a 2026-12-01; [`planning/fase-25.md`](planning/fase-25.md)). Depois de uma importação, o `recarregarTudo` só limpa os cursores e volta a puxar tudo: sem rede, a cache fica visível em vez de vazia. "Apagar todos os dados" continua a limpar a cache. Teste que falhava antes. Executada pelo Kilo Code (GLM 5.3) e revista pelo Claude Opus.
 - **Fase 24 · O orçamento entra na cópia JSON:** concluída (portão confirmado pelo utilizador a 2026-12-01; [`planning/fase-24.md`](planning/fase-24.md)). A cópia JSON passa a levar os orçamentos (lista opcional `orcamentos`, sem id; continua na versão 2) e restaurá-la repõe-nos com o id recalculado para quem importa (`idOrcamento`). Migração `fase24_orcamentos_copia` (`importar_seed` grava e conta os orçamentos) aplicada e verificada no servidor; advisors sem avisos novos. Executada pelo Kilo Code (DeepSeek V4.1 Flash e GLM 5.3) e revista pelo Claude Opus, bloco a bloco.
 - **Fase 23 · Três correções pequenas do `notas.md`:** concluída (portão confirmado pelo utilizador a 2026-12-01; [`planning/fase-23.md`](planning/fase-23.md)). O gráfico do preço conta os dias em UTC (já não perde um dia na mudança para a hora de verão); "Laticínios" passa a ter 🥛 na lista em texto e nos cartões de categoria; um PDF só com imagem mostra "PDF sem texto (é uma imagem digitalizada)". Cada correção com um teste que falhava antes. Executada pelo DeepSeek V4.1 Flash e revista pelo Claude Opus.
@@ -48,7 +49,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-Bloco B da Fase 26: o utilizador aplica `supabase/migrations/20261204000000_fase26_precos_sem_repetir.sql` no SQL Editor; o revisor verifica; builds e portão.
+Escolher o próximo ponto do [`planning/notas.md`](planning/notas.md) (candidatos: subir o Flutter no computador e no CI juntos; CSV "Já existe" com compra da Lista à espera do talão; caminho `reiniciado_em`).
 
 ## Pendentes sem fase
 - Ligar a "Leaked Password Protection" no Supabase (Authentication → Policies). É o único aviso que os advisors ainda dão.
