@@ -1,6 +1,6 @@
 # Fase 26 · Reimportar um talão não repete os preços
 
-**Estado:** proposta a 2026-12-01; **à espera da aprovação do utilizador** (perguntas Q1 e Q2, na secção 0). Não passar ao executor antes disso. O utilizador escolheu este ponto do `notas.md`: "reimportar o mesmo talão cria registos repetidos para a mesma data".
+**Estado:** aprovada a 2026-12-06 (A em Q1 e A em Q2). Bloco A feito pelo revisor (Claude Opus), a pedido do utilizador, em vez do Kilo Code; a seguir o bloco B (migração no SQL Editor e portão). O utilizador escolheu este ponto do `notas.md`: "reimportar o mesmo talão cria registos repetidos para a mesma data".
 
 Blocos A → B. O A é do executor. O B é do revisor e do utilizador.
 
@@ -52,7 +52,8 @@ O resto do plano assume **A em Q1 e A em Q2**. Se a resposta for outra, o reviso
 
 ## 3. Blocos
 
-### A · Migração: preços sem repetir [ ]
+### A · Migração: preços sem repetir [x] (2026-12-06)
+Feito: migração criada (não aplicada), diff da função só no `insert` dos preços, três comandos verdes. Relatório em `fase-26-A-report.md`.
 **Tarefas**
 1. **T1.** Ler o `AGENTS.md` (Segurança, Código e Comandos de validação), este plano por completo e a migração `20261130000000_fase18_embalagem.sql` (linhas 144 a 268). Antes de qualquer grep, usar o graphify (`graphify explain "importarLote"`). Pesquisar `'precos'` em `lib/` e registar no relatório onde a contagem aparece na UI.
 2. **T2 · Migração nova.** Criar `supabase/migrations/20261204000000_fase26_precos_sem_repetir.sql`, no mesmo estilo das migrações anteriores (comentário no topo, `begin;` … `commit;`):

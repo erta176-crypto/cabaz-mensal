@@ -3,7 +3,7 @@
 *Atualizado em 2026-12-01. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Nenhuma em curso.** A Fase 25 ficou concluída a 2026-12-01; o próximo passo está em "Próximo".
+**Fase 26 · Reimportar um talão não repete os preços** ([`planning/fase-26.md`](planning/fase-26.md)): bloco A feito; a seguir a revisão e a migração (bloco B).
 
 ## Feito
 - **Fase 25 · Recarregar tudo sem esvaziar a cache:** concluída (portão confirmado pelo utilizador a 2026-12-01; [`planning/fase-25.md`](planning/fase-25.md)). Depois de uma importação, o `recarregarTudo` só limpa os cursores e volta a puxar tudo: sem rede, a cache fica visível em vez de vazia. "Apagar todos os dados" continua a limpar a cache. Teste que falhava antes. Executada pelo Kilo Code (GLM 5.3) e revista pelo Claude Opus.
@@ -48,7 +48,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-**Fase 26 · Reimportar um talão não repete os preços** ([`planning/fase-26.md`](planning/fase-26.md)): plano proposto a 2026-12-01, à espera da aprovação (Q1 e Q2).
+Bloco B da Fase 26: o utilizador aplica `supabase/migrations/20261204000000_fase26_precos_sem_repetir.sql` no SQL Editor; o revisor verifica; builds e portão.
 
 ## Pendentes sem fase
 - Ligar a "Leaked Password Protection" no Supabase (Authentication → Policies). É o único aviso que os advisors ainda dão.
