@@ -49,7 +49,8 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-Escolher o próximo ponto do [`planning/notas.md`](planning/notas.md) (candidatos: subir o Flutter no computador e no CI juntos; CSV "Já existe" com compra da Lista à espera do talão; caminho `reiniciado_em`).
+- **Fase 27 · Análise do talão no detalhe da compra:** plano aprovado a 2026-12-07 (A em Q1 a Q5; [`planning/fase-27.md`](planning/fase-27.md)). Bloco A com o Kilo Code (DeepSeek V4.1 Flash). Roteiro das ideias inspiradas na SuperSave: [`planning/roteiro-ideias-supersave.md`](planning/roteiro-ideias-supersave.md). A Fase 28 (preço visto na prateleira) espera pelas fotos das etiquetas.
+- Continuam no [`planning/notas.md`](planning/notas.md): subir o Flutter no computador e no CI juntos; CSV "Já existe"; caminho `reiniciado_em`.
 
 ## Pendentes sem fase
 - Ligar a "Leaked Password Protection" no Supabase (Authentication → Policies). É o único aviso que os advisors ainda dão.
@@ -57,7 +58,8 @@ Escolher o próximo ponto do [`planning/notas.md`](planning/notas.md) (candidato
 - Talões de exemplo (reais) em `dados-privados/talões/` (fora do git); os testes usam talões fictícios.
 
 ## Decisões em aberto
-- Nenhuma. Plugins Flutter do Claude Code: ficam o `flutter` e o `dart-flutter` (este traz o MCP Dart); o `flutter-skills` foi desligado nas definições do utilizador (2026-11-29).
+- Fase 28: origem e forma de achar o artigo (no roteiro). As fotos das etiquetas estão em `dados-privados/prateleiras/` (2026-12-07).
+- Plugins Flutter do Claude Code: ficam o `flutter` e o `dart-flutter` (este traz o MCP Dart); o `flutter-skills` foi desligado nas definições do utilizador (2026-11-29).
 
 ## Referências
 - Arquitetura: [`architecture/visao-geral.md`](architecture/visao-geral.md), [`architecture/mapa.md`](architecture/mapa.md), [`architecture/sincronizacao.md`](architecture/sincronizacao.md)
