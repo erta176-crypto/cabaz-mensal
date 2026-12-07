@@ -1,6 +1,6 @@
 # Fase 27b · Desconto no "Mais caro" e contraste do modo escuro
 
-**Estado:** PROPOSTO a 2026-12-07, à espera da aprovação do utilizador (perguntas Q1 e Q2 na secção 2). Vem das duas notas do portão da Fase 27 (`notas.md`). Blocos A → B → C, um por conversa. **Sem migração, sem RPC, sem pacotes e sem permissões.**
+**Estado:** APROVADO a 2026-12-07. Respostas do utilizador: **A em Q1 e Q2** (secção 2). Vem das duas notas do portão da Fase 27 (`notas.md`). Blocos A → B → C, um por conversa. **Sem migração, sem RPC, sem pacotes e sem permissões.**
 
 **Executor:** DeepSeek V4.1 Flash (A e B). Se um bloco falhar a revisão, repete-se com GLM 5.3. **Revisor:** Claude Opus.
 
@@ -58,7 +58,8 @@ Medido com as cores de `lib/core/tema.dart` (fórmula WCAG):
   - pista escura nova `Cores.pistaEscura = Color(0xFF3A4350)` (1,65:1 com o cartão), só na `pista` de `CoresCabaz.escuro`. A `Cores.contornoEscuro` não muda (continua nos divisores e no `outlineVariant`);
   - as barras continuam ≥ 3:1 sobre a pista nova: verde 5,50:1, vermelho 5,86:1, âmbar 5,48:1.
 
-## 2. Perguntas (responder antes de aprovar)
+## 2. Perguntas respondidas (2026-12-07: A em Q1 e Q2)
+As decisões D1 a D5 já seguem as respostas A. O executor não as muda.
 
 **Q1 · Desconto e "Mais caro"**
 - Opção A — Comparar o preço pago e dizer "com desconto" no texto (D1 a D4). Vantagem: diz se pagaste bem, que é o que interessa; o tomate passa a "Bom preço com desconto". Desvantagem: a base continua a ser preço de etiqueta, por isso uma linha com desconto fica um pouco favorecida face às compras antigas.
