@@ -273,6 +273,58 @@ void main() {
     );
   });
 
+  testWidgets('linha com desconto diz "Bom preço com desconto"', (t) async {
+    const tomate = Artigo(
+      id: 'a3',
+      nome: 'Tomate cherry 500 g',
+      categoriaId: null,
+      unidade: Unidade.un,
+    );
+    final compra = CompraResumo(
+      id: 'c3',
+      lojaId: 'l1',
+      data: DateTime(2026, 10, 20),
+      totalCent: 179,
+      poupancaCent: 70,
+      origem: 'talao',
+      rever: false,
+      nLinhas: 1,
+    );
+    const linhas = [
+      LinhaCompra(
+        id: 'z1',
+        compraId: 'c3',
+        artigoId: 'a3',
+        textoOriginal: 'TOMATE CHERRY 500 G',
+        quantidade: 1,
+        pesoG: null,
+        precoUnitCent: 249,
+        brutoCent: 249,
+        descontoCent: 70,
+        pagoCent: 179,
+      ),
+    ];
+    final registos = {
+      'a3': [
+        _registo('r5', 'a3', 'l1', DateTime(2026, 9, 19), 225),
+        _registo('r6', 'a3', 'l1', DateTime(2026, 8, 19), 230),
+      ],
+    };
+
+    await abrir(
+      t,
+      compra: compra,
+      linhas: linhas,
+      artigos: const [tomate],
+      registos: registos,
+    );
+
+    expect(
+      find.text('Bom preço com desconto · o mais baixo em 6 meses'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('marca o bom preço e o mais caro, com o resumo', (t) async {
     await abrirAnalise(t);
 

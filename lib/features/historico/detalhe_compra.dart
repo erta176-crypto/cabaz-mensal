@@ -242,16 +242,22 @@ class _DetalheCompraState extends ConsumerState<DetalheCompra> {
     final esquema = tema.colorScheme;
     final cores = CoresCabaz.of(context);
     final estado = analise?.estado ?? EstadoPreco.semBase;
+    final comDesconto = analise?.comDesconto ?? false;
+    final percentagem = analise?.percentagem ?? 0;
     final (icone, cor, texto) = switch (estado) {
       EstadoPreco.bom => (
         Icons.check_circle,
         cores.ok,
-        'Bom preço · o mais baixo em 6 meses',
+        comDesconto
+            ? 'Bom preço com desconto · o mais baixo em 6 meses'
+            : 'Bom preço · o mais baixo em 6 meses',
       ),
       EstadoPreco.perto => (
         Icons.trending_flat,
         esquema.onSurfaceVariant,
-        'Perto do mais baixo (+${analise!.percentagem ?? 0} %)',
+        comDesconto
+            ? 'Perto do mais baixo com desconto (+$percentagem %)'
+            : 'Perto do mais baixo (+$percentagem %)',
       ),
       EstadoPreco.caro => (
         Icons.arrow_upward,
@@ -346,8 +352,9 @@ class _DetalheCompraState extends ConsumerState<DetalheCompra> {
       ),
       _ => formatarCent(referencia.precoEscalaCent),
     };
-    return 'Mais caro +${analise.percentagem ?? 0} % · mais baixo: $preco $local '
-        'a ${formatarData(referencia.data)}';
+    final desconto = analise.comDesconto ? ' com desconto' : '';
+    return 'Mais caro +${analise.percentagem ?? 0} %$desconto · mais baixo: $preco '
+        '$local a ${formatarData(referencia.data)}';
   }
 }
 

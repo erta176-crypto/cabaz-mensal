@@ -50,7 +50,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-- **Fase 27b · Desconto no "Mais caro" e contraste do modo escuro:** plano aprovado a 2026-12-07 (A em Q1 e Q2; [`planning/fase-27b.md`](planning/fase-27b.md)). A seguir: bloco A (desconto) com o Kilo Code (DeepSeek V4.1 Flash).
+- **Fase 27b · Desconto no "Mais caro" e contraste do modo escuro:** plano aprovado a 2026-12-07 (A em Q1 e Q2; [`planning/fase-27b.md`](planning/fase-27b.md)). Bloco A (desconto: compara o preço pago e diz "com desconto") feito e revisto a 2026-12-07. A seguir: bloco B (contraste do modo escuro) com o Kilo Code (DeepSeek V4.1 Flash).
 - Depois: escolher a próxima fase do [`planning/roteiro-ideias-supersave.md`](planning/roteiro-ideias-supersave.md). A Fase 28 (preço visto na prateleira): fotos de E.Leclerc, Pingo Doce e Lidl vistas (resumo no roteiro); faltam Mercadona, Intermarché e o código da embalagem no Lidl. As Fases 30 (lista a partir de texto) e 31 (dicas antes da fotografia) não precisam de fotos.
 - Continuam no [`planning/notas.md`](planning/notas.md): subir o Flutter no computador e no CI juntos; CSV "Já existe"; caminho `reiniciado_em`.
 

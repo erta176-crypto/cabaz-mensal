@@ -74,7 +74,7 @@ As decisões D1 a D5 já seguem as respostas A. O executor não as muda.
 
 ## 3. Blocos
 
-### A · Desconto na análise do talão [ ]
+### A · Desconto na análise do talão [x]
 **Modelo:** DeepSeek V4.1 Flash — 2 ficheiros de código e os seus testes; sem peças partilhadas.
 
 **Ficheiros:**

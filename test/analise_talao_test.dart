@@ -40,19 +40,22 @@ RegistoPreco _registo(
 LinhaCompra _linha({
   String? artigoId = 'a1',
   String? textoOriginal,
+  int? quantidade = 1,
   int? pesoG,
   int? precoUnitCent,
+  int descontoCent = 0,
+  int pagoCent = 0,
 }) => LinhaCompra(
   id: 'linha',
   compraId: 'c1',
   artigoId: artigoId,
   textoOriginal: textoOriginal,
-  quantidade: 1,
+  quantidade: quantidade,
   pesoG: pesoG,
   precoUnitCent: precoUnitCent,
   brutoCent: 0,
-  descontoCent: 0,
-  pagoCent: 0,
+  descontoCent: descontoCent,
+  pagoCent: pagoCent,
 );
 
 AnaliseCompra _analisar({
@@ -297,6 +300,102 @@ void main() {
       expect(linha.estado, EstadoPreco.caro);
       expect(linha.percentagem, 6);
     });
+  });
+
+  group('D1b · desconto: compara o preço pago', () {
+    test('o tomate do portão: 2,49 € com 0,70 € de desconto fica bom', () {
+      final tomate = _artigo('a1', 'Tomate cherry 500 g');
+      final analise = _analisar(
+        linhas: [_linha(precoUnitCent: 249, descontoCent: 70, pagoCent: 179)],
+        artigos: {'a1': tomate},
+        registos: {
+          'a1': [
+            _registo('r1', DateTime(2026, 10, 1), 225),
+            _registo('r2', DateTime(2026, 11, 1), 230),
+          ],
+        },
+      );
+
+      final linha = analise.linhas.single;
+      expect(linha.estado, EstadoPreco.bom);
+      expect(linha.precoEscalaCent, 358);
+      expect(linha.comDesconto, isTrue);
+    });
+
+    test('artigo kg com desconto compara o pago por kg', () {
+      final analise = _analisar(
+        linhas: [
+          _linha(
+            pesoG: 1562,
+            precoUnitCent: 120,
+            descontoCent: 30,
+            pagoCent: 173,
+          ),
+        ],
+        artigos: {'a1': _artigo('a1', 'Batata', unidade: Unidade.kg)},
+        registos: {
+          'a1': [
+            _registo('r1', DateTime(2026, 10, 1), 100),
+            _registo('r2', DateTime(2026, 11, 1), 200),
+          ],
+        },
+      );
+
+      final linha = analise.linhas.single;
+      expect(linha.precoEscalaCent, 111);
+      expect(linha.comDesconto, isTrue);
+    });
+
+    test('artigo un com 2 unidades divide o pago por 2', () {
+      final analise = _analisar(
+        linhas: [
+          _linha(
+            quantidade: 2,
+            precoUnitCent: 120,
+            descontoCent: 40,
+            pagoCent: 200,
+          ),
+        ],
+        artigos: {'a1': arroz},
+        registos: {
+          'a1': [
+            _registo('r1', DateTime(2026, 10, 1), 80),
+            _registo('r2', DateTime(2026, 11, 1), 160),
+          ],
+        },
+      );
+
+      final linha = analise.linhas.single;
+      expect(linha.precoEscalaCent, 100);
+      expect(linha.comDesconto, isTrue);
+    });
+
+    test(
+      'sem quantidade fica o preço de etiqueta e não conta como desconto',
+      () {
+        final analise = _analisar(
+          linhas: [
+            _linha(
+              quantidade: null,
+              precoUnitCent: 120,
+              descontoCent: 20,
+              pagoCent: 100,
+            ),
+          ],
+          artigos: {'a1': arroz},
+          registos: {
+            'a1': [
+              _registo('r1', DateTime(2026, 10, 1), 100),
+              _registo('r2', DateTime(2026, 11, 1), 200),
+            ],
+          },
+        );
+
+        final linha = analise.linhas.single;
+        expect(linha.precoEscalaCent, 120);
+        expect(linha.comDesconto, isFalse);
+      },
+    );
   });
 
   test('contagens comBase, bons e caros', () {

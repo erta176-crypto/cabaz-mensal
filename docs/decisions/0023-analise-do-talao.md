@@ -44,3 +44,20 @@ No detalhe de uma compra, as linhas mostram o preço pago mas não dizem se foi 
 
 ## Implementação (blocos)
 O bloco A da Fase 27 cria a lógica pura em `lib/features/historico/analise_talao.dart` e os testes; o bloco B liga-a ao detalhe da compra (resumo, marcas e filtro); o bloco C é a revisão e o portão.
+
+## Alteração da Fase 27b (2026-12-07)
+No portão da Fase 27 apareceu o tomate cherry do Lidl de 06/12/2026: 1 un a 2,49 € com −0,70 € (pagos 1,79 €). A análise comparava o preço de etiqueta (4,98 €/kg) e dizia "Mais caro +11 %"; o pago (3,58 €/kg) estava abaixo do mais baixo. O utilizador escolheu a opção A de Q1: comparar o pago e dizê-lo no texto.
+
+- **D1 · Preço da linha com desconto.** Se `linha.descontoCent > 0`, o preço que se compara é o pago por unidade, na mesma escala da D2:
+  - artigo `kg` com `pesoG > 0`: `(pagoCent × 1000 / pesoG).round()` (€/kg);
+  - artigo `un` com `quantidade > 0`: `pagoUnidade = (pagoCent / quantidade).round()`; com medida, `precoPorMilCent(pagoUnidade, medida)`; sem medida, `pagoUnidade`;
+  - noutro caso (sem `pesoG`, sem `quantidade` ou 0): fica o preço de etiqueta, como antes, e a linha não conta como "com desconto".
+- **D2 · A base não muda:** os registos de preço (preço de etiqueta) dos 183 dias anteriores. O desconto só mexe no preço da própria linha.
+- **D3 · Estado e percentagem:** as regras da D5, aplicadas ao preço da D1.
+- **D4 · Textos** (só quando a linha conta como "com desconto"):
+  - `bom`: "Bom preço com desconto · o mais baixo em 6 meses";
+  - `perto`: "Perto do mais baixo com desconto (+N %)";
+  - `caro`: "Mais caro +N % com desconto · mais baixo: <preço> no <loja> a <data>";
+  - sem desconto, os textos ficam como estão.
+
+**Q1 · Desconto e "Mais caro":** A — comparar o preço pago e dizer "com desconto" (D1 a D4). Diz se se pagou bem, que é o que interessa; a base continua a ser preço de etiqueta, por isso uma linha com desconto fica um pouco favorecida face às compras antigas. Alternativa B: manter o preço de etiqueta e acrescentar "Com o desconto: 3,58 €/kg" — não muda o estado, mas a linha continua a dizer "Mais caro" e fica mais longa.

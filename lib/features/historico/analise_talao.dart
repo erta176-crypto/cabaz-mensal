@@ -32,6 +32,7 @@ class AnaliseLinha {
     this.precoEscalaCent,
     this.referencia,
     this.percentagem,
+    this.comDesconto = false,
   });
 
   final EstadoPreco estado;
@@ -45,6 +46,9 @@ class AnaliseLinha {
   /// "+N %" acima do mais baixo, só em [EstadoPreco.perto] e
   /// [EstadoPreco.caro].
   final int? percentagem;
+
+  /// A linha foi comparada pelo preço pago, depois do desconto (Fase 27b).
+  final bool comDesconto;
 }
 
 /// A análise de todas as linhas de uma compra, pela mesma ordem recebida.
@@ -118,11 +122,18 @@ AnaliseLinha _analisarLinha({
   final base = <(int, RegistoPreco)>[];
   late final Escala escala;
   late final int precoLinha;
+  var comDesconto = false;
 
   if (artigo.unidade == Unidade.kg) {
-    if (linha.pesoG == null) return semBase;
+    final peso = linha.pesoG;
+    if (peso == null) return semBase;
     escala = Escala.kg;
-    precoLinha = precoUnit;
+    if (linha.descontoCent > 0 && peso > 0) {
+      precoLinha = (linha.pagoCent * 1000 / peso).round();
+      comDesconto = true;
+    } else {
+      precoLinha = precoUnit;
+    }
     for (final r in registos) {
       if (_naJanela(r, inicio, dia)) base.add((r.precoCent, r));
     }
@@ -142,7 +153,16 @@ AnaliseLinha _analisarLinha({
     )?.medida;
     if (medidaLinha != null) {
       escala = medidaLinha.tipo == TipoMedida.g ? Escala.kg : Escala.litro;
-      precoLinha = precoPorMilCent(precoUnit, medidaLinha);
+      final quantidade = linha.quantidade;
+      if (linha.descontoCent > 0 && quantidade != null && quantidade > 0) {
+        precoLinha = precoPorMilCent(
+          (linha.pagoCent / quantidade).round(),
+          medidaLinha,
+        );
+        comDesconto = true;
+      } else {
+        precoLinha = precoPorMilCent(precoUnit, medidaLinha);
+      }
       for (final r in registos) {
         if (!_naJanela(r, inicio, dia)) continue;
         final medida = medidaDoRegisto(
@@ -156,7 +176,13 @@ AnaliseLinha _analisarLinha({
       }
     } else {
       escala = Escala.unidade;
-      precoLinha = precoUnit;
+      final quantidade = linha.quantidade;
+      if (linha.descontoCent > 0 && quantidade != null && quantidade > 0) {
+        precoLinha = (linha.pagoCent / quantidade).round();
+        comDesconto = true;
+      } else {
+        precoLinha = precoUnit;
+      }
       for (final r in registos) {
         if (!_naJanela(r, inicio, dia)) continue;
         if (medidaDoRegisto(r, artigo.embalagens, artigo.nome) == null) {
@@ -198,6 +224,7 @@ AnaliseLinha _analisarLinha({
     percentagem: estado == EstadoPreco.bom || melhorPreco == 0
         ? null
         : ((precoLinha - melhorPreco) * 100 / melhorPreco).round(),
+    comDesconto: comDesconto,
   );
 }
 
