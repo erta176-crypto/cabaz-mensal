@@ -104,7 +104,13 @@ void main() {
       expect(tema.scaffoldBackgroundColor, c.fundo);
       expect(tema.cardTheme.elevation, greaterThan(0));
       final forma = tema.cardTheme.shape! as RoundedRectangleBorder;
-      expect(forma.side, BorderSide.none);
+      // Claro: sem contorno (decisão 0016). Escuro: contorno de 1 px (0024).
+      expect(
+        forma.side,
+        brilho == Brightness.dark
+            ? const BorderSide(color: Color(0xFF4A5462))
+            : BorderSide.none,
+      );
       expect(forma.borderRadius, BorderRadius.circular(CoresCabaz.raioCartao));
     });
 
@@ -114,6 +120,24 @@ void main() {
       }
     });
   }
+
+  group('contraste do modo escuro (decisão 0024)', () {
+    final tema = construirTema(Brightness.dark, fontesGoogle: false);
+    final e = tema.colorScheme;
+    final c = tema.extension<CoresCabaz>()!;
+
+    test('contorno do cartão contra o fundo ≥ 2,4:1', () {
+      final forma = tema.cardTheme.shape! as RoundedRectangleBorder;
+      expect(_contraste(forma.side.color, c.fundo), greaterThanOrEqualTo(2.4));
+    });
+
+    test('pista contra o cartão ≥ 1,6:1', () {
+      expect(
+        _contraste(c.pista, e.surfaceContainerLow),
+        greaterThanOrEqualTo(1.6),
+      );
+    });
+  });
 
   test('paleta azul do plano (tema claro)', () {
     final tema = construirTema(Brightness.light, fontesGoogle: false);

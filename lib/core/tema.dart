@@ -61,6 +61,14 @@ abstract final class Cores {
   static const textoEscuro = Color(0xFFE4E7EC);
   static const textoSecundarioEscuro = Color(0xFFA9B1BD);
   static const contornoEscuro = Color(0xFF2E3642);
+
+  /// Contorno de 1 px dos cartões no escuro (decisão 0024): a sombra não se
+  /// vê sobre um fundo quase preto.
+  static const contornoCartaoEscuro = Color(0xFF4A5462);
+
+  /// Parte vazia das barras no escuro (decisão 0024); a [contornoEscuro]
+  /// fica nos divisores.
+  static const pistaEscura = Color(0xFF3A4350);
 }
 
 /// Cores que o [ColorScheme] não tem: o gradiente do cabeçalho, o verde de
@@ -142,7 +150,7 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     gradienteFim: Color(0xFF1250B8),
     sobreGradiente: Color(0xFFFFFFFF),
     ok: Cores.verdeEscuro,
-    pista: Cores.contornoEscuro,
+    pista: Cores.pistaEscura,
     fundoFiltro: Cores.textoEscuro,
     textoFiltro: Cores.texto,
     fundo: Cores.fundoEscuro,
@@ -368,7 +376,8 @@ ThemeData construirTema(Brightness brilho, {bool fontesGoogle = true}) {
       systemOverlayStyle: SystemUiOverlayStyle.light,
     ),
     // Cartões brancos sem contorno sobre o fundo cinzento: a sombra de
-    // elevação 1 marca o limite (decisão 0016).
+    // elevação 1 marca o limite (decisão 0016). No escuro, têm contorno de
+    // 1 px (decisão 0024).
     cardTheme: CardThemeData(
       color: superficieCartao,
       elevation: 1,
@@ -377,6 +386,9 @@ ThemeData construirTema(Brightness brilho, {bool fontesGoogle = true}) {
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(CoresCabaz.raioCartao),
+        side: brilho == Brightness.dark
+            ? const BorderSide(color: Cores.contornoCartaoEscuro)
+            : BorderSide.none,
       ),
     ),
     dividerTheme: DividerThemeData(color: esquema.outlineVariant, space: 1),

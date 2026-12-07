@@ -27,3 +27,4 @@ Opção B, com as cores da 0011 (que continua em vigor).
 - `test/tema_test.dart` verifica também o texto sobre o `fundo` (≥ 4,5:1) e o anel sobre o gradiente (≥ 3:1); `graficos_test.dart` verifica o realce das categorias contra o cartão (≥ 3:1) nos dois temas.
 - O âmbar (`tertiary`) dá 4,25:1 sobre o `fundo` cinzento: só deve aparecer como texto dentro de cartões.
 - Os ecrãs que não fazem parte da fase (Artigos, Definições, Importar e exportar, gaveta) mudam pela base: fundo, cartões, cabeçalho e ☰.
+- No escuro, os cartões têm contorno de 1 px: ver 0024.

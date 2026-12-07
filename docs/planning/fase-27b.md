@@ -99,7 +99,7 @@ As decisões D1 a D5 já seguem as respostas A. O executor não as muda.
 
 **Critérios de aceitação:** o teste do tomate falhava antes e passa depois; os testes antigos não mudaram; os três comandos passam sem avisos.
 
-### B · Contraste do modo escuro [ ]
+### B · Contraste do modo escuro [x]
 **Modelo:** DeepSeek V4.1 Flash — o tema e o seu teste. Se falhar a revisão, GLM 5.3.
 
 **Impacto:** `tema.dart` muda o aspeto de todos os cartões e barras no modo escuro (Painel, Histórico, Lista, Artigos, Comparar, Definições, detalhe). O claro não muda.
