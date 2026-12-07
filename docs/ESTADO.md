@@ -3,9 +3,10 @@
 *Atualizado em 2026-12-07. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Nenhuma em curso.** A Fase 27 ficou concluída a 2026-12-07; o próximo passo está em "Próximo".
+**Nenhuma em curso.** A Fase 27b ficou concluída a 2026-12-07; o próximo passo está em "Próximo".
 
 ## Feito
+- **Fase 27b · Desconto no "Mais caro" e contraste do modo escuro:** concluída (portão confirmado pelo utilizador a 2026-12-07; [`planning/fase-27b.md`](planning/fase-27b.md); decisões 0023 e 0024). Uma linha com desconto compara o preço pago e diz "com desconto" (o tomate de 06/12 passou a "Bom preço com desconto"). No modo escuro, os cartões têm contorno de 1 px (também os grupos do Histórico e os KPI do Painel) e a parte vazia das barras é mais clara; o claro não mudou. Sem migração nem pacotes. Blocos A, B e B-fix pelo Kilo Code (DeepSeek V4.1 Flash), revistos pelo Claude Opus.
 - **Fase 27 · Análise do talão no detalhe da compra:** concluída (portão confirmado pelo utilizador a 2026-12-07; [`planning/fase-27.md`](planning/fase-27.md); decisão 0023). No detalhe de cada compra, cada linha diz "Bom preço · o mais baixo em 6 meses", "Perto do mais baixo (+N %)" ou "Mais caro +N % · mais baixo: … no … a …", comparando na mesma escala (€/kg, €/L ou unidade) com os preços dos 183 dias anteriores; cartão "Bom preço em B de M artigos" e "Poupaste X em descontos"; menu "Mostrar". Sem migração nem pacotes. Blocos A e B pelo Kilo Code (DeepSeek V4.1 Flash), revistos pelo Claude Opus (correção da poupança sem rede).
 - **Fase 26 · Reimportar um talão não repete os preços:** concluída (portão confirmado pelo utilizador a 2026-12-06; [`planning/fase-26.md`](planning/fase-26.md)). O `importar_lote` deixa de gravar um preço igual a um preço ativo (mesmo artigo, loja, data, valor e origem) e não o repete no mesmo lote; os 23 preços repetidos que já existiam ficaram eliminados (`apagado_em`). Migração `fase26_precos_sem_repetir` aplicada e verificada no servidor; advisors sem avisos novos. Sem mudanças no Dart. Bloco A feito pelo Claude Opus, a pedido do utilizador.
 - **Fase 25 · Recarregar tudo sem esvaziar a cache:** concluída (portão confirmado pelo utilizador a 2026-12-01; [`planning/fase-25.md`](planning/fase-25.md)). Depois de uma importação, o `recarregarTudo` só limpa os cursores e volta a puxar tudo: sem rede, a cache fica visível em vez de vazia. "Apagar todos os dados" continua a limpar a cache. Teste que falhava antes. Executada pelo Kilo Code (GLM 5.3) e revista pelo Claude Opus.
@@ -50,8 +51,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-- **Fase 27b · Desconto no "Mais caro" e contraste do modo escuro:** plano aprovado a 2026-12-07 (A em Q1 e Q2; [`planning/fase-27b.md`](planning/fase-27b.md)). Bloco A (desconto: compara o preço pago e diz "com desconto") feito e revisto a 2026-12-07. Bloco B (contraste do modo escuro: contorno nos cartões e pista mais clara) feito e revisto a 2026-12-07; bloco B-fix (o mesmo contorno nos KPI do Painel e nos grupos do Histórico) feito e revisto a 2026-12-07. A seguir: bloco C (portão).
-- Depois: escolher a próxima fase do [`planning/roteiro-ideias-supersave.md`](planning/roteiro-ideias-supersave.md). A Fase 28 (preço visto na prateleira): fotos de E.Leclerc, Pingo Doce e Lidl vistas (resumo no roteiro); faltam Mercadona, Intermarché e o código da embalagem no Lidl. As Fases 30 (lista a partir de texto) e 31 (dicas antes da fotografia) não precisam de fotos.
+- Escolher a próxima fase do [`planning/roteiro-ideias-supersave.md`](planning/roteiro-ideias-supersave.md). A Fase 28 (preço visto na prateleira): fotos de E.Leclerc, Pingo Doce e Lidl vistas (resumo no roteiro); faltam Mercadona, Intermarché e o código da embalagem no Lidl. As Fases 30 (lista a partir de texto) e 31 (dicas antes da fotografia) não precisam de fotos.
 - Continuam no [`planning/notas.md`](planning/notas.md): subir o Flutter no computador e no CI juntos; CSV "Já existe"; caminho `reiniciado_em`.
 
 ## Pendentes sem fase

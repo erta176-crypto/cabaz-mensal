@@ -1,6 +1,6 @@
 # Fase 27b · Desconto no "Mais caro" e contraste do modo escuro
 
-**Estado:** APROVADO a 2026-12-07. Respostas do utilizador: **A em Q1 e Q2** (secção 2). Vem das duas notas do portão da Fase 27 (`notas.md`). Blocos A → B → B-fix → C, um por conversa (o B-fix foi acrescentado na revisão do B, a 2026-12-07, com a resposta A do utilizador). **Sem migração, sem RPC, sem pacotes e sem permissões.**
+**Estado:** CONCLUÍDA a 2026-12-07 (portão confirmado pelo utilizador). Aprovada a 2026-12-07. Respostas do utilizador: **A em Q1 e Q2** (secção 2). Vem das duas notas do portão da Fase 27 (`notas.md`). Blocos A → B → B-fix → C, um por conversa (o B-fix foi acrescentado na revisão do B, a 2026-12-07, com a resposta A do utilizador). **Sem migração, sem RPC, sem pacotes e sem permissões.**
 
 **Executor:** DeepSeek V4.1 Flash (A e B). Se um bloco falhar a revisão, repete-se com GLM 5.3. **Revisor:** Claude Opus.
 
@@ -160,7 +160,7 @@ As decisões D1 a D5 já seguem as respostas A. O executor não as muda.
 
 **Relatório:** `docs/planning/fase-27b-bfix-report.md`, no formato da secção 6.
 
-### C · Revisão e portão [ ]
+### C · Revisão e portão [x]
 **Revisor e utilizador.**
 1. Revisor: diff, os três comandos, builds da web e do APK release, `adb install -r` por cima (confirmar antes e depois que `pt.cabazmensal.app` está instalado).
 2. Utilizador: no telemóvel e no Chrome, em modo escuro: Painel, Histórico, detalhe da compra de 06/12 (o tomate deve dizer "Bom preço com desconto") e Lista. Confirmar o portão.
