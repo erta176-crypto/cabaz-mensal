@@ -193,6 +193,9 @@ class _PainelPageState extends ConsumerState<PainelPage> {
     }) => Card(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(CoresCabaz.raioKpi),
+        side: tema.brightness == Brightness.dark
+            ? const BorderSide(color: Cores.contornoCartaoEscuro)
+            : BorderSide.none,
       ),
       child: Padding(
         padding: const EdgeInsets.all(12),

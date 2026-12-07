@@ -358,6 +358,9 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
               decoration: BoxDecoration(
                 color: tema.colorScheme.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(CoresCabaz.raioCartao),
+                border: tema.brightness == Brightness.dark
+                    ? Border.all(color: Cores.contornoCartaoEscuro)
+                    : null,
                 boxShadow: [
                   BoxShadow(
                     color: cores.sombraCartao.withValues(alpha: 0.08),

@@ -95,6 +95,7 @@ void main() {
     double largura = 500,
     double menu = 0,
     bool amplo = false,
+    Brightness brilho = Brightness.light,
   }) async {
     t.view.physicalSize = Size(largura, 3000);
     t.view.devicePixelRatio = 1;
@@ -127,7 +128,7 @@ void main() {
           registosPrecoProvider.overrideWith((_, _) => Stream.value(const [])),
         ],
         child: MaterialApp(
-          theme: construirTema(Brightness.light, fontesGoogle: false),
+          theme: construirTema(brilho, fontesGoogle: false),
           // [menu] simula o menu fixo do ecrã largo, ao lado da página.
           home: home,
         ),
@@ -135,6 +136,41 @@ void main() {
     );
     await t.pumpAndSettle();
   }
+
+  testWidgets('no escuro, os cartões KPI têm contorno (0024)', (t) async {
+    await abrir(
+      t,
+      _EstatisticasFalsas(() async => ResultadoPainel(_dados())),
+      brilho: Brightness.dark,
+    );
+
+    final cartao = t.widget<Card>(
+      find
+          .ancestor(
+            of: find.text('Média por compra'),
+            matching: find.byType(Card),
+          )
+          .first,
+    );
+    final forma = cartao.shape! as RoundedRectangleBorder;
+    expect(forma.side, const BorderSide(color: Cores.contornoCartaoEscuro));
+    expect(forma.borderRadius, BorderRadius.circular(CoresCabaz.raioKpi));
+  });
+
+  testWidgets('no claro, os cartões KPI não têm contorno', (t) async {
+    await abrir(t, _EstatisticasFalsas(() async => ResultadoPainel(_dados())));
+
+    final cartao = t.widget<Card>(
+      find
+          .ancestor(
+            of: find.text('Média por compra'),
+            matching: find.byType(Card),
+          )
+          .first,
+    );
+    final forma = cartao.shape! as RoundedRectangleBorder;
+    expect(forma.side, BorderSide.none);
+  });
 
   testWidgets('mostra os 4 números formatados', (t) async {
     await abrir(t, _EstatisticasFalsas(() async => ResultadoPainel(_dados())));

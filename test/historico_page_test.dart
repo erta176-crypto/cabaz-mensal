@@ -142,6 +142,7 @@ void main() {
     _Dados? dados,
     double letra = 1,
     bool amplo = false,
+    Brightness brilho = Brightness.light,
   }) async {
     t.view.physicalSize = Size(largura, altura);
     t.view.devicePixelRatio = 1;
@@ -176,13 +177,35 @@ void main() {
           if (dados != null) dadosRepositoryProvider.overrideWithValue(dados),
         ],
         child: MaterialApp(
-          theme: construirTema(Brightness.light, fontesGoogle: false),
+          theme: construirTema(brilho, fontesGoogle: false),
           home: home,
         ),
       ),
     );
     await t.pumpAndSettle();
   }
+
+  testWidgets('no escuro, os grupos por mês têm contorno (0024)', (t) async {
+    final repo = _EstatisticasFalsas(() async => _compras);
+    await abrir(t, repo, brilho: Brightness.dark);
+
+    final decorado = t.widget<DecoratedSliver>(
+      find.byType(DecoratedSliver).first,
+    );
+    final decoracao = decorado.decoration as BoxDecoration;
+    expect(decoracao.border, Border.all(color: Cores.contornoCartaoEscuro));
+  });
+
+  testWidgets('no claro, os grupos por mês não têm contorno', (t) async {
+    final repo = _EstatisticasFalsas(() async => _compras);
+    await abrir(t, repo);
+
+    final decorado = t.widget<DecoratedSliver>(
+      find.byType(DecoratedSliver).first,
+    );
+    final decoracao = decorado.decoration as BoxDecoration;
+    expect(decoracao.border, isNull);
+  });
 
   testWidgets('agrupa por mês com o cabeçalho certo', (t) async {
     final repo = _EstatisticasFalsas(() async => _compras);

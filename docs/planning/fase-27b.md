@@ -123,7 +123,7 @@ As decisões D1 a D5 já seguem as respostas A. O executor não as muda.
 
 **Critérios de aceitação:** os contrastes da D5 nos testes; o claro sem mudanças; os três comandos passam sem avisos.
 
-### B-fix · Contorno nos cartões que não usam o `cardTheme` [ ]
+### B-fix · Contorno nos cartões que não usam o `cardTheme` [x]
 **Modelo:** DeepSeek V4.1 Flash — 2 ficheiros de UI, os seus 2 testes e 1 decisão; uma só camada, sem peças partilhadas.
 
 **Commit base:** o commit deste plano, a seguir ao bloco B (`533808f`). Antes de alterar qualquer ficheiro, correr `git rev-parse HEAD` e `git status --porcelain`; se o working tree não estiver limpo, PARAR e registar no relatório.
