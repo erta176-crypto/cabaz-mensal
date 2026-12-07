@@ -1,9 +1,9 @@
 # Estado do projeto
 
-*Atualizado em 2026-12-06. Manter curto; o detalhe está nos ficheiros ligados.*
+*Atualizado em 2026-12-07. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Nenhuma em curso.** A Fase 26 ficou concluída a 2026-12-06; o próximo passo está em "Próximo".
+**Fase 27 · Análise do talão no detalhe da compra** — blocos A e B feitos a 2026-12-07; falta o bloco C (revisão e portão). Plano: [`planning/fase-27.md`](planning/fase-27.md).
 
 ## Feito
 - **Fase 26 · Reimportar um talão não repete os preços:** concluída (portão confirmado pelo utilizador a 2026-12-06; [`planning/fase-26.md`](planning/fase-26.md)). O `importar_lote` deixa de gravar um preço igual a um preço ativo (mesmo artigo, loja, data, valor e origem) e não o repete no mesmo lote; os 23 preços repetidos que já existiam ficaram eliminados (`apagado_em`). Migração `fase26_precos_sem_repetir` aplicada e verificada no servidor; advisors sem avisos novos. Sem mudanças no Dart. Bloco A feito pelo Claude Opus, a pedido do utilizador.
@@ -49,7 +49,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-- **Fase 27 · Análise do talão no detalhe da compra:** plano aprovado a 2026-12-07 (A em Q1 a Q5; [`planning/fase-27.md`](planning/fase-27.md)). Bloco A (lógica, decisão 0023) feito pelo Kilo Code (DeepSeek V4.1 Flash) e aprovado a 2026-12-07. A seguir: bloco B (detalhe da compra), DeepSeek. Roteiro das ideias inspiradas na SuperSave: [`planning/roteiro-ideias-supersave.md`](planning/roteiro-ideias-supersave.md). A Fase 28 (preço visto na prateleira) espera pelas fotos das etiquetas.
+- **Fase 27 · Análise do talão no detalhe da compra:** blocos A (lógica, decisão 0023) e B (detalhe da compra) feitos a 2026-12-07 ([`planning/fase-27.md`](planning/fase-27.md)). A seguir: bloco C (revisão, chrome em claro e escuro, 2 compras reais contra o SQL e builds do portão). Roteiro das ideias inspiradas na SuperSave: [`planning/roteiro-ideias-supersave.md`](planning/roteiro-ideias-supersave.md). A Fase 28 (preço visto na prateleira): fotos de E.Leclerc, Pingo Doce e Lidl vistas (resumo no roteiro); faltam Mercadona, Intermarché e o código da embalagem no Lidl.
 - Continuam no [`planning/notas.md`](planning/notas.md): subir o Flutter no computador e no CI juntos; CSV "Já existe"; caminho `reiniciado_em`.
 
 ## Pendentes sem fase

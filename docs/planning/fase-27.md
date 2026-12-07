@@ -147,7 +147,7 @@ As decisões D1 a D10 já seguem as respostas A. O executor não as muda.
 
 **Critérios de aceitação:** todos os testes novos passam; nenhum teste existente mudou; o ficheiro não importa `package:flutter`; os três comandos passam sem avisos.
 
-### B · Detalhe da compra: resumo, marcas e filtro [ ]
+### B · Detalhe da compra: resumo, marcas e filtro [x] (2026-12-07; revisto: format e analyze sem avisos, 831 testes verdes e 1 saltado, que já o estava. Correção do revisor, a pedido do utilizador: sem rede ou a carregar, a poupança deixava de aparecer; volta a aparecer como "Poupaste X em descontos", com teste que falhava antes)
 **Modelo:** DeepSeek V4.1 Flash — 1 ficheiro de UI e o seu teste. Se falhar a revisão, GLM 5.3.
 
 **Ficheiros:**
