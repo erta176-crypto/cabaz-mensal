@@ -1,6 +1,6 @@
 # Fase 27 · Análise do talão no detalhe da compra
 
-**Estado:** APROVADO a 2026-12-07. Respostas do utilizador: **A em Q1, Q2, Q3, Q4 e Q5** (secção 2). Vem do [`roteiro-ideias-supersave.md`](roteiro-ideias-supersave.md) (ideia 1). Blocos A → B → C, um por conversa. **Sem migração, sem RPC, sem pacote e sem permissões novas.**
+**Estado:** concluída (portão confirmado pelo utilizador a 2026-12-07). Plano aprovado a 2026-12-07. Respostas do utilizador: **A em Q1, Q2, Q3, Q4 e Q5** (secção 2). Vem do [`roteiro-ideias-supersave.md`](roteiro-ideias-supersave.md) (ideia 1). Blocos A → B → C, um por conversa. **Sem migração, sem RPC, sem pacote e sem permissões novas.**
 
 **Executor:** DeepSeek V4.1 Flash (A e B). Se o B falhar a revisão, repete-se com GLM 5.3. **Revisor:** Claude Opus.
 
@@ -178,7 +178,7 @@ As decisões D1 a D10 já seguem as respostas A. O executor não as muda.
 
 **Critérios de aceitação:** os testes antigos do detalhe continuam verdes sem serem enfraquecidos; os novos passam; os três comandos passam sem avisos; nenhum ficheiro fora da lista.
 
-### C · Revisão e portão [ ]
+### C · Revisão e portão [x] (2026-12-07; build da web e APK release sem erros, APK instalado com `adb install -r` (a app continua instalada); SQL de verificação em `supabase/verificacao/fase27.sql`; o utilizador viu no Chrome e no telemóvel e confirmou o portão)
 **Revisor e utilizador.**
 1. Revisor: diff, os três comandos, e `flutter run -d chrome --dart-define-from-file=env/local.json` em claro e escuro, abaixo e acima de 800 px (Histórico largo e detalhe em ecrã próprio).
 2. Revisor: escolher 2 compras reais (uma do Lidl recente e uma com artigos ao peso) e comparar 3 linhas de cada com o SQL da secção 0 (mesmo mínimo e mesmo estado, tendo em conta a escala).

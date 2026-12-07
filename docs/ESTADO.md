@@ -3,9 +3,10 @@
 *Atualizado em 2026-12-07. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Fase 27 · Análise do talão no detalhe da compra** — blocos A e B feitos a 2026-12-07; falta o bloco C (revisão e portão). Plano: [`planning/fase-27.md`](planning/fase-27.md).
+**Nenhuma em curso.** A Fase 27 ficou concluída a 2026-12-07; o próximo passo está em "Próximo".
 
 ## Feito
+- **Fase 27 · Análise do talão no detalhe da compra:** concluída (portão confirmado pelo utilizador a 2026-12-07; [`planning/fase-27.md`](planning/fase-27.md); decisão 0023). No detalhe de cada compra, cada linha diz "Bom preço · o mais baixo em 6 meses", "Perto do mais baixo (+N %)" ou "Mais caro +N % · mais baixo: … no … a …", comparando na mesma escala (€/kg, €/L ou unidade) com os preços dos 183 dias anteriores; cartão "Bom preço em B de M artigos" e "Poupaste X em descontos"; menu "Mostrar". Sem migração nem pacotes. Blocos A e B pelo Kilo Code (DeepSeek V4.1 Flash), revistos pelo Claude Opus (correção da poupança sem rede).
 - **Fase 26 · Reimportar um talão não repete os preços:** concluída (portão confirmado pelo utilizador a 2026-12-06; [`planning/fase-26.md`](planning/fase-26.md)). O `importar_lote` deixa de gravar um preço igual a um preço ativo (mesmo artigo, loja, data, valor e origem) e não o repete no mesmo lote; os 23 preços repetidos que já existiam ficaram eliminados (`apagado_em`). Migração `fase26_precos_sem_repetir` aplicada e verificada no servidor; advisors sem avisos novos. Sem mudanças no Dart. Bloco A feito pelo Claude Opus, a pedido do utilizador.
 - **Fase 25 · Recarregar tudo sem esvaziar a cache:** concluída (portão confirmado pelo utilizador a 2026-12-01; [`planning/fase-25.md`](planning/fase-25.md)). Depois de uma importação, o `recarregarTudo` só limpa os cursores e volta a puxar tudo: sem rede, a cache fica visível em vez de vazia. "Apagar todos os dados" continua a limpar a cache. Teste que falhava antes. Executada pelo Kilo Code (GLM 5.3) e revista pelo Claude Opus.
 - **Fase 24 · O orçamento entra na cópia JSON:** concluída (portão confirmado pelo utilizador a 2026-12-01; [`planning/fase-24.md`](planning/fase-24.md)). A cópia JSON passa a levar os orçamentos (lista opcional `orcamentos`, sem id; continua na versão 2) e restaurá-la repõe-nos com o id recalculado para quem importa (`idOrcamento`). Migração `fase24_orcamentos_copia` (`importar_seed` grava e conta os orçamentos) aplicada e verificada no servidor; advisors sem avisos novos. Executada pelo Kilo Code (DeepSeek V4.1 Flash e GLM 5.3) e revista pelo Claude Opus, bloco a bloco.
@@ -49,7 +50,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-- **Fase 27 · Análise do talão no detalhe da compra:** blocos A (lógica, decisão 0023) e B (detalhe da compra) feitos a 2026-12-07 ([`planning/fase-27.md`](planning/fase-27.md)). A seguir: bloco C (revisão, chrome em claro e escuro, 2 compras reais contra o SQL e builds do portão). Roteiro das ideias inspiradas na SuperSave: [`planning/roteiro-ideias-supersave.md`](planning/roteiro-ideias-supersave.md). A Fase 28 (preço visto na prateleira): fotos de E.Leclerc, Pingo Doce e Lidl vistas (resumo no roteiro); faltam Mercadona, Intermarché e o código da embalagem no Lidl.
+- Escolher a próxima fase do [`planning/roteiro-ideias-supersave.md`](planning/roteiro-ideias-supersave.md). A Fase 28 (preço visto na prateleira): fotos de E.Leclerc, Pingo Doce e Lidl vistas (resumo no roteiro); faltam Mercadona, Intermarché e o código da embalagem no Lidl. As Fases 30 (lista a partir de texto) e 31 (dicas antes da fotografia) não precisam de fotos.
 - Continuam no [`planning/notas.md`](planning/notas.md): subir o Flutter no computador e no CI juntos; CSV "Já existe"; caminho `reiniciado_em`.
 
 ## Pendentes sem fase
