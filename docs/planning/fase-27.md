@@ -120,7 +120,7 @@ As decisões D1 a D10 já seguem as respostas A. O executor não as muda.
 
 ## 3. Blocos
 
-### A · Lógica da análise (Dart puro, sem UI) [ ]
+### A · Lógica da análise (Dart puro, sem UI) [x] (2026-12-07; revisto: format e analyze sem avisos, 824 testes verdes e 1 saltado, que já o estava; `AnaliseCompra.linhas` é uma lista na ordem das linhas, a alternativa prevista)
 **Modelo:** DeepSeek V4.1 Flash — 1 ficheiro novo de lógica pura, 1 de teste e documentação; sem peças partilhadas.
 
 **Ficheiros:**

@@ -49,7 +49,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-- **Fase 27 · Análise do talão no detalhe da compra:** plano aprovado a 2026-12-07 (A em Q1 a Q5; [`planning/fase-27.md`](planning/fase-27.md)). Bloco A com o Kilo Code (DeepSeek V4.1 Flash). Roteiro das ideias inspiradas na SuperSave: [`planning/roteiro-ideias-supersave.md`](planning/roteiro-ideias-supersave.md). A Fase 28 (preço visto na prateleira) espera pelas fotos das etiquetas.
+- **Fase 27 · Análise do talão no detalhe da compra:** plano aprovado a 2026-12-07 (A em Q1 a Q5; [`planning/fase-27.md`](planning/fase-27.md)). Bloco A (lógica, decisão 0023) feito pelo Kilo Code (DeepSeek V4.1 Flash) e aprovado a 2026-12-07. A seguir: bloco B (detalhe da compra), DeepSeek. Roteiro das ideias inspiradas na SuperSave: [`planning/roteiro-ideias-supersave.md`](planning/roteiro-ideias-supersave.md). A Fase 28 (preço visto na prateleira) espera pelas fotos das etiquetas.
 - Continuam no [`planning/notas.md`](planning/notas.md): subir o Flutter no computador e no CI juntos; CSV "Já existe"; caminho `reiniciado_em`.
 
 ## Pendentes sem fase
