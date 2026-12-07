@@ -1,6 +1,6 @@
 # Fase 27b · Desconto no "Mais caro" e contraste do modo escuro
 
-**Estado:** APROVADO a 2026-12-07. Respostas do utilizador: **A em Q1 e Q2** (secção 2). Vem das duas notas do portão da Fase 27 (`notas.md`). Blocos A → B → C, um por conversa. **Sem migração, sem RPC, sem pacotes e sem permissões.**
+**Estado:** APROVADO a 2026-12-07. Respostas do utilizador: **A em Q1 e Q2** (secção 2). Vem das duas notas do portão da Fase 27 (`notas.md`). Blocos A → B → B-fix → C, um por conversa (o B-fix foi acrescentado na revisão do B, a 2026-12-07, com a resposta A do utilizador). **Sem migração, sem RPC, sem pacotes e sem permissões.**
 
 **Executor:** DeepSeek V4.1 Flash (A e B). Se um bloco falhar a revisão, repete-se com GLM 5.3. **Revisor:** Claude Opus.
 
@@ -122,6 +122,43 @@ As decisões D1 a D5 já seguem as respostas A. O executor não as muda.
 5. Correr todos os testes: algum teste de widget que compare a cor da pista no escuro pode ter de ser revisto; se acontecer, PARAR e registar no relatório antes de mexer.
 
 **Critérios de aceitação:** os contrastes da D5 nos testes; o claro sem mudanças; os três comandos passam sem avisos.
+
+### B-fix · Contorno nos cartões que não usam o `cardTheme` [ ]
+**Modelo:** DeepSeek V4.1 Flash — 2 ficheiros de UI, os seus 2 testes e 1 decisão; uma só camada, sem peças partilhadas.
+
+**Commit base:** o commit deste plano, a seguir ao bloco B (`533808f`). Antes de alterar qualquer ficheiro, correr `git rev-parse HEAD` e `git status --porcelain`; se o working tree não estiver limpo, PARAR e registar no relatório.
+
+**Pré-requisito 0 (vem da revisão do B):** o bloco B pôs o contorno de 1 px no `cardTheme`, mas há dois cartões que não passam por ele e ficam sem contorno no escuro:
+- os grupos por mês do Histórico: `lib/features/historico/historico_page.dart`, o `DecoratedSliver` com `BoxDecoration` (cerca da linha 357), sem `border`;
+- os 3 cartões KPI do Painel ("Compras", "Média por compra", "Poupança"): `lib/features/painel/painel_page.dart`, a função local `cartao` dentro de `_kpis` (cerca da linha 193), cujo `Card(shape: RoundedRectangleBorder(...))` substitui a forma do tema e apaga o contorno.
+
+**Impacto:** só estes dois ecrãs, e só no escuro. `Cores.contornoCartaoEscuro` já existe em `lib/core/tema.dart` (bloco B), que os dois ficheiros já importam. O `tema.dart` não muda.
+
+**Ficheiros:**
+- `lib/features/historico/historico_page.dart`;
+- `lib/features/painel/painel_page.dart`;
+- `test/historico_page_test.dart`;
+- `test/painel_page_test.dart`;
+- `docs/decisions/0024-contraste-modo-escuro.md` (acrescentar os dois sítios);
+- `docs/planning/fase-27b.md` (marcar o bloco).
+
+**Tarefas:**
+1. **Primeiro os testes que falham:**
+   - nos helpers `abrir` de `test/historico_page_test.dart` (linha 136) e de `test/painel_page_test.dart` (linha 92), parâmetro opcional novo `Brightness brilho = Brightness.light`, usado em `construirTema(brilho, fontesGoogle: false)`. Por omissão fica igual a hoje; os testes que já existem não mudam;
+   - Histórico, teste novo: com `brilho: Brightness.dark`, a `decoration` do primeiro `DecoratedSliver` é um `BoxDecoration` com `border` igual a `Border.all(color: Cores.contornoCartaoEscuro)`; com o claro, `border` é `null`;
+   - Painel, teste novo: com `brilho: Brightness.dark`, o `Card` antepassado do texto "Média por compra" tem `shape` `RoundedRectangleBorder` com `side` igual a `const BorderSide(color: Cores.contornoCartaoEscuro)` e `borderRadius` `BorderRadius.circular(CoresCabaz.raioKpi)`; com o claro, `side` é `BorderSide.none`;
+   - correr os dois ficheiros e mostrar no relatório que os testes do escuro falham antes da alteração.
+2. Histórico: no `BoxDecoration` do `DecoratedSliver`, acrescentar `border: tema.brightness == Brightness.dark ? Border.all(color: Cores.contornoCartaoEscuro) : null`. A cor, o raio e as sombras não mudam.
+3. Painel: no `RoundedRectangleBorder` da função `cartao`, acrescentar `side: tema.brightness == Brightness.dark ? const BorderSide(color: Cores.contornoCartaoEscuro) : BorderSide.none`. O raio (`raioKpi`) não muda. `tema` já existe no início de `_kpis`.
+4. Decisão 0024: na secção "Decisão", uma alínea a dizer que o mesmo contorno se aplica aos grupos por mês do Histórico e aos cartões KPI do Painel, porque não usam o `cardTheme`. Na secção "Testes", uma linha com os dois testes novos.
+
+**Critérios de aceitação:**
+- os dois testes do escuro falhavam antes e passam depois;
+- no claro, nada muda: os testes que já existem passam sem mudanças, e os testes novos confirmam `null` ou `BorderSide.none` no claro;
+- só os 6 ficheiros da lista mudaram;
+- os três comandos passam sem avisos.
+
+**Relatório:** `docs/planning/fase-27b-bfix-report.md`, no formato da secção 6.
 
 ### C · Revisão e portão [ ]
 **Revisor e utilizador.**
