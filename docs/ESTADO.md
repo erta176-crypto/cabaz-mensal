@@ -50,7 +50,8 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-- Escolher a próxima fase do [`planning/roteiro-ideias-supersave.md`](planning/roteiro-ideias-supersave.md). A Fase 28 (preço visto na prateleira): fotos de E.Leclerc, Pingo Doce e Lidl vistas (resumo no roteiro); faltam Mercadona, Intermarché e o código da embalagem no Lidl. As Fases 30 (lista a partir de texto) e 31 (dicas antes da fotografia) não precisam de fotos.
+- **Fase 27b · Desconto no "Mais caro" e contraste do modo escuro:** plano PROPOSTO a 2026-12-07, à espera da aprovação (Q1 e Q2; [`planning/fase-27b.md`](planning/fase-27b.md)).
+- Depois: escolher a próxima fase do [`planning/roteiro-ideias-supersave.md`](planning/roteiro-ideias-supersave.md). A Fase 28 (preço visto na prateleira): fotos de E.Leclerc, Pingo Doce e Lidl vistas (resumo no roteiro); faltam Mercadona, Intermarché e o código da embalagem no Lidl. As Fases 30 (lista a partir de texto) e 31 (dicas antes da fotografia) não precisam de fotos.
 - Continuam no [`planning/notas.md`](planning/notas.md): subir o Flutter no computador e no CI juntos; CSV "Já existe"; caminho `reiniciado_em`.
 
 ## Pendentes sem fase
@@ -59,6 +60,7 @@
 - Talões de exemplo (reais) em `dados-privados/talões/` (fora do git); os testes usam talões fictícios.
 
 ## Decisões em aberto
+- Fase 27b: Q1 (desconto) e Q2 (contraste do modo escuro).
 - Fase 28: origem e forma de achar o artigo (no roteiro). As fotos das etiquetas estão em `dados-privados/prateleiras/` (2026-12-07).
 - Plugins Flutter do Claude Code: ficam o `flutter` e o `dart-flutter` (este traz o MCP Dart); o `flutter-skills` foi desligado nas definições do utilizador (2026-11-29).
 
