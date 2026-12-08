@@ -141,7 +141,7 @@ As decisões D1 a D10 já seguem as respostas A. O executor não as muda.
 
 **Critérios de aceitação:** `google_mlkit_commons` 0.13.0 e o OCR inalterados no lock; API confirmada com o caminho do ficheiro no relatório; os builds APK e web passam; tamanhos antes e depois no relatório; os três comandos passam sem avisos.
 
-### C · Lógica pura [ ]
+### C · Lógica pura [x]
 **Modelo:** DeepSeek V4.1 Flash — 1 ficheiro de lógica pura e o seu teste; sem peças partilhadas.
 
 **Ficheiros:**
