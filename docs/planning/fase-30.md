@@ -1,6 +1,6 @@
 # Fase 30 · Lista a partir de texto
 
-**Estado:** APROVADA a 2026-12-08. Respostas do utilizador: **A em Q1, Q2 e Q3** (secção 2). Ideia 4 do [`roteiro-ideias-supersave.md`](roteiro-ideias-supersave.md). Blocos A → B → C, um por conversa. **Sem migração, sem RPC, sem pacotes e sem permissões.**
+**Estado:** CONCLUÍDA a 2026-12-08 (portão confirmado pelo utilizador). Aprovada a 2026-12-08. Respostas do utilizador: **A em Q1, Q2 e Q3** (secção 2). Ideia 4 do [`roteiro-ideias-supersave.md`](roteiro-ideias-supersave.md). Blocos A → B → C, um por conversa. **Sem migração, sem RPC, sem pacotes e sem permissões.**
 
 **Executor:** DeepSeek V4.1 Flash (A e B). Se um bloco falhar a revisão, repete-se com GLM 5.3. **Revisor:** Claude Opus.
 
@@ -117,7 +117,7 @@ As decisões D1 a D9 já seguem as respostas A. O executor não as muda.
 
 **Critérios de aceitação:** os testes acima passam; os testes que já existem passam sem mudanças; só os ficheiros da lista mudaram; os três comandos passam sem avisos.
 
-### C · Revisão e portão [ ]
+### C · Revisão e portão [x]
 **Revisor e utilizador.**
 1. Revisor: diff, os três comandos, builds da web e do APK release, `adb install -r` por cima (confirmar antes e depois que `pt.cabazmensal.app` está instalado).
 2. Utilizador: no telemóvel e no Chrome, colar uma lista real (de uma nota ou de uma mensagem), conferir os artigos achados, juntar e "Anular". Confirmar o portão.
