@@ -51,7 +51,8 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-- Escolher a próxima fase do [`planning/roteiro-ideias-supersave.md`](planning/roteiro-ideias-supersave.md). A Fase 28 (preço visto na prateleira): fotos de E.Leclerc, Pingo Doce e Lidl vistas (resumo no roteiro); faltam Mercadona, Intermarché e o código da embalagem no Lidl. As Fases 30 (lista a partir de texto) e 31 (dicas antes da fotografia) não precisam de fotos.
+- Fases 30 ([`planning/fase-30.md`](planning/fase-30.md), lista a partir de texto) e 31 ([`planning/fase-31.md`](planning/fase-31.md), dicas antes da fotografia): planos APROVADOS a 2026-12-08 (A em todas as perguntas). A seguir: Fase 30, bloco A (Kilo Code, DeepSeek V4.1 Flash).
+- Fase 28 (preço visto na prateleira): as fotos de 08/12 chegam para decidir (resumo no [`planning/roteiro-ideias-supersave.md`](planning/roteiro-ideias-supersave.md)); o código da embalagem é EAN nas 5 lojas. Planear depois da 30 e da 31.
 - Continuam no [`planning/notas.md`](planning/notas.md): subir o Flutter no computador e no CI juntos; CSV "Já existe"; caminho `reiniciado_em`.
 
 ## Pendentes sem fase

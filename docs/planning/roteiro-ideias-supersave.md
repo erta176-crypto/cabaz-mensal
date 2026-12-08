@@ -59,13 +59,17 @@
 | E.Leclerc (5) | Eletrónica (papel digital) | **EAN-13 escrito e em barras** (ex.: azeite 750 ml, café 100 g, rebuçados 200 g). Os 5 dígitos de controlo batem certo. | Preço grande com cêntimos à parte; "8.65€/L", "37.90€/kg" com **ponto**; tamanho escrito ("750mL", "0.108kg") |
 | Pingo Doce (3) | Papel (amarela normal; laranja "APROVEITE!" na promoção) | **EAN-13 escrito e em barras** (marca própria `560…`, Nestlé, ovos `843…`) e um código interno da loja (`0870-…`) | "2,09€" com vírgula; "Preço kg: 1,67€" ou "Preço Unid.: 0,26€"; data da etiqueta. Promoção: "ANTES 6,29€ / AGORA 3,99€", "Poupe mais de 35 %", "Promoção válida de 01/12 a 07/12" |
 | Lidl (4) | Eletrónica | **Sem EAN**: só um DataMatrix (conteúdo não confirmei) e um número interno de 7 dígitos (ex.: `0080615`, "PLU60" na fruta) | "4.59" com ponto; "1 KG = 4,59" com vírgula; artigos ao peso e embalagens ("Alho Francês 500g 2.39 · 1 KG = 4,78") |
-| Mercadona, Intermarché | — | Sem fotos | — |
+| Mercadona (4, de 08/12) | Papel (laranja normal; amarela "baixa de preço" com o antigo riscado) | O código de barras da etiqueta é um **código interno de 6 dígitos** (escrito por baixo das barras); o EAN-13 só aparece **em letra pequena** (marca própria `8480000…`). Três das quatro fotos são de etiquetas de Espanha; a de Portugal é pequena e não se lê o código (não confirmei em loja portuguesa) | "1,75€" com vírgula; "1 KILO: 6,341€" |
+| Intermarché (2, de 08/12) | Eletrónica (e uma de papel antiga, de 2022) | **EAN-13 escrito por baixo das barras** (`360…`, `560…`) e um código interno de 7 dígitos | "3 59" com cêntimos à parte; "14.36€/L" com ponto; "PROMO" a negro |
+| Lidl · embalagem (3, de 08/12) | — | **EAN normal na embalagem**: EAN-13 de marca de fora (`560…`), EAN-13 de marca própria (`4335619…`) e **EAN-8** (`2003…`). Os dígitos de controlo batem certo; o `normalizarEan` já aceita EAN-8 | — |
 
 **O que isto quer dizer para a Fase 28:**
 - No **Pingo Doce e no E.Leclerc**, ler o código de barras **da etiqueta** dá o EAN do artigo: não é preciso pegar na embalagem.
 - No **Lidl** (43 das 50 compras dos últimos 6 meses), a etiqueta não tem EAN. Lá, ou se lê o código da **embalagem**, ou se procura o artigo pelo nome. O número interno de 7 dígitos não liga a nada que a app tenha (os talões do Lidl não o trazem: não confirmei).
 - Ler o **preço** da etiqueta por OCR seria difícil: cada loja usa um formato (ponto ou vírgula, cêntimos à parte, preço "antes" riscado, preço por kg ao lado). Continua fora do MVP.
-- Ainda faltam: Mercadona e Intermarché; uma etiqueta "com cartão" e uma "leve 2"; e, no Lidl, 2 ou 3 fotos do código de barras da embalagem.
+- **Fotos de 08/12:** o código de barras **da embalagem** é um EAN normal nas 5 lojas (no Lidl, confirmado com 3 embalagens). O da **etiqueta** só dá o EAN no E.Leclerc, no Pingo Doce e no Intermarché; no Mercadona é um código interno e no Lidl não há.
+- **Chegam para decidir a Fase 28** (2026-12-08): a regra simples é "ler o código da embalagem", que funciona em todas as lojas. Continuam a faltar uma etiqueta "com cartão" e uma "leve 2", mas só interessavam ao OCR do preço, que está fora do MVP.
+- Antes de planear a 28 com a Opção B: confirmar no pub.dev que o `google_mlkit_barcode_scanning` é compatível com o `google_mlkit_commons` do `google_mlkit_text_recognition` 0.17.1.
 
 **Perguntas a responder com as fotos (proposta, não decidido):**
 - Origem: Opção A — reutilizar `manual` (já quer dizer "à mão, sem compra"; sem migração). Vantagem: zero servidor, zero risco nas apps antigas. Desvantagem: não distingue "editei o artigo" de "vi na prateleira". Opção B — origem nova `prateleira`. Vantagem: distingue. Desvantagem: migração da `check`, enum `OrigemPreco` atualizado **antes** do primeiro registo (senão `byName` rebenta), cópia JSON. Recomendação provisória: A.
