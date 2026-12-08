@@ -115,7 +115,7 @@ As decisões D1 a D10 já seguem as respostas A. O executor não as muda.
 
 **Critérios de aceitação:** os 5 testes passam; os testes que já existem passam sem mudanças; só os ficheiros da lista mudaram; os três comandos passam sem avisos.
 
-### B · Pacote e leitor do código de barras [ ]
+### B · Pacote e leitor do código de barras [x]
 **Modelo:** GLM 5.3 — pacote nativo novo e `pubspec.yaml`.
 
 **Ficheiros:**
