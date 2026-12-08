@@ -81,7 +81,7 @@ As decisões D1 a D10 já seguem as respostas A. O executor não as muda.
 
 ## 3. Blocos
 
-### A · `registarPreco` no repositório [ ]
+### A · `registarPreco` no repositório [x]
 **Modelo:** GLM 5.3 — persistência e interface partilhada do repositório.
 
 **Impacto:** `ArtigosRepository` é implementado só por `LocalArtigosRepository` em `lib/`; os 3 falsos dos testes usam `noSuchMethod` (não partem). O `guardar` não muda.

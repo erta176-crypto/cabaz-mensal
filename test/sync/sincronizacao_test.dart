@@ -382,6 +382,86 @@ void main() {
     });
   });
 
+  group('preço visto na loja', () {
+    Future<bool> registar({int precoCent = 129}) =>
+        telemovel.artigos.registarPreco(
+          artigoId: leite,
+          lojaId: lidl,
+          precoCent: precoCent,
+          texto: 'LEITE UHT 1L',
+        );
+
+    /// Registo de outro dispositivo, já no servidor.
+    void precoNoServidor(String id, String data, {bool apagado = false}) {
+      servidor.escreverDireto('registos_preco', {
+        'id': id,
+        'artigo_id': leite,
+        'loja_id': lidl,
+        'data': data,
+        'preco_cent': 129,
+        'origem': 'talao',
+        'texto': 'LEITE UHT 1L',
+        if (apagado) 'apagado_em': servidor.tique().toIso8601String(),
+      });
+    }
+
+    test(
+      'grava origem manual, a data de hoje e o texto; chega ao servidor',
+      () async {
+        expect(await registar(), isTrue);
+        final cache = await telemovel.base.lerTabela('registos_preco');
+        expect(cache, hasLength(1));
+        expect(cache.single['origem'], 'manual');
+        expect(cache.single['data'], dataIso(DateTime.now()));
+        expect(cache.single['texto'], 'LEITE UHT 1L');
+        expect(cache.single['preco_cent'], 129);
+
+        await telemovel.sincronizar();
+        final noServidor = servidor
+            .t('registos_preco')
+            .where((r) => r['artigo_id'] == leite);
+        expect(noServidor, hasLength(1));
+        expect(noServidor.single['origem'], 'manual');
+        expect(noServidor.single['data'], dataIso(DateTime.now()));
+        expect(noServidor.single['texto'], 'LEITE UHT 1L');
+      },
+    );
+
+    test('o mesmo preço de outro dia grava outro registo', () async {
+      precoNoServidor('preco-outro-dia', '2026-10-01');
+      await telemovel.sincronizar();
+
+      expect(await registar(), isTrue);
+      expect(await telemovel.base.lerTabela('registos_preco'), hasLength(2));
+    });
+
+    test('o mesmo preço do mesmo dia não grava (só 1 registo)', () async {
+      expect(await registar(), isTrue);
+      expect(await registar(), isFalse);
+      expect(await telemovel.base.lerTabela('registos_preco'), hasLength(1));
+    });
+
+    test('um registo igual mas apagado não conta', () async {
+      precoNoServidor('preco-apagado', dataIso(DateTime.now()), apagado: true);
+      await telemovel.sincronizar();
+
+      expect(await registar(), isTrue);
+      final cache = await telemovel.base.lerTabela('registos_preco');
+      expect(cache, hasLength(1));
+      expect(cache.single['apagado_em'], isNull);
+    });
+
+    test('preço diferente no mesmo dia grava e passa a ser o atual', () async {
+      expect(await registar(precoCent: 129), isTrue);
+      expect(await registar(precoCent: 199), isTrue);
+      final atuais = await telemovel.artigos.observarPrecosAtuais().first;
+      final atual = atuais.firstWhere(
+        (p) => p.artigoId == leite && p.lojaId == lidl,
+      );
+      expect(atual.precoCent, 199);
+    });
+  });
+
   group('código de barras', () {
     test('um EAN criado no telemóvel aparece no pc', () async {
       await telemovel.artigos.guardar(

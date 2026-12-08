@@ -304,6 +304,35 @@ class LocalArtigosRepository implements ArtigosRepository {
   }
 
   @override
+  Future<bool> registarPreco({
+    required String artigoId,
+    required String lojaId,
+    required int precoCent,
+    String? texto,
+  }) async {
+    final hoje = dataIso(DateTime.now());
+    final repetido = (await _base.lerTabela('registos_preco')).any(
+      (r) =>
+          r['artigo_id'] == artigoId &&
+          r['loja_id'] == lojaId &&
+          r['data'] == hoje &&
+          r['preco_cent'] == precoCent,
+    );
+    if (repetido) return false;
+    await _escrita.inserir('registos_preco', {
+      'id': _novoId(),
+      'artigo_id': artigoId,
+      'loja_id': lojaId,
+      'data': hoje,
+      'preco_cent': precoCent,
+      'origem': 'manual',
+      'criado_em': _agora(),
+      'texto': texto,
+    });
+    return true;
+  }
+
+  @override
   Future<void> definirEmbalagem(
     String artigoId,
     String chave,

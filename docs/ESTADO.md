@@ -3,7 +3,7 @@
 *Atualizado em 2026-12-08. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Fase 28 · Preço visto na loja:** aprovada a 2026-12-08 (A em Q1 a Q5; [`planning/fase-28.md`](planning/fase-28.md)). Blocos A → B → C → D → E; a seguir o bloco A (GLM 5.3).
+**Fase 28 · Preço visto na loja:** aprovada a 2026-12-08 (A em Q1 a Q5; [`planning/fase-28.md`](planning/fase-28.md)). Blocos A → B → C → D → E; **bloco A feito** (`registarPreco` no `ArtigosRepository` e em `LocalArtigosRepository`, com 5 testes em `test/sync/sincronizacao_test.dart`); a seguir o bloco B (pacote e leitor do código de barras).
 
 ## Feito
 - **Fase 31 · Dicas antes de fotografar o talão:** concluída (portão confirmado pelo utilizador a 2026-12-08; [`planning/fase-31.md`](planning/fase-31.md); decisão 0026). Antes de a câmara abrir (botão e atalho "Fotografar talão"), 5 dicas curtas com "Não mostrar outra vez" (guardado só no aparelho); botão "Dicas para a fotografia" para as voltar a ver. Recorte automático fica em `notas.md`. Sem migração nem pacotes. Bloco A pelo Kilo Code (DeepSeek V4.1 Flash), revisto pelo Claude Opus.
@@ -53,7 +53,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-- Fase 28, bloco A: `registarPreco` no repositório (GLM 5.3).
+- Fase 28, bloco B: pacote `google_mlkit_barcode_scanning` 0.16.1 e `lib/features/artigos/ler_codigo.dart` (GLM 5.3).
 - Continuam no [`planning/notas.md`](planning/notas.md): subir o Flutter no computador e no CI juntos; CSV "Já existe"; caminho `reiniciado_em`.
 
 ## Pendentes sem fase

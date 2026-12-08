@@ -96,6 +96,16 @@ abstract interface class ArtigosRepository {
     bool novo = false,
   });
 
+  /// Regista um preço visto na loja, com a data de hoje e origem 'manual'
+  /// (Fase 28). Não grava se já houver um registo ativo igual (artigo, loja,
+  /// dia e preço). Devolve se gravou.
+  Future<bool> registarPreco({
+    required String artigoId,
+    required String lojaId,
+    required int precoCent,
+    String? texto,
+  });
+
   /// Define à mão o tamanho de uma embalagem ([chave]: chaveEmbalagem);
   /// null limpa. Vai pela fila, como as outras edições.
   Future<void> definirEmbalagem(String artigoId, String chave, Medida? medida);
