@@ -18,6 +18,7 @@ import 'concluir_compra_page.dart';
 import '../artigos/ver_artigo.dart';
 import 'dialogos_lista.dart';
 import 'folha_sugestao.dart';
+import 'folha_texto_lista.dart';
 import 'lista_logica.dart';
 import '../../export/escrever_pdf.dart';
 import '../../export/texto_lista.dart';
@@ -190,6 +191,45 @@ class _ListaPageState extends ConsumerState<ListaPage> {
     );
   }
 
+  Future<void> _juntarTexto() async {
+    final repo = ref.read(listaRepositoryProvider);
+    final linhas = await abrirFolhaTextoLista(
+      context,
+      lojaInicial: _prefs.lojaId,
+    );
+    if (linhas == null || linhas.isEmpty || !mounted) return;
+    for (final l in linhas) {
+      await repo.incluir(lojaId: l.lojaId, artigoId: l.artigo.id, qtd: l.qtd);
+    }
+    if (!mounted) return;
+    final n = linhas.length;
+    _mensagem(
+      n == 1 ? '1 artigo junto à lista.' : '$n artigos juntos à lista.',
+      acao: SnackBarAction(
+        label: 'Anular',
+        onPressed: () {
+          for (final l in linhas) {
+            final anterior = l.anterior;
+            if (anterior != null) {
+              repo.repor(anterior);
+            } else {
+              repo.definirIncluido(
+                ItemLista(
+                  id: null,
+                  lojaId: l.lojaId,
+                  artigoId: l.artigo.id,
+                  qtdPadrao: l.qtd,
+                  incluido: true,
+                ),
+                incluido: false,
+              );
+            }
+          }
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final lojas = ref.watch(lojasProvider);
@@ -241,6 +281,11 @@ class _ListaPageState extends ConsumerState<ListaPage> {
               faltaOrcamentoCent: falta,
             ),
       acoes: [
+        IconButton(
+          tooltip: 'Lista a partir de texto',
+          icon: const Icon(Icons.edit_note),
+          onPressed: _juntarTexto,
+        ),
         IconButton(
           tooltip: 'Sugerir lista do mês',
           icon: const Icon(Icons.auto_awesome_outlined),

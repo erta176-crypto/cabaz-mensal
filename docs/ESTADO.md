@@ -51,7 +51,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-- Fases 30 ([`planning/fase-30.md`](planning/fase-30.md), lista a partir de texto) e 31 ([`planning/fase-31.md`](planning/fase-31.md), dicas antes da fotografia): planos APROVADOS a 2026-12-08 (A em todas as perguntas). Fase 30 bloco A (lógica) aprovado a 2026-12-08. A seguir: Fase 30, bloco B (Kilo Code, DeepSeek V4.1 Flash).
+- Fases 30 ([`planning/fase-30.md`](planning/fase-30.md), lista a partir de texto) e 31 ([`planning/fase-31.md`](planning/fase-31.md), dicas antes da fotografia): planos APROVADOS a 2026-12-08 (A em todas as perguntas). Fase 30 blocos A (lógica) e B (folha e botão na Lista) aprovados a 2026-12-08. A seguir: portão da Fase 30 (bloco C).
 - Fase 28 (preço visto na prateleira): as fotos de 08/12 chegam para decidir (resumo no [`planning/roteiro-ideias-supersave.md`](planning/roteiro-ideias-supersave.md)); o código da embalagem é EAN nas 5 lojas. Planear depois da 30 e da 31.
 - Continuam no [`planning/notas.md`](planning/notas.md): subir o Flutter no computador e no CI juntos; CSV "Já existe"; caminho `reiniciado_em`.
 

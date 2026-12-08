@@ -89,7 +89,7 @@ As decisões D1 a D9 já seguem as respostas A. O executor não as muda.
 
 **Critérios de aceitação:** todos os casos acima com teste; nenhum ficheiro fora da lista; os três comandos passam sem avisos.
 
-### B · Folha e botão na Lista [ ]
+### B · Folha e botão na Lista [x]
 **Modelo:** DeepSeek V4.1 Flash — 1 folha nova, 1 ecrã e os seus testes; uma só camada (UI), sem peças partilhadas.
 
 **Ficheiros:**
