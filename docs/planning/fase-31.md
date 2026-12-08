@@ -55,7 +55,7 @@ As decisões D1 a D5 já seguem as respostas A. O executor não as muda.
 
 ## 3. Blocos
 
-### A · Dicas antes da câmara [ ]
+### A · Dicas antes da câmara [x]
 **Modelo:** DeepSeek V4.1 Flash — 1 ficheiro novo de UI, 1 ecrã e os seus testes; sem peças partilhadas (o `providers.dart` não muda).
 
 **Ficheiros:**

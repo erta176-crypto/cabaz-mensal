@@ -35,6 +35,7 @@ import '../../import/taloes/texto_foto.dart';
 import '../../import/taloes/texto_pdf.dart';
 import '../lista/lista_logica.dart' show formatarQtd;
 import '../shell/shell.dart';
+import 'dicas_fotografia.dart';
 import 'previsualizacao_card.dart';
 import 'previsualizacao_taloes.dart';
 
@@ -289,8 +290,11 @@ class _ImportarExportarPageState extends ConsumerState<ImportarExportarPage> {
     }
   }
 
-  Future<void> _tirarFotografia() async =>
-      _abrirFotos(await ref.read(seletorFotosProvider).camera());
+  Future<void> _tirarFotografia() async {
+    if (!await confirmarDicasFotografia(context, ref)) return;
+    if (!mounted) return;
+    await _abrirFotos(await ref.read(seletorFotosProvider).camera());
+  }
 
   Future<void> _escolherFotografias() async =>
       _abrirFotos(await ref.read(seletorFotosProvider).galeria());
@@ -987,6 +991,13 @@ class _ImportarExportarPageState extends ConsumerState<ImportarExportarPage> {
                               onPressed: _ocupado ? null : _escolherFotografias,
                               icon: const Icon(Icons.photo_library),
                               label: const Text('Escolher da galeria'),
+                            ),
+                            TextButton.icon(
+                              onPressed: _ocupado
+                                  ? null
+                                  : () => mostrarDicasFotografia(context),
+                              icon: const Icon(Icons.lightbulb_outline),
+                              label: const Text('Dicas para a fotografia'),
                             ),
                           ] else
                             FilledButton.icon(

@@ -4,6 +4,7 @@ import 'package:cabaz_mensal/core/tema.dart';
 import 'package:cabaz_mensal/data/providers.dart';
 import 'package:cabaz_mensal/data/repositorios.dart';
 import 'package:cabaz_mensal/domain/modelos.dart';
+import 'package:cabaz_mensal/features/importar_exportar/dicas_fotografia.dart';
 import 'package:cabaz_mensal/features/importar_exportar/importar_exportar_page.dart';
 import 'package:cabaz_mensal/import/taloes/linhas_ocr.dart';
 import 'package:flutter/foundation.dart';
@@ -81,6 +82,9 @@ void main() {
     List<XFile> perdidas = const [],
     AtalhoImportar? atalho,
     List<String> pedidos = const [],
+    bool dicasVistas = true,
+    List<String> naoMostrar = const [],
+    double escalaTexto = 1,
   }) async {
     t.view.physicalSize = const Size(1000, 3000);
     t.view.devicePixelRatio = 1;
@@ -120,9 +124,18 @@ void main() {
             inteira: (_) async => _caixas(_mercadona),
             emFaixas: (_) async => const [],
           )),
+          dicasFotografiaProvider.overrideWithValue((
+            mostrar: () async => !dicasVistas,
+            naoMostrar: () async => naoMostrar.add('nao_mostrar'),
+          )),
         ],
         child: MaterialApp(
           theme: construirTema(Brightness.light, fontesGoogle: false),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(escalaTexto)),
+            child: child!,
+          ),
           home: ImportarExportarPage(atalho: atalho),
         ),
       ),
@@ -253,6 +266,115 @@ void main() {
       await abrir(t, pedidos: pedidos);
       expect(oQue(t), 'Artigos e preços');
       expect(pedidos, isEmpty);
+    });
+  });
+
+  group('dicas antes da fotografia', () {
+    const dicas = [
+      'Estica o talão numa mesa, sobre um fundo escuro.',
+      'Usa boa luz, sem sombras. Se o papel brilhar, desliga o flash.',
+      'Segura o telemóvel por cima do talão, direito, sem o inclinar.',
+      'Apanha o talão inteiro, do nome da loja até ao total.',
+      'Talão comprido: afasta o telemóvel até caber inteiro, mas a letra '
+          'tem de se ler.',
+    ];
+
+    testWidgets('aparecem antes da câmara e "Abrir a câmara" abre', (t) async {
+      final pedidos = <String>[];
+      final naoMostrar = <String>[];
+      await abrir(
+        t,
+        dicasVistas: false,
+        pedidos: pedidos,
+        naoMostrar: naoMostrar,
+      );
+      await escolherFotografia(t);
+      await t.tap(find.text('Tirar fotografia'));
+      await t.pumpAndSettle();
+      expect(find.text('Antes de fotografar o talão'), findsOneWidget);
+      expect(pedidos, isEmpty);
+      await t.tap(find.text('Abrir a câmara'));
+      await t.pumpAndSettle();
+      expect(pedidos, ['camera']);
+      expect(naoMostrar, isEmpty);
+    });
+
+    testWidgets('"Cancelar" não abre a câmara', (t) async {
+      final pedidos = <String>[];
+      await abrir(t, dicasVistas: false, pedidos: pedidos);
+      await escolherFotografia(t);
+      await t.tap(find.text('Tirar fotografia'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Cancelar'));
+      await t.pumpAndSettle();
+      expect(find.text('Antes de fotografar o talão'), findsNothing);
+      expect(pedidos, isEmpty);
+    });
+
+    testWidgets('"Não mostrar outra vez" grava a escolha e abre a câmara', (
+      t,
+    ) async {
+      final pedidos = <String>[];
+      final naoMostrar = <String>[];
+      await abrir(
+        t,
+        dicasVistas: false,
+        pedidos: pedidos,
+        naoMostrar: naoMostrar,
+      );
+      await escolherFotografia(t);
+      await t.tap(find.text('Tirar fotografia'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Não mostrar outra vez'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Abrir a câmara'));
+      await t.pumpAndSettle();
+      expect(naoMostrar, hasLength(1));
+      expect(pedidos, ['camera']);
+    });
+
+    testWidgets('o atalho "Fotografar talão" mostra as dicas antes', (t) async {
+      final pedidos = <String>[];
+      await abrir(
+        t,
+        atalho: AtalhoImportar.camera,
+        dicasVistas: false,
+        pedidos: pedidos,
+      );
+      expect(find.text('Antes de fotografar o talão'), findsOneWidget);
+      expect(pedidos, isEmpty);
+    });
+
+    testWidgets('"Dicas para a fotografia" mostra as 5 dicas sem caixa', (
+      t,
+    ) async {
+      final pedidos = <String>[];
+      await abrir(t, pedidos: pedidos);
+      await escolherFotografia(t);
+      await t.tap(find.text('Dicas para a fotografia'));
+      await t.pumpAndSettle();
+      expect(find.text('Antes de fotografar o talão'), findsOneWidget);
+      for (final dica in dicas) {
+        expect(find.text(dica), findsOneWidget);
+      }
+      expect(find.text('Não mostrar outra vez'), findsNothing);
+      expect(find.text('Fechar'), findsOneWidget);
+      expect(pedidos, isEmpty);
+    });
+
+    testWidgets('deitado com letra ×2 não transborda', (t) async {
+      await abrir(
+        t,
+        atalho: AtalhoImportar.camera,
+        dicasVistas: false,
+        escalaTexto: 2,
+      );
+      expect(find.text('Antes de fotografar o talão'), findsOneWidget);
+      t.view.physicalSize = const Size(640, 360);
+      t.view.devicePixelRatio = 1;
+      await t.pumpAndSettle();
+      expect(find.text('Antes de fotografar o talão'), findsOneWidget);
+      expect(t.takeException(), isNull);
     });
   });
 }
