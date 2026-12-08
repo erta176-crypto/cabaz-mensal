@@ -38,7 +38,7 @@ Nenhum.
 - **D5 · Ordem dos candidatos** (no máximo 6): nome normalizado igual ao texto; depois os que já têm linha na lista da loja escolhida (incluída ou não); depois os que têm preço nessa loja (`precosAtuais`); depois o nome mais curto; depois a ordem alfabética. O primeiro fica escolhido.
 - **D6 · Quantidade final por artigo:**
   - artigo `kg`: `pesoG / 1000` se houver peso; senão a habitual;
-  - artigo `un`: `qtd` se houver (inteiro; um número com casas decimais arredonda para cima, mínimo 1); um peso escrito ("queijo 500 g") não conta e fica 1;
+  - artigo `un`: `qtd` se houver (inteiro; um número com casas decimais arredonda para cima, mínimo 1); senão a habitual. Um peso escrito ("queijo 500 g") não conta: fica a habitual (alterado na revisão do bloco A, a 2026-12-08, com o acordo do utilizador; antes dizia "fica 1");
   - "a habitual" = `qtdPadrao` da linha que já existe nessa loja, ou 1.
 - **D7 · Estado na lista:** como na Fase 19. Se a linha já está incluída e por comprar, mostra "na lista: N"; se está no carrinho (`incluido` e `comprado`), mostra "no carrinho: N" e começa **desmarcada** (juntar tirava-a do carrinho). As outras começam marcadas.
 - **D8 · Juntar:** para cada linha marcada, `incluir(lojaId, artigoId, qtd)`. Duas linhas com o mesmo artigo somam as quantidades e juntam-se uma vez. SnackBar "N artigos juntos à lista." com "Anular", igual ao `_sugerir` (repor a linha anterior ou `definirIncluido(false)`).
@@ -64,7 +64,7 @@ As decisões D1 a D9 já seguem as respostas A. O executor não as muda.
 
 ## 3. Blocos
 
-### A · Lógica pura [ ]
+### A · Lógica pura [x]
 **Modelo:** DeepSeek V4.1 Flash — 1 ficheiro novo de lógica pura e o seu teste; sem peças partilhadas.
 
 **Ficheiros:**
