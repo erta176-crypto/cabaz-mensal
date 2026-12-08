@@ -1,6 +1,6 @@
 # Fase 28 · Preço visto na loja
 
-**Estado:** APROVADA a 2026-12-08 (main `7e8e5e7`). Respostas do utilizador: **A em Q1 a Q5** (secção 2). Ideia 7 do [`roteiro-ideias-supersave.md`](roteiro-ideias-supersave.md). Blocos A → B → C → D → E, um por conversa. **Sem migração e sem RPC.** Entra **um pacote** (`google_mlkit_barcode_scanning` 0.16.1) e **nenhuma permissão nova**.
+**Estado:** APROVADA a 2026-12-08 (main `7e8e5e7`). Respostas do utilizador: **A em Q1, Q3, Q4 e Q5; B na Q2** (secção 2; ver a nota da Q2). Ideia 7 do [`roteiro-ideias-supersave.md`](roteiro-ideias-supersave.md). Blocos A → B → C → D → E, um por conversa. **Sem migração e sem RPC.** Entra **um pacote** (`google_mlkit_barcode_scanning` 0.16.1) e **nenhuma permissão nova**.
 
 **Executor:** GLM 5.3 (A, B e D), DeepSeek V4.1 Flash (C). Se um bloco do DeepSeek falhar a revisão, repete-se com GLM 5.3; se falhar com GLM 5.3, divide-se. **Revisor:** Claude Opus.
 
@@ -30,7 +30,7 @@ Nenhum.
 - Os falsos de `ArtigosRepository` nos testes (`test/ver_artigo_test.dart:41`, `test/importar_gravacao_test.dart:64`, `test/importar_fotos_test.dart:46`) usam `noSuchMethod`: um método novo na interface não os parte.
 - Dinheiro: `centDeTexto` (`lib/domain/dinheiro.dart:19`); formatos em `lib/core/formatos.dart`.
 
-## 1. Decisões (seguem as respostas A; registar no bloco D numa decisão nova `0027-preco-visto-na-loja.md`)
+## 1. Decisões (seguem as respostas da secção 2; registar no bloco D numa decisão nova `0027-preco-visto-na-loja.md`)
 
 - **D1 · Origem:** `manual` (Q1 A). Sem migração; o `OrigemPreco` não muda.
 - **D2 · Gravar:** método novo `ArtigosRepository.registarPreco({artigoId, lojaId, precoCent, texto})`, com data de hoje e origem `manual`. **Não grava** só se já houver um registo ativo com o mesmo artigo, loja, **dia** e preço (Q3 A); devolve `true` se gravou. Funciona sem rede (cache e fila). O `guardar` do editar artigo **não muda**.
@@ -50,8 +50,10 @@ Nenhum.
 - **D9 · Textos e acessibilidade:** pt-PT, por extenso, alinhados à esquerda, frases curtas; botões "Ler código de barras", "Procurar pelo nome", "Trocar", "Guardar preço", "Fechar"; o texto nunca encolhe (decisão 0016); áreas de toque ≥ 48 px; cada mensagem com ícone **e** texto, nunca só cor.
 - **D10 · Conta para:** preço atual, Ver artigo, Comparar e "Bom preço" da Fase 27 (já aceitam qualquer origem). Não conta para gastos, Painel nem Histórico (não é compra).
 
-## 2. Perguntas respondidas (2026-12-08: A em Q1 a Q5)
-As decisões D1 a D10 já seguem as respostas A. O executor não as muda.
+## 2. Perguntas respondidas (2026-12-08)
+As decisões D1 a D10 seguem estas respostas. O executor não as muda.
+
+**Nota da Q2:** o utilizador respondeu "A em todas"; o revisor registou por engano as decisões com a B na Q2 (a recomendação) e os blocos B e D foram feitos assim. Na revisão do bloco D (2026-12-08) o utilizador escolheu manter a B.
 
 **Q1 · Origem do registo**
 - Opção A — Reutilizar `manual`. Vantagem: sem migração e sem risco nas apps antigas (`byName`). Desvantagem: não distingue "editei o artigo" de "vi na loja".
@@ -62,7 +64,7 @@ As decisões D1 a D10 já seguem as respostas A. O executor não as muda.
 - Opção A — Só pelo nome (`DialogoLigar`). Vantagem: sem pacote, igual na web. Desvantagem: mais lento na loja; os EAN continuam vazios.
 - Opção B — Nome **e** "Ler código de barras" por fotografia (câmara do sistema pelo `image_picker` + `google_mlkit_barcode_scanning` 0.16.1, só Android). Vantagem: rápido; o EAN fica no artigo e da vez seguinte o artigo aparece logo; sem permissão nova; versão compatível confirmada. Desvantagem: um pacote nativo novo (APK maior; quanto, não confirmei) e fica preso à linha 0.x do ML Kit até se subirem os dois juntos.
 - Opção C — Leitor em direto (pacote de câmara e permissão `CAMERA`). Vantagem: sem tirar fotografia. Desvantagem: permissão nova, mais código nativo e mais risco.
-- **Recomendação: B.** As fotos mostram EAN na embalagem nas 5 lojas.
+- **Recomendação: B.** As fotos mostram EAN na embalagem nas 5 lojas. **Escolhida: B** (ver a nota acima).
 
 **Q3 · Mesmo preço que o atual**
 - Opção A — Grava, salvo se já houver o mesmo preço nessa loja **no mesmo dia**. Vantagem: renova a data, e o preço deixa de ficar "antigo" no Comparar. Desvantagem: mais registos iguais em dias diferentes (o gráfico do Ver artigo mostra mais pontos).
@@ -173,7 +175,9 @@ As decisões D1 a D10 já seguem as respostas A. O executor não as muda.
 
 **Critérios de aceitação:** todos os casos com teste; nenhum ficheiro fora da lista; os três comandos passam sem avisos.
 
-### D · Folha "Preço visto na loja" e atalho [ ]
+### D · Folha "Preço visto na loja" e atalho [x] (2026-12-08)
+**Revisão (2026-12-08):** aprovada com ressalvas. A pedido do utilizador, o revisor corrigiu a folha tapada pelo teclado (espaço `viewInsets`, como a folha da Fase 30, com um teste que falhava antes) e o texto da decisão 0027 (licença MIT, Q2 B, Q3 e Q5).
+
 **Modelo:** GLM 5.3 — UI, estado só do aparelho, repositório e leitor nativo na mesma fase; toca no shell.
 
 **Impacto:** `shell.dart` (`_abrirAtalhos`) serve o "+" da barra e o "Importar talão" do menu lateral; os testes do shell que contam os atalhos podem precisar do item novo (justificar). Não mexe em repositórios, providers, base local nem router.

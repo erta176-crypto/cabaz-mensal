@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:cabaz_mensal/core/tema.dart';
+import 'package:cabaz_mensal/features/artigos/folha_preco_visto.dart';
 import 'package:cabaz_mensal/features/importar_exportar/importar_exportar_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -177,17 +178,18 @@ class _AppShellState extends State<AppShell> {
     context.go(destinos[indice].caminho);
   }
 
-  /// Atalhos para importar talões (Fase 12, D2): menu e "Importar talão".
+  /// Atalhos para importar talões (Fase 12, D2) e "Preço visto na loja"
+  /// (Fase 28, D8): menu e "Importar talão".
   Future<void> _abrirAtalhos() async {
     _chave.currentState?.closeDrawer();
-    final caminho = await showModalBottomSheet<String>(
+    final escolha = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
       builder: (contexto) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final (icone, rotulo, caminho) in [
+            for (final (icone, rotulo, destino) in [
               (
                 Icons.picture_as_pdf_outlined,
                 'Talão em PDF',
@@ -206,17 +208,24 @@ class _AppShellState extends State<AppShell> {
                 ),
               ],
               (Icons.upload_file_outlined, 'Outro ficheiro', '/importar'),
+              (Icons.sell_outlined, 'Preço visto na loja', atalhoPrecoVisto),
             ])
               ListTile(
                 leading: Icon(icone),
                 title: Text(rotulo),
-                onTap: () => Navigator.pop(contexto, caminho),
+                onTap: () => Navigator.pop(contexto, destino),
               ),
           ],
         ),
       ),
     );
-    if (caminho != null && mounted) context.go(caminho);
+    if (escolha == null || !mounted) return;
+    if (escolha == atalhoPrecoVisto) {
+      // Não é um caminho: abre a folha (D8).
+      await abrirFolhaPrecoVisto(context);
+      return;
+    }
+    context.go(escolha);
   }
 
   @override

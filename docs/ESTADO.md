@@ -3,7 +3,7 @@
 *Atualizado em 2026-12-08. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Fase 28 · Preço visto na loja:** aprovada a 2026-12-08 (A em Q1 a Q5; [`planning/fase-28.md`](planning/fase-28.md)). Blocos A → B → C → D → E; **blocos A, B e C feitos** (`registarPreco` no repositório; pacote `google_mlkit_barcode_scanning` 0.16.1 + `lib/features/artigos/ler_codigo.dart`, APK +15,2 MB, builds web e APK verdes; lógica pura em `preco_visto_logica.dart` com 16 testes); a seguir o bloco D (folha "Preço visto na loja" e atalho, GLM 5.3).
+**Fase 28 · Preço visto na loja:** aprovada a 2026-12-08 (A em Q1, Q3, Q4 e Q5; B na Q2; [`planning/fase-28.md`](planning/fase-28.md)). Blocos A → B → C → D → E; **blocos A, B, C e D feitos** (`registarPreco` no repositório; pacote `google_mlkit_barcode_scanning` 0.16.1 + `lib/features/artigos/ler_codigo.dart`, APK +15,2 MB, builds web e APK verdes; lógica pura em `preco_visto_logica.dart` com 16 testes; folha "Preço visto na loja" + atalho do "+" com 17 testes, decisão 0027); a seguir o bloco E (revisão e portão).
 
 ## Feito
 - **Fase 31 · Dicas antes de fotografar o talão:** concluída (portão confirmado pelo utilizador a 2026-12-08; [`planning/fase-31.md`](planning/fase-31.md); decisão 0026). Antes de a câmara abrir (botão e atalho "Fotografar talão"), 5 dicas curtas com "Não mostrar outra vez" (guardado só no aparelho); botão "Dicas para a fotografia" para as voltar a ver. Recorte automático fica em `notas.md`. Sem migração nem pacotes. Bloco A pelo Kilo Code (DeepSeek V4.1 Flash), revisto pelo Claude Opus.
@@ -53,7 +53,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-- Fase 28, bloco D: folha "Preço visto na loja" em `lib/features/artigos/folha_preco_visto.dart` e atalho no shell (GLM 5.3).
+- Fase 28, bloco E: revisão do diff e portão (revisor).
 - Continuam no [`planning/notas.md`](planning/notas.md): subir o Flutter no computador e no CI juntos; CSV "Já existe"; caminho `reiniciado_em`.
 
 ## Pendentes sem fase
