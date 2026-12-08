@@ -3,9 +3,10 @@
 *Atualizado em 2026-12-07. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Nenhuma em curso.** A Fase 30 ficou concluída a 2026-12-08; o próximo passo está em "Próximo".
+**Nenhuma em curso.** A Fase 31 ficou concluída a 2026-12-08; o próximo passo está em "Próximo".
 
 ## Feito
+- **Fase 31 · Dicas antes de fotografar o talão:** concluída (portão confirmado pelo utilizador a 2026-12-08; [`planning/fase-31.md`](planning/fase-31.md); decisão 0026). Antes de a câmara abrir (botão e atalho "Fotografar talão"), 5 dicas curtas com "Não mostrar outra vez" (guardado só no aparelho); botão "Dicas para a fotografia" para as voltar a ver. Recorte automático fica em `notas.md`. Sem migração nem pacotes. Bloco A pelo Kilo Code (DeepSeek V4.1 Flash), revisto pelo Claude Opus.
 - **Fase 30 · Lista a partir de texto:** concluída (portão confirmado pelo utilizador a 2026-12-08; [`planning/fase-30.md`](planning/fase-30.md); decisão 0025). Ícone "Lista a partir de texto" no cabeçalho da Lista: escrever ou colar uma lista, a app acha o artigo de cada linha (plural, quantidade e peso, marcas como "-" ou "[x]"), mostra-o para confirmar e junta os marcados à loja escolhida, com "Anular". Sem migração nem pacotes. Blocos A e B pelo Kilo Code (DeepSeek V4.1 Flash), revistos pelo Claude Opus (pequenas correções do revisor em cada bloco).
 - **Fase 27b · Desconto no "Mais caro" e contraste do modo escuro:** concluída (portão confirmado pelo utilizador a 2026-12-07; [`planning/fase-27b.md`](planning/fase-27b.md); decisões 0023 e 0024). Uma linha com desconto compara o preço pago e diz "com desconto" (o tomate de 06/12 passou a "Bom preço com desconto"). No modo escuro, os cartões têm contorno de 1 px (também os grupos do Histórico e os KPI do Painel) e a parte vazia das barras é mais clara; o claro não mudou. Sem migração nem pacotes. Blocos A, B e B-fix pelo Kilo Code (DeepSeek V4.1 Flash), revistos pelo Claude Opus.
 - **Fase 27 · Análise do talão no detalhe da compra:** concluída (portão confirmado pelo utilizador a 2026-12-07; [`planning/fase-27.md`](planning/fase-27.md); decisão 0023). No detalhe de cada compra, cada linha diz "Bom preço · o mais baixo em 6 meses", "Perto do mais baixo (+N %)" ou "Mais caro +N % · mais baixo: … no … a …", comparando na mesma escala (€/kg, €/L ou unidade) com os preços dos 183 dias anteriores; cartão "Bom preço em B de M artigos" e "Poupaste X em descontos"; menu "Mostrar". Sem migração nem pacotes. Blocos A e B pelo Kilo Code (DeepSeek V4.1 Flash), revistos pelo Claude Opus (correção da poupança sem rede).
@@ -52,8 +53,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-- Fase 31 ([`planning/fase-31.md`](planning/fase-31.md), dicas antes da fotografia): plano APROVADO a 2026-12-08 (A em Q1 e Q2). Bloco A (dicas antes da câmara) aprovado a 2026-12-08. A seguir: portão da Fase 31 (bloco B).
-- Fase 28 (preço visto na prateleira): as fotos de 08/12 chegam para decidir (resumo no [`planning/roteiro-ideias-supersave.md`](planning/roteiro-ideias-supersave.md)); o código da embalagem é EAN nas 5 lojas. Planear depois da 31.
+- Fase 28 (preço visto na prateleira): as fotos de 08/12 chegam para decidir (resumo no [`planning/roteiro-ideias-supersave.md`](planning/roteiro-ideias-supersave.md)); o código da embalagem é EAN nas 5 lojas. É a próxima a planear.
 - Continuam no [`planning/notas.md`](planning/notas.md): subir o Flutter no computador e no CI juntos; CSV "Já existe"; caminho `reiniciado_em`.
 
 ## Pendentes sem fase
