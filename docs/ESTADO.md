@@ -58,7 +58,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-- **Fase 32 · Previsão do fecho do mês no Painel:** plano aprovado a 2026-12-22, com C na Q1; bloco A por fazer ([`planning/fase-32.md`](planning/fase-32.md); decisão 0028). Sem migração nem pacotes. A Fase 29 continua reservada no roteiro.
+- **Fase 32 · Previsão do fecho do mês no Painel:** plano aprovado a 2026-12-22, com C na Q1; bloco A feito pelo Kilo Code (DeepSeek V4.1 Flash) e revisto pelo Claude Opus; bloco B (portão) em curso ([`planning/fase-32.md`](planning/fase-32.md); relatório [`planning/fase-32-A-report.md`](planning/fase-32-A-report.md); decisão 0028). Sem migração nem pacotes. A Fase 29 continua reservada no roteiro.
 - Fase 28: fazer o teste da leitura do código de barras (ver "Fase atual") e, conforme o resultado, uma correção com teste antes de fechar o portão.
 - Continuam no [`planning/notas.md`](planning/notas.md): subir o Flutter no computador e no CI juntos; CSV "Já existe"; caminho `reiniciado_em`.
 

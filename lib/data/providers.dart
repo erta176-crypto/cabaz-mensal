@@ -303,6 +303,27 @@ final painelProvider = FutureProvider.autoDispose
       ),
     );
 
+/// Compras dos últimos 12 meses para a previsão do fecho do mês. Só pede
+/// com o Painel fresco; sem rede ou sem valor, devolve uma lista vazia.
+final comprasPrevisaoProvider = FutureProvider.autoDispose<List<CompraResumo>>((
+  ref,
+) {
+  final painel = ref.watch(
+    painelProvider((periodo: Periodo.esteMes, lojaId: null))
+        .select((p) => p.value),
+  );
+  if (painel == null || painel.guardadoEm != null) {
+    return const <CompraResumo>[];
+  }
+  return refazerQuandoVoltarARede(
+    ref,
+    ref.watch(estatisticasRepositoryProvider).compras((
+      periodo: Periodo.ultimos12Meses,
+      lojaId: null,
+    )),
+  );
+});
+
 /// Linhas de uma compra (só com rede).
 final linhasCompraProvider = FutureProvider.autoDispose
     .family<List<LinhaCompra>, String>(

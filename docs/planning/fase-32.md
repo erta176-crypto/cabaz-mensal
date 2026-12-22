@@ -43,7 +43,7 @@ Cumprido. O portão da Fase 28 está parcial (falta confirmar a leitura do códi
   - com dados frescos → `refazerQuandoVoltarARede(ref, …compras((periodo: Periodo.ultimos12Meses, lojaId: null)))`.
 
   Assim a previsão atualiza-se sempre com o Painel (puxar para atualizar, eliminar uma compra, a rede voltar), sem mexer no `onRefresh`.
-- **D10 · Widget:** `PrevisaoFechoCartao({required DateTime hoje})`, um `Card` com o aspeto dos outros. A carregar, com erro ou sem base: `SizedBox.shrink()`. A margem de 16 por baixo faz parte do widget, para não ficar um espaço vazio.
+- **D10 · Widget:** `PrevisaoFechoCartao({required DateTime hoje})`, um `Card` com o aspeto dos outros. A carregar pela primeira vez, com erro ou sem base: `SizedBox.shrink()`. Ao atualizar o Painel com rede, a previsão fica no ecrã até chegar a nova (`skipLoadingOnReload`; correção da revisão); se a atualização falhar ou vier da cache, sai. A margem de 16 por baixo faz parte do widget, para não ficar um espaço vazio.
 - **D11 · Textos:**
   1. "Previsão para o fim de dezembro: ≈ 262,50 €" (valor a negrito);
   2. "Normalmente entre 235,00 € e 300,00 € · com base em 6 meses (jun.–nov.)"; se mínimo = máximo, só "Com base em 6 meses (jun.–nov.)";
@@ -61,7 +61,7 @@ Cumprido. O portão da Fase 28 está parcial (falta confirmar a leitura do códi
 
 ## 3. Blocos
 
-### A · Lógica, provider e cartão [ ]
+### A · Lógica, provider e cartão [x]
 **Ficheiros:**
 - novo `lib/features/painel/previsao_logica.dart` (D1 a D8);
 - novo `lib/features/painel/previsao_fecho.dart` (D10 a D12);

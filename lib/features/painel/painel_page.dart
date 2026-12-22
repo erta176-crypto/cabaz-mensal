@@ -16,6 +16,7 @@ import '../shell/shell.dart';
 import 'folha_detalhe.dart';
 import 'graficos_painel.dart';
 import 'orcamento_cartao.dart';
+import 'previsao_fecho.dart';
 
 final _hora = DateFormat('HH:mm', 'pt_PT');
 final _nomeMes = DateFormat('MMMM', 'pt_PT');
@@ -144,6 +145,7 @@ class _PainelPageState extends ConsumerState<PainelPage> {
         _kpis(d),
         const SizedBox(height: 16),
         if (_comOrcamento) ...[
+          PrevisaoFechoCartao(hoje: DateTime.now()),
           OrcamentoCartao(gasto: d, hoje: DateTime.now()),
           const SizedBox(height: 16),
         ],
