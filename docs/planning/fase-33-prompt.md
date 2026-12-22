@@ -21,7 +21,7 @@ REGRAS FIXAS (não reabrir)
 - Contraste ≥ 4,5:1 em texto normal e ≥ 3:1 em elementos gráficos, nos dois temas; acrescentar os casos novos ao test/tema_test.dart.
 - O estado nunca é só cor: texto ou ícone também.
 - Euros com algarismos tabulares.
-- A 0021 mantém-se: o "Gasto por mês" continua a ser uma lista de linhas, não um gráfico de barras verticais (a simulação mostrava barras verticais; o utilizador aceitou manter a lista por causa da dislexia).
+- A 0021 mantém-se: o "Gasto por mês" continua a ser uma lista de linhas, não um gráfico de barras verticais (a simulação mostrava barras verticais; manter a lista é uma proposta do revisor por causa da dislexia, e o utilizador pode ainda pedir as verticais, o que exigiria rever a 0021).
 
 P1 · INSPECIONAR E PLANEAR (sem alterar código)
 1. Inspecionar: lib/features/shell/shell.dart (AppShell, NavigationDrawer, NavigationBar, Pagina, botaoImportarTalao, _abrirAtalhos, larguraEcraLargo, destinosBarraInferior), lib/features/painel/painel_page.dart, graficos_painel.dart (HeroiPainel, AnelOrcamento, DonutLojas), orcamento_cartao.dart (OrcamentoCartao, DialogoOrcamento), lib/features/estatisticas/grafico_meses.dart, lib/features/lista/lista_page.dart (rodapé), lib/features/artigos/artigos_page.dart (botão "Novo artigo"), lib/core/tema.dart, lib/core/formatos.dart e os testes do shell, do Painel e do tema.
@@ -49,7 +49,7 @@ P3 · PAINEL
 T1. Cêntimos pequenos: novo widget (por exemplo ValorDestaque em lib/core ou lib/features/painel) que escreve "274" no tamanho grande e ",04 €" a ~50 % do tamanho, elevado, com algarismos tabulares, a partir de cêntimos inteiros e da formatação de core/formatos.dart (pt-PT). Um só nó de semântica com o valor completo ("274,04 €"). Usar no herói do Painel, no resumo do menu e na folha do orçamento. Não usar nos valores pequenos das listas.
 T2. Títulos em dois níveis em todas as secções do Painel: em cima, pequeno e em texto secundário, o contexto (por exemplo o período, "Este mês"); em baixo, o assunto a negrito ("Por loja", "Por categoria", "Gasto por mês", "Mais comprados"). Substitui o atual "Por loja · Este mês". Semântica como cabeçalho (header: true) no título.
 T3. "Por loja": acrescentar a percentagem de cada loja na legenda do donut, à direita do valor, arredondada à unidade, com a soma a fazer sentido (diferenças de arredondamento aceitáveis, mas documentadas no teste). Sem rótulos com setas à volta do gráfico.
-T4. "Gasto por mês": manter a lista da 0021. Só o acabamento: barras com cantos totalmente arredondados e o mês atual destacado (barra em primary e rótulo a negrito; os outros em secondary). Nada de gráfico vertical.
+T4. "Gasto por mês": manter a lista da 0021. Só o acabamento: barras horizontais com cantos totalmente arredondados e preenchimento em gradiente (da cor cheia para uma versão mais clara da mesma cor, sem baixar o contraste da barra abaixo de 3:1 contra a pista), e o mês atual destacado (gradiente em primary e rótulo a negrito; os outros em secondary). Se o LinearProgressIndicator não aceitar gradiente, usar um Container com BoxDecoration(gradient:) dentro de um FractionallySizedBox, mantendo a semântica atual. Nada de gráfico vertical.
 T5. No anel do herói, um indicador discreto de que é tocável (por exemplo "tocar ›" ou chevron), e o anel passa a ser um botão (48 px de toque, semântica "Orçamento: N % gasto. Abrir orçamento") que abre a folha da P4.
 PARAGEM: verificação completa e relatório do bloco.
 
