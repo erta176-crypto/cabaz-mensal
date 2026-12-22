@@ -1,6 +1,6 @@
 # Prompt da Fase 33 · Aspeto inspirado na referência
 
-*Preparado a 2026-12-22 sobre o `main` `7e8e5e7` (Fase 31). Para colar no Claude Code (revisor, Opus) ou no Antigravity. Simulação aprovada pelo utilizador: https://claude.ai/artifact/RLKGAtrCZce2iijkqkhT2W (o agente pode não a conseguir abrir; tudo o que é preciso está descrito abaixo).*
+*Preparado a 2026-12-22 sobre o `main` `7e8e5e7` (Fase 31); a Fase 28 (commit local 54e20c6) acrescentou "Preço visto na loja" ao "+", e o prompt já o prevê. Partir sempre do código mais recente. Para colar no Claude Code (revisor, Opus) ou no Antigravity. Simulação aprovada pelo utilizador: https://claude.ai/artifact/RLKGAtrCZce2iijkqkhT2W (o agente pode não a conseguir abrir; tudo o que é preciso está descrito abaixo).*
 
 **Ordem:** fazer depois da Fase 32 (previsão do fecho do mês), porque as duas mexem no Painel. Se a Fase 32 ainda não estiver no `main`, a P4 deixa de fora a linha da previsão.
 
@@ -25,14 +25,14 @@ REGRAS FIXAS (não reabrir)
 
 P1 · INSPECIONAR E PLANEAR (sem alterar código)
 1. Inspecionar: lib/features/shell/shell.dart (AppShell, NavigationDrawer, NavigationBar, Pagina, botaoImportarTalao, _abrirAtalhos, larguraEcraLargo, destinosBarraInferior), lib/features/painel/painel_page.dart, graficos_painel.dart (HeroiPainel, AnelOrcamento, DonutLojas), orcamento_cartao.dart (OrcamentoCartao, DialogoOrcamento), lib/features/estatisticas/grafico_meses.dart, lib/features/lista/lista_page.dart (rodapé), lib/features/artigos/artigos_page.dart (botão "Novo artigo"), lib/core/tema.dart, lib/core/formatos.dart e os testes do shell, do Painel e do tema.
-2. Responder em lista curta, antes de planear: (a) que ecrãs mostram a barra inferior e quais a escondem (noBarra < 0); (b) onde estão hoje os botões flutuantes de cada ecrã e se algum fica em conflito com um + central; (c) se o rodapé da Lista tem margem para ficar acima de um botão que sobressai ~28 px da barra; (d) se a sincronização tem um estado legível que o menu possa mostrar (faixa_sync.dart); (e) se a Fase 32 já está no main.
+2. Responder em lista curta, antes de planear: (a) que ecrãs mostram a barra inferior e quais a escondem (noBarra < 0); (b) onde estão hoje os botões flutuantes de cada ecrã e se algum fica em conflito com um + central; (c) se o rodapé da Lista tem margem para ficar acima de um botão que sobressai ~28 px da barra; (d) se a sincronização tem um estado legível que o menu possa mostrar (faixa_sync.dart); (e) se a Fase 32 já está no main; (f) que opções tem hoje a folha do "+" (incluindo as da Fase 28, "Preço visto na loja") e de onde é chamada.
 3. Escrever docs/planning/fase-33.md (formato das fases anteriores: "O que existe (confirmado)", decisões, um bloco por P2–P4 com tarefas, testes e paragem, portão) e docs/decisions/0028-barra-com-mais-central.md (revoga a parte da 0016 que tirou o + da barra; regista porquê agora é seguro: espaço reservado e entalhe). Usar o número livre seguinte se 0028 já estiver ocupado.
 4. PARAR e pedir a aprovação do plano ao utilizador antes de escrever código.
 
 P2 · BARRA INFERIOR COM + CENTRAL E MENU LATERAL
 T1. Barra: em ecrã estreito, substituir a NavigationBar por uma BottomAppBar com entalhe, com os quatro destinos atuais (Painel, Lista | espaço | Histórico, Artigos), cor de fundo azul-escuro (token novo, por exemplo barraInferior ≈ #0B3E9C no claro; definir o par do escuro com contraste ≥ 3:1 para os ícones), ícones e rótulos claros, destino ativo com pílula translúcida, ícone preenchido e rótulo a negrito (0022 D5: o ativo não pode depender só da cor).
 T2. Entalhe arredondado: o recorte à volta do + tem de ser suave, sem pontas (o utilizador pediu "cantos arredondados, não bicudos"). Confirmar se o CircularNotchedRectangle chega; se a transição ficar em bico, escrever um NotchedShape próprio (curva de Bézier nas duas pontas) num ficheiro em lib/features/shell/. Cantos de cima da barra arredondados (raio 18).
-T3. Botão + central: FloatingActionButton circular, 56–58 px, ícone add, cor primary, com FloatingActionButtonLocation.centerDocked no Scaffold do AppShell. Abre o mesmo _abrirAtalhos de hoje (Talão em PDF, Fotografar, Galeria, Outro ficheiro). Tooltip e semântica "Importar talão".
+T3. Botão + central: FloatingActionButton circular, 56–58 px, ícone add, cor primary, com FloatingActionButtonLocation.centerDocked no Scaffold do AppShell. Abre a mesma folha de atalhos que o "+" abre hoje no código (_abrirAtalhos ou o que a substituiu), com TODAS as opções que lá estiverem: as de talão (PDF, Fotografar, Galeria, Outro ficheiro) e as que fases posteriores à 31 acrescentaram, como "Preço visto na loja" (Fase 28). Não retirar nem reordenar opções. Tooltip e semântica genéricos, que sirvam para todas, por exemplo "Adicionar talão ou preço" (confirmar o texto com o utilizador no plano da P1).
 T4. Acessibilidade e semântica da barra: cada destino com 48 px de toque, Semantics(selected:, button:), ordem de leitura Painel, Lista, Importar talão, Histórico, Artigos. Escrever o teste de widget correspondente.
 T5. Retirar o botaoImportarTalao do Painel e do Histórico (passa a ser o + central). O "Novo artigo" de Artigos mantém-se no canto, acima da barra, sem tocar no +.
 T6. Nada pode ficar tapado: o último elemento de cada lista tem de poder rolar para cima do + e da barra (padding inferior suficiente); o rodapé da Lista ("Adicionar" e "Concluir compra") fica acima da barra com espaço para o +. Verificar Painel, Lista, Histórico e Artigos, com letra a 100 % e 200 %.
@@ -65,7 +65,7 @@ T3. O OrcamentoCartao do Painel mantém-se (o utilizador não pediu para o tirar
 PARAGEM: verificação completa e relatório do bloco.
 
 TESTES (escrever antes ou com cada bloco; nenhum teste é apagado ou enfraquecido)
-- Barra: 4 destinos + botão central; destino ativo com selected na semântica; o + abre os atalhos; barra ausente em ecrã largo e nos ecrãs sem destino.
+- Barra: 4 destinos + botão central; destino ativo com selected na semântica; o + abre a folha de atalhos com todas as opções atuais (incluindo "Preço visto na loja"); barra ausente em ecrã largo e nos ecrãs sem destino.
 - Nada tapado: Lista com textScaler 2,0 a 360 px, o rodapé visível acima da barra e do +; último item do Histórico rolável acima do +.
 - Menu: grupos e ordem dos destinos; resumo com e sem orçamento; sem dados, sem resumo; "Artigos e lojas" sem reticências a 200 %.
 - ValorDestaque: formatação (0,00 €; 1 234,56 €; negativos se existirem) e semântica com o valor completo.
