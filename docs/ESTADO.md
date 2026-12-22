@@ -1,9 +1,14 @@
 # Estado do projeto
 
-*Atualizado em 2026-12-08. Manter curto; o detalhe está nos ficheiros ligados.*
+*Atualizado em 2026-12-22. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
-**Fase 28 · Preço visto na loja:** aprovada a 2026-12-08 (A em Q1, Q3, Q4 e Q5; B na Q2; [`planning/fase-28.md`](planning/fase-28.md)). Blocos A → B → C → D → E; **blocos A, B, C e D feitos** (`registarPreco` no repositório; pacote `google_mlkit_barcode_scanning` 0.16.1 + `lib/features/artigos/ler_codigo.dart`, APK +15,2 MB, builds web e APK verdes; lógica pura em `preco_visto_logica.dart` com 16 testes; folha "Preço visto na loja" + atalho do "+" com 17 testes, decisão 0027); a seguir o bloco E (revisão e portão).
+**Fase 28 · Preço visto na loja:** portão **parcial** a 2026-12-22 (aprovada a 2026-12-08 com A em Q1, Q3, Q4 e Q5 e B na Q2; [`planning/fase-28.md`](planning/fase-28.md); decisão 0027). Blocos A a D feitos e revistos; APK release instalado com `adb install -r`; web verificada no Chrome (a folha só tem "Procurar pelo nome").
+- **Confirmado:** gravar um preço na folha "Preço visto na loja" no telemóvel e a sua sincronização (chegou ao Supabase a 22/12, origem `manual`).
+- **Por confirmar: a leitura do código de barras.** No mesmo teste, o código lido não ficou no artigo: no servidor o artigo não teve nenhuma alteração e só há 1 artigo com EAN. O logcat mostra 4 fotografias, todas devolvidas ao mesmo ecrã (o Android não recriou a app), sem erros da app; o preço não traz o `texto` da embalagem. Hipóteses (nenhuma confirmada):
+  1. todas as leituras falharam ("Não consegui ler o código de barras…") e o artigo foi escolhido pelo nome, por isso não havia código para guardar;
+  2. uma leitura achou um código novo e uma leitura seguinte sem código apagou-o (`_eanPendente = null` em `SemCodigo`, `lib/features/artigos/folha_preco_visto.dart:147-148`): erro de desenho da folha.
+- **Teste que falta (com embalagens):** ler o código de 3 embalagens (marca própria do Lidl, EAN-8 e marca de fora) e, para cada uma, anotar a mensagem depois da fotografia; ver em Artigos → editar se o "Código de barras" ficou preenchido; ver em Definições → Sincronização se há alterações pendentes ou com erro; voltar a ler o mesmo código e confirmar que o artigo aparece logo. O código da folha não muda até este teste dizer qual é a hipótese.
 
 ## Feito
 - **Fase 31 · Dicas antes de fotografar o talão:** concluída (portão confirmado pelo utilizador a 2026-12-08; [`planning/fase-31.md`](planning/fase-31.md); decisão 0026). Antes de a câmara abrir (botão e atalho "Fotografar talão"), 5 dicas curtas com "Não mostrar outra vez" (guardado só no aparelho); botão "Dicas para a fotografia" para as voltar a ver. Recorte automático fica em `notas.md`. Sem migração nem pacotes. Bloco A pelo Kilo Code (DeepSeek V4.1 Flash), revisto pelo Claude Opus.
@@ -53,7 +58,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-- Fase 28, bloco E: revisão do diff e portão (revisor).
+- Fase 28: fazer o teste da leitura do código de barras (ver "Fase atual") e, conforme o resultado, uma correção com teste antes de fechar o portão.
 - Continuam no [`planning/notas.md`](planning/notas.md): subir o Flutter no computador e no CI juntos; CSV "Já existe"; caminho `reiniciado_em`.
 
 ## Pendentes sem fase
