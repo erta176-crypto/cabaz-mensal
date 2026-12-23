@@ -9,6 +9,7 @@ import '../../domain/medida.dart';
 import '../../domain/modelos.dart';
 import '../artigos/ver_artigo.dart';
 import '../comparar/comparar_logica.dart';
+import '../shell/shell.dart';
 import 'analise_talao.dart';
 import 'eliminar_talao.dart';
 
@@ -82,7 +83,12 @@ class _DetalheCompraState extends ConsumerState<DetalheCompra> {
     );
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        16,
+        16,
+        16 + ShellScope.folgaDe(context),
+      ),
       children: [
         Text(
           [loja?.nome ?? 'Loja apagada', ?compra.local].join(' · '),

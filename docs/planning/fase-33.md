@@ -95,7 +95,7 @@ Verificados no código do Flutter 3.47.5 e num protótipo fora do repositório.
 
 ## 3. Blocos
 
-### P2A · Barra, entalhe e "+" [x] (feito; falta o utilizador ver)
+### P2A · Barra, entalhe e "+" [x] (commit local `301ddaf`)
 **Ficheiros:** `lib/core/tema.dart`; novo `lib/features/shell/entalhe_barra.dart`; novo `lib/features/shell/barra_inferior.dart`; `lib/features/shell/shell.dart`; `lib/features/painel/painel_page.dart` e `lib/features/historico/historico_page.dart` (só tirar a linha `botao:`). Testes: novo `test/barra_inferior_test.dart`, `test/shell_test.dart`, `test/folha_preco_visto_test.dart`, `test/tema_test.dart`.
 
 **Tarefas:**
@@ -138,7 +138,7 @@ Verificados no código do Flutter 3.47.5 e num protótipo fora do repositório.
 
 **Critérios de aceitação:** D1 a D5, D7 e D18 cumpridos; todas as opções da folha presentes; nenhum uso de `botaoImportarTalao` em `lib/` e `test/`.
 
-### P2B · Nada tapado [ ]
+### P2B · Nada tapado [x] (portão confirmado a 2026-12-23)
 **Ficheiros (uma ou duas linhas em cada, exceto o de "Adicionar artigo"):** `shell.dart` (`Pagina`), `lista_page.dart`, `adicionar_artigo.dart`, `folha_sugestao.dart`, `folha_texto_lista.dart` e `concluir_compra_page.dart` (em `lib/features/lista/`), `lib/features/artigos/artigos_page.dart`, `lib/features/historico/detalhe_compra.dart`, `lib/features/painel/folha_detalhe.dart`. Testes: novo `test/folga_mais_test.dart`; nos existentes, só o necessário.
 
 **Tarefas:**
@@ -161,10 +161,12 @@ Verificados no código do Flutter 3.47.5 e num protótipo fora do repositório.
 4. `shell.dart`: menu com o cabeçalho e o conteúdo a rolar (D9). Grupos: "Compras" (Painel, Lista, Histórico), "Preços e artigos" (Artigos, Comparar), "Dados e app" (Importar, Definições), com `header: true`. O divisor antes de Importar fica. Ordem e destinos iguais. No ecrã estreito: com resumo e sem o botão "Importar talão". No largo: com o botão e sem resumo.
 5. `rotulo` de Artigos passa a "Artigos e lojas". O título do ecrã já é esse, em `artigos_page.dart`, e não usa este campo.
 6. Tirar o `ellipsis` do título, o `SizedBox` de 196 e o `maxLines: 1` (Q2 A). Tirar de `notas.md` a entrada "Fase 32 (portão, 2026-12-23)" sobre o menu.
+7. Título "Comparar preços" (visto na P2A): a 360 px com letra a 200 %, parte a meio da palavra ("Compara / r"), porque o ☰ e o botão do Painel lhe tiram largura. Quando a palavra mais comprida do título não couber ao lado dos botões, o título passa para uma linha própria por baixo deles. A letra não encolhe. Vale para todos os títulos da `CabecalhoPagina`.
+8. Histórico com letra a 200 % (visto no portão da P2B): o nome da loja é cortado com "…" e o local parte a meio da palavra. Com letra grande, os valores passam para baixo do nome. A 100 % e a 125 % o aspeto não muda.
 
 **Testes que mudam:** contagem de `NavigationDrawerDestination` → `ItemMenu`; `gaveta.selectedIndex` → `selected` na semântica do item. Os 7 destinos continuam a ser percorridos.
 
-**Testes novos:** ordem dos grupos e destinos; resumo com e sem orçamento, ultrapassado, sem dados e com erro; os quatro estados da sincronização; a 360 e a 1000 px com letra a 200 %, nenhum nome do menu com `didExceedMaxLines` nem transbordos; 640×360 a 200 % sem transbordos; `ValorDestaque` com 0, com milhares e negativo (comparar com `formatarCent`, não com texto fixo).
+**Testes novos:** os 7 títulos a 360 px com letra a 200 % sem partir a meio de uma palavra; ordem dos grupos e destinos; resumo com e sem orçamento, ultrapassado, sem dados e com erro; os quatro estados da sincronização; a 360 e a 1000 px com letra a 200 %, nenhum nome do menu com `didExceedMaxLines` nem transbordos; 640×360 a 200 % sem transbordos; `ValorDestaque` com 0, com milhares e negativo (comparar com `formatarCent`, não com texto fixo).
 
 ### P3 · Painel [ ]
 **Ficheiros:** `painel_page.dart` e `graficos_painel.dart` (em `lib/features/painel/`), `lib/features/estatisticas/grafico_meses.dart`, `lib/core/tema.dart`. Testes: `test/painel_page_test.dart`, `test/graficos_painel_test.dart`, `test/graficos_test.dart`, `test/tema_test.dart`.

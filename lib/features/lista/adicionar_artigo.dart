@@ -29,6 +29,10 @@ class _AdicionarArtigoSheetState extends ConsumerState<AdicionarArtigoSheet> {
   Unidade _unidade = Unidade.un;
   bool _ocupado = false;
 
+  /// Erro ao criar o artigo. Fica na folha: uma mensagem no fundo do ecrã
+  /// ficava escondida atrás dela.
+  String? _erro;
+
   @override
   void initState() {
     super.initState();
@@ -68,7 +72,10 @@ class _AdicionarArtigoSheetState extends ConsumerState<AdicionarArtigoSheet> {
   Future<void> _criar(Loja loja) async {
     final nome = _pesquisa.text.trim();
     if (nome.isEmpty) return;
-    setState(() => _ocupado = true);
+    setState(() {
+      _ocupado = true;
+      _erro = null;
+    });
     try {
       // Um artigo eliminado com o mesmo nome volta na mesma linha (mesmo id).
       final repo = ref.read(artigosRepositoryProvider);
@@ -89,10 +96,7 @@ class _AdicionarArtigoSheetState extends ConsumerState<AdicionarArtigoSheet> {
         Navigator.pop(context, 'Artigo "$nome" criado e juntado à lista.');
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('$e')));
-      }
+      if (mounted) setState(() => _erro = '$e');
     } finally {
       if (mounted) setState(() => _ocupado = false);
     }
@@ -129,7 +133,10 @@ class _AdicionarArtigoSheetState extends ConsumerState<AdicionarArtigoSheet> {
       padding: EdgeInsets.only(
         left: 16,
         right: 16,
-        bottom: MediaQuery.viewInsetsOf(context).bottom + 16,
+        bottom:
+            MediaQuery.viewInsetsOf(context).bottom +
+            MediaQuery.paddingOf(context).bottom +
+            16,
       ),
       child: SizedBox(
         height: MediaQuery.sizeOf(context).height * 0.75,
@@ -157,7 +164,7 @@ class _AdicionarArtigoSheetState extends ConsumerState<AdicionarArtigoSheet> {
                 labelText: 'Pesquisar no catálogo',
                 prefixIcon: Icon(Icons.search),
               ),
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => setState(() => _erro = null),
             ),
             const SizedBox(height: 8),
             Expanded(
@@ -180,6 +187,7 @@ class _AdicionarArtigoSheetState extends ConsumerState<AdicionarArtigoSheet> {
                         categoriaId: _categoriaId,
                         unidade: _unidade,
                         ocupado: _ocupado,
+                        erro: _erro,
                         aoMudarCategoria: (v) =>
                             setState(() => _categoriaId = v),
                         aoMudarUnidade: (v) => setState(() => _unidade = v),
@@ -222,6 +230,7 @@ class _CriarArtigo extends StatelessWidget {
     required this.categoriaId,
     required this.unidade,
     required this.ocupado,
+    required this.erro,
     required this.aoMudarCategoria,
     required this.aoMudarUnidade,
     required this.aoCriar,
@@ -232,12 +241,14 @@ class _CriarArtigo extends StatelessWidget {
   final String? categoriaId;
   final Unidade unidade;
   final bool ocupado;
+  final String? erro;
   final ValueChanged<String?> aoMudarCategoria;
   final ValueChanged<Unidade> aoMudarUnidade;
   final VoidCallback aoCriar;
 
   @override
   Widget build(BuildContext context) {
+    final corErro = Theme.of(context).colorScheme.error;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -272,6 +283,21 @@ class _CriarArtigo extends StatelessWidget {
               onChanged: (v) => v == null ? null : aoMudarUnidade(v),
             ),
             const SizedBox(height: 16),
+            if (erro case final erro?) ...[
+              Semantics(
+                liveRegion: true,
+                child: Row(
+                  children: [
+                    Icon(Icons.error_outline, color: corErro),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(erro, style: TextStyle(color: corErro)),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
             FilledButton.icon(
               onPressed: ocupado ? null : aoCriar,
               icon: const Icon(Icons.add),

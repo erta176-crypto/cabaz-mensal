@@ -352,7 +352,7 @@ class _ArtigosPageState extends ConsumerState<ArtigosPage> {
 
     final cores = Theme.of(context).colorScheme;
     return ListView.separated(
-      padding: const EdgeInsets.only(bottom: 96),
+      padding: EdgeInsets.only(bottom: 96 + ShellScope.folgaDe(context)),
       itemCount: filtrados.length + 1,
       separatorBuilder: (_, i) => i == 0
           ? const SizedBox.shrink()
@@ -422,7 +422,7 @@ class _ArtigosPageState extends ConsumerState<ArtigosPage> {
       contagem.update(a.categoriaId, (n) => n + 1, ifAbsent: () => 1);
     }
     return ListView.separated(
-      padding: const EdgeInsets.only(bottom: 96),
+      padding: EdgeInsets.only(bottom: 96 + ShellScope.folgaDe(context)),
       itemCount: categorias.length,
       separatorBuilder: (_, _) => const Divider(indent: 16, endIndent: 16),
       itemBuilder: (context, i) {
@@ -515,7 +515,7 @@ class _ArtigosPageState extends ConsumerState<ArtigosPage> {
     if (visiveis.isEmpty) return _vazio('Ainda não há lojas.');
     final cores = Theme.of(context).colorScheme;
     return ListView.separated(
-      padding: const EdgeInsets.only(bottom: 96),
+      padding: EdgeInsets.only(bottom: 96 + ShellScope.folgaDe(context)),
       itemCount: visiveis.length,
       separatorBuilder: (_, _) => const Divider(indent: 16, endIndent: 16),
       itemBuilder: (context, i) {

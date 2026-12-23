@@ -16,6 +16,8 @@ import 'sugestao_logica.dart';
 Future<List<(SugestaoLinha, num)>?> abrirFolhaSugestao(BuildContext context) =>
     showModalBottomSheet<List<(SugestaoLinha, num)>>(
       context: context,
+      // Por cima da barra e do "+".
+      useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => const FractionallySizedBox(

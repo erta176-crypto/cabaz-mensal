@@ -7,6 +7,7 @@ import '../../data/providers.dart';
 import '../../domain/compra.dart';
 import '../../domain/dinheiro.dart';
 import '../../domain/modelos.dart';
+import '../shell/shell.dart';
 import 'dialogos_lista.dart';
 
 const _outro = '__outro__';
@@ -234,7 +235,12 @@ class _ConcluirCompraPageState extends ConsumerState<ConcluirCompraPage> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 760),
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                16 + ShellScope.folgaDe(context),
+              ),
               children: [
                 Wrap(
                   spacing: 12,

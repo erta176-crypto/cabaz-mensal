@@ -59,7 +59,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-- Fase 33 (aspeto inspirado na referência): aprovada a 2026-12-23 com A em Q1 a Q4 e condições ([`planning/fase-33.md`](planning/fase-33.md); decisão 0029). Blocos P2A → P2B → P2C → P3 → P4, feitos pelo Claude Opus a pedido do utilizador. P2A feito, à espera de o utilizador ver; a seguir, P2B.
+- Fase 33 (aspeto inspirado na referência): aprovada a 2026-12-23 com A em Q1 a Q4 e condições ([`planning/fase-33.md`](planning/fase-33.md); decisão 0029). Blocos P2A → P2B → P2C → P3 → P4, feitos pelo Claude Opus a pedido do utilizador. P2A e P2B feitos; portão da P2B confirmado no telemóvel a 2026-12-23, com letra a 125 % e a 200 % (fim dos ecrãs, recuar, teclado, "Anular" e "+"). Em curso: P2C.
 - Fase 29 ("O meu cabaz"): continua reservada no [`planning/roteiro-ideias-supersave.md`](planning/roteiro-ideias-supersave.md).
 - Fase 28: fazer o teste da leitura do código de barras (ver "Fase atual") e, conforme o resultado, uma correção com teste antes de fechar o portão.
 - Continuam no [`planning/notas.md`](planning/notas.md): subir o Flutter no computador e no CI juntos; CSV "Já existe"; caminho `reiniciado_em`.

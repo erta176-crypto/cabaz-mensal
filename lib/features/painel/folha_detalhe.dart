@@ -17,6 +17,8 @@ Future<void> abrirDetalhePainel(
   required bool painelDaCache,
 }) => showModalBottomSheet<void>(
   context: context,
+  // Por cima da barra e do "+".
+  useRootNavigator: true,
   isScrollControlled: true,
   showDragHandle: true,
   builder: (_) => FractionallySizedBox(
@@ -99,7 +101,9 @@ class _Lista extends ConsumerWidget {
     ].join(' · ');
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: EdgeInsets.only(
+        bottom: 16 + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         for (final a in detalhe.artigos)
           ListTile(

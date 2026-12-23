@@ -31,6 +31,8 @@ Future<List<LinhaTextoJuntar>?> abrirFolhaTextoLista(
   String? lojaInicial,
 }) => showModalBottomSheet<List<LinhaTextoJuntar>>(
   context: context,
+  // Por cima da barra e do "+".
+  useRootNavigator: true,
   isScrollControlled: true,
   showDragHandle: true,
   useSafeArea: true,
@@ -305,7 +307,12 @@ class _FolhaTextoListaState extends ConsumerState<_FolhaTextoLista> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              0,
+              16,
+              16 + MediaQuery.paddingOf(context).bottom,
+            ),
             child: FilledButton(
               onPressed: lojaId == null || _texto.text.trim().isEmpty
                   ? null

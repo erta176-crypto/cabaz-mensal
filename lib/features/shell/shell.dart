@@ -129,6 +129,9 @@ class ShellScope extends InheritedWidget {
   static ShellScope? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ShellScope>();
 
+  /// [folgaMais] do sítio onde se está; 0 fora do shell.
+  static double folgaDe(BuildContext context) => of(context)?.folgaMais ?? 0;
+
   @override
   bool updateShouldNotify(ShellScope old) =>
       old.abrirMenu != abrirMenu ||
@@ -425,7 +428,8 @@ class _PaginaState extends State<Pagina> {
   final _cabecalho = GlobalKey();
 
   /// O botão flutuante esconde-se ao rolar para baixo e volta ao rolar
-  /// para cima: assim não tapa a última linha nem os botões.
+  /// para cima: assim não tapa a última linha nem os botões. No fim da lista
+  /// também volta: as listas deixam espaço para ele.
   bool _botaoEscondido = false;
 
   bool _aoRolar(UserScrollNotification n) {
@@ -433,7 +437,7 @@ class _PaginaState extends State<Pagina> {
     final esconder = switch (n.direction) {
       ScrollDirection.reverse => true,
       ScrollDirection.forward => false,
-      ScrollDirection.idle => _botaoEscondido,
+      ScrollDirection.idle => _botaoEscondido && n.metrics.extentAfter >= 1,
     };
     if (esconder != _botaoEscondido) {
       setState(() => _botaoEscondido = esconder);
@@ -455,7 +459,13 @@ class _PaginaState extends State<Pagina> {
         child: AnimatedOpacity(
           opacity: _botaoEscondido ? 0 : 1,
           duration: duracao,
-          child: botao,
+          child: Padding(
+            // O Scaffold já deixa 16 px por baixo do botão.
+            padding: EdgeInsets.only(
+              bottom: max(0, ShellScope.folgaDe(context) - 16),
+            ),
+            child: botao,
+          ),
         ),
       ),
     );
@@ -492,95 +502,93 @@ class _PaginaState extends State<Pagina> {
         widget.pesquisa != null ||
         widget.heroi != null;
     // A faixa fica por baixo do cabeçalho (nunca por baixo da barra de estado).
-    final corpo = SafeArea(
-      top: false,
-      child: faixa == null
-          ? widget.corpo
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                faixa,
-                Expanded(child: widget.corpo),
-              ],
-            ),
+    // Só a rolagem do corpo conta: a do cabeçalho chega ao fim antes.
+    final corpo = NotificationListener<UserScrollNotification>(
+      onNotification: _aoRolar,
+      child: SafeArea(
+        top: false,
+        child: faixa == null
+            ? widget.corpo
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  faixa,
+                  Expanded(child: widget.corpo),
+                ],
+              ),
+      ),
     );
     return Scaffold(
       floatingActionButton: _botao(context),
       bottomNavigationBar: widget.rodape,
       body: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
-        child: NotificationListener<UserScrollNotification>(
-          onNotification: _aoRolar,
-          child: LayoutBuilder(
-            builder: (context, c) {
-              final fixo =
-                  c.maxHeight >= Pagina.alturaMinima && !widget.encolheAoRolar;
-              if (fixo && widget.cartoesSobreCabecalho) {
-                return CustomMultiChildLayout(
-                  delegate: _CorpoSobreCabecalho(Pagina.sobreposicao),
-                  children: [
-                    LayoutId(
-                      id: #cabecalho,
-                      child: cabecalho(sobreposto: true),
-                    ),
-                    LayoutId(id: #corpo, child: corpo),
-                  ],
-                );
-              }
-              return fixo
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        cabecalho(sobreposto: false),
-                        Expanded(child: corpo),
-                      ],
-                    )
-                  // O cabeçalho rola por baixo de uma faixa fixa: sem ela, as
-                  // linhas passavam por baixo da barra de estado.
-                  : Column(
-                      children: [
-                        if (tituloFixo)
-                          CabecalhoPagina(
-                            titulo: widget.titulo,
-                            abrirMenu: escopo?.abrirMenu,
-                            irPainel: escopo?.irPainel,
-                            acoes: widget.acoes,
-                            filtros: const [],
-                            pesquisa: null,
-                            continua: temResto,
-                          )
-                        else
-                          SizedBox(
-                            width: double.infinity,
-                            height: barraEstado,
-                            child: ColoredBox(color: cores.gradienteInicio),
-                          ),
-                        Expanded(
-                          child: MediaQuery.removePadding(
-                            context: context,
-                            removeTop: true,
-                            child: NestedScrollView(
-                              // Ao rolar para cima o cabeçalho volta primeiro,
-                              // sem ter de chegar ao topo da lista.
-                              floatHeaderSlivers: widget.encolheAoRolar,
-                              headerSliverBuilder: (_, _) => [
-                                if (!tituloFixo || temResto)
-                                  SliverToBoxAdapter(
-                                    child: cabecalho(
-                                      sobreposto: false,
-                                      sobFaixa: tituloFixo || barraEstado > 0,
-                                      comTitulo: !tituloFixo,
-                                    ),
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final fixo =
+                c.maxHeight >= Pagina.alturaMinima && !widget.encolheAoRolar;
+            if (fixo && widget.cartoesSobreCabecalho) {
+              return CustomMultiChildLayout(
+                delegate: _CorpoSobreCabecalho(Pagina.sobreposicao),
+                children: [
+                  LayoutId(id: #cabecalho, child: cabecalho(sobreposto: true)),
+                  LayoutId(id: #corpo, child: corpo),
+                ],
+              );
+            }
+            return fixo
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      cabecalho(sobreposto: false),
+                      Expanded(child: corpo),
+                    ],
+                  )
+                // O cabeçalho rola por baixo de uma faixa fixa: sem ela, as
+                // linhas passavam por baixo da barra de estado.
+                : Column(
+                    children: [
+                      if (tituloFixo)
+                        CabecalhoPagina(
+                          titulo: widget.titulo,
+                          abrirMenu: escopo?.abrirMenu,
+                          irPainel: escopo?.irPainel,
+                          acoes: widget.acoes,
+                          filtros: const [],
+                          pesquisa: null,
+                          continua: temResto,
+                        )
+                      else
+                        SizedBox(
+                          width: double.infinity,
+                          height: barraEstado,
+                          child: ColoredBox(color: cores.gradienteInicio),
+                        ),
+                      Expanded(
+                        child: MediaQuery.removePadding(
+                          context: context,
+                          removeTop: true,
+                          child: NestedScrollView(
+                            // Ao rolar para cima o cabeçalho volta primeiro,
+                            // sem ter de chegar ao topo da lista.
+                            floatHeaderSlivers: widget.encolheAoRolar,
+                            headerSliverBuilder: (_, _) => [
+                              if (!tituloFixo || temResto)
+                                SliverToBoxAdapter(
+                                  child: cabecalho(
+                                    sobreposto: false,
+                                    sobFaixa: tituloFixo || barraEstado > 0,
+                                    comTitulo: !tituloFixo,
                                   ),
-                              ],
-                              body: corpo,
-                            ),
+                                ),
+                            ],
+                            body: corpo,
                           ),
                         ),
-                      ],
-                    );
-            },
-          ),
+                      ),
+                    ],
+                  );
+          },
         ),
       ),
     );

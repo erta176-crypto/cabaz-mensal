@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -141,6 +143,8 @@ class _ListaPageState extends ConsumerState<ListaPage> {
   Future<void> _adicionar(List<Loja> lojas) async {
     final r = await showModalBottomSheet<String>(
       context: context,
+      // Por cima da barra e do "+".
+      useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
       useSafeArea: true,
@@ -904,7 +908,12 @@ class _Rodape extends StatelessWidget {
               top: BorderSide(color: tema.colorScheme.outlineVariant),
             ),
           ),
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            10,
+            16,
+            max(12, ShellScope.folgaDe(context)),
+          ),
           // Centrado e com a largura da lista no ecrã largo.
           child: Align(
             heightFactor: 1,
