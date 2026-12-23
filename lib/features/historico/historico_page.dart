@@ -253,7 +253,6 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
 
     return Pagina(
       titulo: 'Histórico',
-      botao: botaoImportarTalao(context),
       encolheAoRolar: true,
       acoes: [
         IconButton(

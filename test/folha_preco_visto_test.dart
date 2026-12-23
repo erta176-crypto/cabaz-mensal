@@ -234,11 +234,8 @@ void main() {
               for (final d in destinos)
                 GoRoute(
                   path: d.caminho,
-                  builder: (contexto, estado) => Pagina(
+                  builder: (_, _) => Pagina(
                     titulo: d.rotuloCurto,
-                    botao: d.caminho == '/painel'
-                        ? botaoImportarTalao(contexto)
-                        : null,
                     corpo: Text('pagina ${d.caminho}'),
                   ),
                 ),
@@ -268,7 +265,7 @@ void main() {
       );
       await t.pumpAndSettle();
 
-      await t.tap(find.text('Importar talão'));
+      await t.tap(find.byTooltip('Adicionar talão ou preço'));
       await t.pumpAndSettle();
       expect(find.text('Preço visto na loja'), findsOneWidget);
 

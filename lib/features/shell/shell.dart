@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:cabaz_mensal/core/tema.dart';
 import 'package:cabaz_mensal/features/artigos/folha_preco_visto.dart';
+import 'package:cabaz_mensal/features/shell/barra_inferior.dart';
 import 'package:cabaz_mensal/features/importar_exportar/importar_exportar_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -106,6 +107,7 @@ class ShellScope extends InheritedWidget {
     this.irPainel,
     this.importarTalao,
     this.faixa,
+    this.folgaMais = 0,
     required super.child,
   });
 
@@ -114,12 +116,15 @@ class ShellScope extends InheritedWidget {
   /// Botão para o Painel nas páginas sem barra inferior (só ecrã estreito).
   final VoidCallback? irPainel;
 
-  /// Abre os atalhos de importação (só ecrã estreito; no largo o botão está
-  /// no topo do menu fixo).
+  /// Abre os atalhos de talões e de preços (os mesmos do "+").
   final VoidCallback? importarTalao;
 
   /// Faixa mostrada por baixo do título de cada página (sincronização).
   final Widget? faixa;
+
+  /// Espaço a deixar em baixo para o "+" não tapar nada: 0 quando não há
+  /// "+" (ecrã largo, páginas sem barra, teclado aberto).
+  final double folgaMais;
 
   static ShellScope? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ShellScope>();
@@ -129,24 +134,13 @@ class ShellScope extends InheritedWidget {
       old.abrirMenu != abrirMenu ||
       old.irPainel != irPainel ||
       old.importarTalao != importarTalao ||
-      old.faixa != faixa;
-}
-
-/// "Importar talão" do Painel e do Histórico (decisão 0016, D2): abre os
-/// mesmos atalhos do menu. Null no ecrã largo e fora da [AppShell].
-Widget? botaoImportarTalao(BuildContext context) {
-  final abrir = ShellScope.of(context)?.importarTalao;
-  if (abrir == null) return null;
-  return FloatingActionButton.extended(
-    heroTag: null,
-    onPressed: abrir,
-    icon: const Icon(Icons.add),
-    label: const Text('Importar talão'),
-  );
+      old.faixa != faixa ||
+      old.folgaMais != folgaMais;
 }
 
 /// Estrutura de navegação:
-/// - < 800 px: barra inferior (4 destinos) + menu lateral modal (☰, 7 destinos).
+/// - < 800 px: barra inferior (4 destinos e o "+" ao centro) + menu lateral
+///   modal (☰, 7 destinos).
 /// - ≥ 800 px: menu lateral fixo à esquerda (7 destinos), sem barra nem ☰.
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -179,7 +173,7 @@ class _AppShellState extends State<AppShell> {
   }
 
   /// Atalhos para importar talões (Fase 12, D2) e "Preço visto na loja"
-  /// (Fase 28, D8): menu e "Importar talão".
+  /// (Fase 28, D8): menu e "+" da barra.
   Future<void> _abrirAtalhos() async {
     _chave.currentState?.closeDrawer();
     final escolha = await showModalBottomSheet<String>(
@@ -333,6 +327,7 @@ class _AppShellState extends State<AppShell> {
             Expanded(
               child: ShellScope(
                 abrirMenu: null,
+                importarTalao: _abrirAtalhos,
                 faixa: widget.faixa,
                 child: widget.child,
               ),
@@ -343,6 +338,9 @@ class _AppShellState extends State<AppShell> {
     }
 
     final noBarra = destinosBarraInferior.indexOf(destinos[atual]);
+    // Com o teclado aberto, o "+" subia para cima da lista.
+    final temMais =
+        noBarra >= 0 && MediaQuery.viewInsetsOf(context).bottom == 0;
     return Scaffold(
       key: _chave,
       drawer: menu,
@@ -350,32 +348,21 @@ class _AppShellState extends State<AppShell> {
         abrirMenu: () => _chave.currentState?.openDrawer(),
         irPainel: noBarra < 0 ? () => _ir(0) : null,
         importarTalao: _abrirAtalhos,
+        folgaMais: temMais ? BotaoMais.folga : 0,
         faixa: widget.faixa,
         child: widget.child,
       ),
-      // Importar e Definições só estão no menu ☰; aí a barra fica escondida
+      // Comparar, Importar e Definições só estão no menu ☰; aí não há barra,
       // porque não tem nenhum destino para marcar como selecionado.
       bottomNavigationBar: noBarra < 0
           ? null
-          : DecoratedBox(
-              // O tema da NavigationBar não tem contorno.
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: esquema.outlineVariant)),
-              ),
-              child: NavigationBar(
-                selectedIndex: noBarra,
-                onDestinationSelected: (i) =>
-                    _ir(destinos.indexOf(destinosBarraInferior[i])),
-                destinations: [
-                  for (final d in destinosBarraInferior)
-                    NavigationDestination(
-                      icon: Icon(d.icone),
-                      selectedIcon: Icon(d.iconeSelecionado),
-                      label: d.rotuloCurto,
-                    ),
-                ],
-              ),
+          : BarraInferior(
+              selecionado: noBarra,
+              aoEscolher: (i) =>
+                  _ir(destinos.indexOf(destinosBarraInferior[i])),
             ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: temMais ? BotaoMais(aoTocar: _abrirAtalhos) : null,
     );
   }
 }
@@ -483,8 +470,10 @@ class _PaginaState extends State<Pagina> {
     CabecalhoPagina cabecalho({
       required bool sobreposto,
       bool sobFaixa = false,
+      bool comTitulo = true,
     }) => CabecalhoPagina(
       key: _cabecalho,
+      comTitulo: comTitulo,
       sobFaixa: sobFaixa,
       titulo: widget.titulo,
       abrirMenu: escopo?.abrirMenu,
@@ -495,6 +484,13 @@ class _PaginaState extends State<Pagina> {
       heroi: widget.heroi,
       margemBaixo: sobreposto ? Pagina.sobreposicao : 0,
     );
+    // Nas páginas sem barra inferior, o título com o botão do Painel fica
+    // sempre à vista; só os filtros e a pesquisa rolam (decisão 0029).
+    final tituloFixo = escopo?.irPainel != null;
+    final temResto =
+        widget.filtros.isNotEmpty ||
+        widget.pesquisa != null ||
+        widget.heroi != null;
     // A faixa fica por baixo do cabeçalho (nunca por baixo da barra de estado).
     final corpo = SafeArea(
       top: false,
@@ -543,11 +539,22 @@ class _PaginaState extends State<Pagina> {
                   // linhas passavam por baixo da barra de estado.
                   : Column(
                       children: [
-                        SizedBox(
-                          width: double.infinity,
-                          height: barraEstado,
-                          child: ColoredBox(color: cores.gradienteInicio),
-                        ),
+                        if (tituloFixo)
+                          CabecalhoPagina(
+                            titulo: widget.titulo,
+                            abrirMenu: escopo?.abrirMenu,
+                            irPainel: escopo?.irPainel,
+                            acoes: widget.acoes,
+                            filtros: const [],
+                            pesquisa: null,
+                            continua: temResto,
+                          )
+                        else
+                          SizedBox(
+                            width: double.infinity,
+                            height: barraEstado,
+                            child: ColoredBox(color: cores.gradienteInicio),
+                          ),
                         Expanded(
                           child: MediaQuery.removePadding(
                             context: context,
@@ -557,12 +564,14 @@ class _PaginaState extends State<Pagina> {
                               // sem ter de chegar ao topo da lista.
                               floatHeaderSlivers: widget.encolheAoRolar,
                               headerSliverBuilder: (_, _) => [
-                                SliverToBoxAdapter(
-                                  child: cabecalho(
-                                    sobreposto: false,
-                                    sobFaixa: barraEstado > 0,
+                                if (!tituloFixo || temResto)
+                                  SliverToBoxAdapter(
+                                    child: cabecalho(
+                                      sobreposto: false,
+                                      sobFaixa: tituloFixo || barraEstado > 0,
+                                      comTitulo: !tituloFixo,
+                                    ),
                                   ),
-                                ),
                               ],
                               body: corpo,
                             ),
@@ -623,6 +632,8 @@ class CabecalhoPagina extends StatelessWidget {
     this.heroi,
     this.margemBaixo = 0,
     this.sobFaixa = false,
+    this.comTitulo = true,
+    this.continua = false,
   });
 
   final String titulo;
@@ -640,6 +651,12 @@ class CabecalhoPagina extends StatelessWidget {
   /// para começar na cor da faixa em toda a largura.
   final bool sobFaixa;
 
+  /// False: só os filtros, a pesquisa e o herói, por baixo de um título fixo.
+  final bool comTitulo;
+
+  /// Título fixo com o resto do cabeçalho por baixo: azul liso, sem cantos.
+  final bool continua;
+
   @override
   Widget build(BuildContext context) {
     final cores = CoresCabaz.of(context);
@@ -650,18 +667,23 @@ class CabecalhoPagina extends StatelessWidget {
         gradient: LinearGradient(
           begin: sobFaixa ? Alignment.topCenter : Alignment.topLeft,
           end: sobFaixa ? Alignment.bottomCenter : Alignment.bottomRight,
-          colors: [cores.gradienteInicio, cores.gradienteFim],
+          colors: [
+            cores.gradienteInicio,
+            continua ? cores.gradienteInicio : cores.gradienteFim,
+          ],
         ),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
+        borderRadius: continua
+            ? null
+            : const BorderRadius.vertical(bottom: Radius.circular(24)),
       ),
       child: SafeArea(
         bottom: false,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             16,
-            temBotoes ? 4 : 12,
+            !comTitulo ? 0 : (temBotoes ? 4 : 12),
             16,
-            12 + margemBaixo,
+            continua ? 0 : 12 + margemBaixo,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -669,52 +691,53 @@ class CabecalhoPagina extends StatelessWidget {
             children: [
               // Ações brancas: o PopupMenuButton usa o IconTheme e o
               // IconButton o IconButtonTheme.
-              IconTheme.merge(
-                data: IconThemeData(color: cores.sobreGradiente),
-                child: IconButtonTheme(
-                  data: IconButtonThemeData(
-                    style: IconButton.styleFrom(
-                      foregroundColor: cores.sobreGradiente,
+              if (comTitulo)
+                IconTheme.merge(
+                  data: IconThemeData(color: cores.sobreGradiente),
+                  child: IconButtonTheme(
+                    data: IconButtonThemeData(
+                      style: IconButton.styleFrom(
+                        foregroundColor: cores.sobreGradiente,
+                      ),
                     ),
-                  ),
-                  child: Row(
-                    children: [
-                      if (abrirMenu != null)
-                        IconButton(
-                          icon: const Icon(Icons.menu),
-                          tooltip: 'Menu',
-                          onPressed: abrirMenu,
-                          style: estiloBotaoSobreGradiente(cores),
-                        ),
-                      if (irPainel != null) ...[
-                        const SizedBox(width: 8),
-                        IconButton(
-                          icon: Icon(destinos.first.icone),
-                          tooltip: destinos.first.rotulo,
-                          onPressed: irPainel,
-                          style: estiloBotaoSobreGradiente(cores),
-                        ),
-                      ],
-                      if (abrirMenu != null || irPainel != null)
-                        const SizedBox(width: 12),
-                      // Sem reticências: com letra grande parte por palavras.
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            titulo,
-                            style: tema.textTheme.titleLarge?.copyWith(
-                              color: cores.sobreGradiente,
-                              fontWeight: FontWeight.bold,
+                    child: Row(
+                      children: [
+                        if (abrirMenu != null)
+                          IconButton(
+                            icon: const Icon(Icons.menu),
+                            tooltip: 'Menu',
+                            onPressed: abrirMenu,
+                            style: estiloBotaoSobreGradiente(cores),
+                          ),
+                        if (irPainel != null) ...[
+                          const SizedBox(width: 8),
+                          IconButton(
+                            icon: Icon(destinos.first.icone),
+                            tooltip: destinos.first.rotulo,
+                            onPressed: irPainel,
+                            style: estiloBotaoSobreGradiente(cores),
+                          ),
+                        ],
+                        if (abrirMenu != null || irPainel != null)
+                          const SizedBox(width: 12),
+                        // Sem reticências: com letra grande parte por palavras.
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              titulo,
+                              style: tema.textTheme.titleLarge?.copyWith(
+                                color: cores.sobreGradiente,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      ...acoes,
-                    ],
+                        ...acoes,
+                      ],
+                    ),
                   ),
                 ),
-              ),
               if (filtros.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Wrap(spacing: 8, children: filtros),

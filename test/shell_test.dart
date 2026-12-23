@@ -1,4 +1,6 @@
 import 'package:cabaz_mensal/core/tema.dart';
+import 'package:cabaz_mensal/features/shell/barra_inferior.dart';
+import 'package:cabaz_mensal/features/shell/entalhe_barra.dart';
 import 'package:cabaz_mensal/features/shell/filtro_pilula.dart';
 import 'package:cabaz_mensal/features/shell/shell.dart';
 import 'package:flutter/foundation.dart';
@@ -24,12 +26,8 @@ Widget _app(
           for (final d in destinos)
             GoRoute(
               path: d.caminho,
-              // Como nos ecrãs reais: só o Painel e o Histórico têm o botão.
-              builder: (contexto, estado) => Pagina(
+              builder: (_, estado) => Pagina(
                 titulo: d.rotuloCurto,
-                botao: d.caminho == '/painel' || d.caminho == '/historico'
-                    ? botaoImportarTalao(contexto)
-                    : null,
                 corpo: Text(
                   'pagina ${d.caminho}'
                   '${estado.uri.hasQuery ? '?${estado.uri.query}' : ''}',
@@ -56,14 +54,14 @@ void main() {
   group('voltar ao Painel nas páginas sem barra', () {
     final painel = find.byTooltip('Painel e estatísticas');
 
-    for (final caminho in ['/importar', '/definicoes']) {
+    for (final caminho in ['/comparar', '/importar', '/definicoes']) {
       testWidgets('telemóvel, $caminho: botão no cabeçalho vai ao Painel', (
         tester,
       ) async {
         await _tamanho(tester, 400);
         await tester.pumpWidget(_app(caminho));
         await tester.pumpAndSettle();
-        expect(find.byType(NavigationBar), findsNothing);
+        expect(find.byType(BarraInferior), findsNothing);
         await tester.tap(painel);
         await tester.pumpAndSettle();
         expect(find.text('pagina /painel'), findsOneWidget);
@@ -83,35 +81,26 @@ void main() {
     });
   });
 
-  group('"Importar talão" (Painel e Histórico)', () {
-    final botao = find.widgetWithText(FloatingActionButton, 'Importar talão');
+  group('"+" da barra e "Importar talão" do menu fixo', () {
+    final botao = find.byType(BotaoMais);
 
     Future<void> abrirFolha(WidgetTester tester) async {
-      await tester.tap(find.text('Importar talão'));
+      await tester.tap(botao);
       await tester.pumpAndSettle();
     }
 
-    testWidgets('telemóvel: no Painel e no Histórico, em baixo à direita, '
-        'por cima da barra; na Lista e em Artigos não', (tester) async {
+    testWidgets('telemóvel: ao centro nos quatro ecrãs com barra, metade por '
+        'cima dela; os ecrãs não têm outro botão', (tester) async {
       await _tamanho(tester, 400);
-      for (final caminho in ['/painel', '/historico']) {
-        await tester.pumpWidget(_app(caminho));
+      for (final d in destinosBarraInferior) {
+        await tester.pumpWidget(_app(d.caminho));
         await tester.pumpAndSettle();
-        expect(botao, findsOneWidget, reason: caminho);
+        expect(find.byType(FloatingActionButton), findsOneWidget);
         final r = tester.getRect(botao);
-        final barra = tester.getRect(find.byType(NavigationBar));
-        expect(r.right, greaterThan(300), reason: caminho);
-        expect(r.bottom, lessThanOrEqualTo(barra.top), reason: caminho);
-        expect(r.height, greaterThanOrEqualTo(48));
-      }
-      for (final caminho in ['/lista', '/artigos']) {
-        await tester.pumpWidget(_app(caminho));
-        await tester.pumpAndSettle();
-        expect(
-          find.byType(FloatingActionButton),
-          findsNothing,
-          reason: caminho,
-        );
+        final barra = tester.getRect(find.byType(BarraInferior));
+        expect(r.center.dx, 200, reason: d.caminho);
+        expect(r.center.dy, closeTo(barra.top, 0.5), reason: d.caminho);
+        expect(r.size, const Size.square(56));
       }
     });
 
@@ -168,28 +157,29 @@ void main() {
       await _tamanho(tester, 1200);
       await tester.pumpWidget(_app('/painel'));
       await tester.pumpAndSettle();
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(BarraInferior), findsNothing);
       expect(botao, findsNothing);
-      await abrirFolha(tester);
+      await tester.tap(find.text('Importar talão'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Talão em PDF'));
       await tester.pumpAndSettle();
       expect(find.text('pagina /importar?tipo=taloes'), findsOneWidget);
     });
 
-    testWidgets('telemóvel: o "+" central da barra deixou de existir', (
-      tester,
-    ) async {
+    testWidgets('telemóvel: o "+" central voltou à barra (0029) e o texto '
+        '"Importar talão" saiu dos ecrãs', (tester) async {
       await _tamanho(tester, 400);
       await tester.pumpWidget(_app('/lista'));
       await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel('Importar talão'), findsNothing);
+      expect(find.byTooltip('Adicionar talão ou preço'), findsOneWidget);
+      expect(find.text('Importar talão'), findsNothing);
     });
 
     testWidgets('telemóvel: os 4 nomes da barra ficam numa só linha', (
       tester,
     ) async {
       // Na fonte de teste cada letra tem a largura do tamanho: 560 px dão
-      // para "Histórico" com 4 posições, mas não com 5.
+      // para "Histórico" nas 4 posições, com o espaço do "+".
       await _tamanho(tester, 560);
       await tester.pumpWidget(_app('/lista'));
       await tester.pumpAndSettle();
@@ -198,7 +188,7 @@ void main() {
           tester
               .getSize(
                 find.descendant(
-                  of: find.byType(NavigationBar),
+                  of: find.byType(BarraInferior),
                   matching: find.text(d.rotuloCurto),
                 ),
               )
@@ -213,10 +203,10 @@ void main() {
       await _tamanho(tester, 400);
       await tester.pumpWidget(_app('/lista'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Histórico'));
+      await tester.tap(find.byTooltip('Histórico'));
       await tester.pumpAndSettle();
       expect(find.text('pagina /historico'), findsOneWidget);
-      await tester.tap(find.text('Painel'));
+      await tester.tap(find.byTooltip('Painel'));
       await tester.pumpAndSettle();
       expect(find.text('pagina /painel'), findsOneWidget);
     });
@@ -229,8 +219,10 @@ void main() {
     await tester.pumpWidget(_app('/lista'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(NavigationDestination), findsNWidgets(4));
+    expect(find.byType(BarraInferior), findsOneWidget);
+    for (final d in destinosBarraInferior) {
+      expect(find.byTooltip(d.rotuloCurto), findsOneWidget);
+    }
     expect(find.byType(NavigationRail), findsNothing);
     expect(find.byType(NavigationDrawer), findsNothing, reason: 'fechado');
 
@@ -241,14 +233,14 @@ void main() {
     await tester.tap(find.text('Importar e exportar'));
     await tester.pumpAndSettle();
     expect(find.text('pagina /importar'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(BarraInferior), findsNothing);
   });
 
   testWidgets('telemóvel: a barra inferior navega', (tester) async {
     await _tamanho(tester, 400);
     await tester.pumpWidget(_app('/lista'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Artigos'));
+    await tester.tap(find.byTooltip('Artigos'));
     await tester.pumpAndSettle();
     expect(find.text('pagina /artigos'), findsOneWidget);
   });
@@ -260,7 +252,7 @@ void main() {
     await tester.pumpWidget(_app('/artigos'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(BarraInferior), findsNothing);
     expect(find.byType(NavigationRail), findsNothing);
     expect(find.byIcon(Icons.menu), findsNothing);
     expect(find.byType(NavigationDrawerDestination), findsNWidgets(7));
@@ -319,11 +311,11 @@ void main() {
     await _tamanho(tester, 799);
     await tester.pumpWidget(_app('/lista'));
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(BarraInferior), findsOneWidget);
 
     await _tamanho(tester, 800);
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(BarraInferior), findsNothing);
   });
 
   for (final brilho in Brightness.values) {
@@ -451,27 +443,16 @@ void main() {
     );
   });
 
-  testWidgets('barra inferior com contorno de cima outlineVariant', (
+  testWidgets('barra inferior com a cor e a forma da decisão 0029', (
     tester,
   ) async {
     await _tamanho(tester, 400);
     await tester.pumpWidget(_app('/lista'));
     await tester.pumpAndSettle();
 
-    final caixa = tester.widget<DecoratedBox>(
-      find
-          .ancestor(
-            of: find.byType(NavigationBar),
-            matching: find.byType(DecoratedBox),
-          )
-          .first,
-    );
-    final borda = (caixa.decoration as BoxDecoration).border! as Border;
-    final esquema = construirTema(
-      Brightness.light,
-      fontesGoogle: false,
-    ).colorScheme;
-    expect(borda.top, BorderSide(color: esquema.outlineVariant));
+    final barra = tester.widget<BottomAppBar>(find.byType(BottomAppBar));
+    expect(barra.color, CoresCabaz.claro.barraInferior);
+    expect(barra.shape, isA<EntalheBarra>());
   });
 
   group('Pagina com filtros no cabeçalho', () {

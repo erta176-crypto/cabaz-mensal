@@ -95,7 +95,7 @@ Verificados no código do Flutter 3.47.5 e num protótipo fora do repositório.
 
 ## 3. Blocos
 
-### P2A · Barra, entalhe e "+" [ ]
+### P2A · Barra, entalhe e "+" [x] (feito; falta o utilizador ver)
 **Ficheiros:** `lib/core/tema.dart`; novo `lib/features/shell/entalhe_barra.dart`; novo `lib/features/shell/barra_inferior.dart`; `lib/features/shell/shell.dart`; `lib/features/painel/painel_page.dart` e `lib/features/historico/historico_page.dart` (só tirar a linha `botao:`). Testes: novo `test/barra_inferior_test.dart`, `test/shell_test.dart`, `test/folha_preco_visto_test.dart`, `test/tema_test.dart`.
 
 **Tarefas:**

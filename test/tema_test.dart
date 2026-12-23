@@ -64,6 +64,12 @@ void main() {
         'tertiary/surfaceContainerLow': (e.tertiary, e.surfaceContainerLow),
         'error/surface': (e.error, e.surface),
         'error/surfaceContainerLow': (e.error, e.surfaceContainerLow),
+        'sobreGradiente/barraInferior': (c.sobreGradiente, c.barraInferior),
+        // Pílula do destino ativo, por cima da barra.
+        'sobreGradiente/pílula da barra': (
+          c.sobreGradiente,
+          Color.alphaBlend(c.brancoSobreAzul25, c.barraInferior),
+        ),
         'textoFiltro/fundoFiltro': (c.textoFiltro, c.fundoFiltro),
         'ok/surface': (c.ok, e.surface),
         'ok/surfaceContainerLow': (c.ok, e.surfaceContainerLow),

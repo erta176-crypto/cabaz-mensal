@@ -43,7 +43,6 @@ class _PainelPageState extends ConsumerState<PainelPage> {
 
     return Pagina(
       titulo: 'Painel',
-      botao: botaoImportarTalao(context),
       cartoesSobreCabecalho: true,
       heroi: dados == null ? null : _heroi(dados),
       filtros: [

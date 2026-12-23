@@ -35,6 +35,11 @@ abstract final class Cores {
   static const anelOk = Color(0xFF7CF0A6);
   static const anelPassou = Color(0xFFFFCDC7);
 
+  /// Barra inferior com o "+" ao centro (decisão 0029); no escuro, o azul do
+  /// cabeçalho.
+  static const barraInferior = Color(0xFF0B3E9C);
+  static const barraInferiorEscura = Color(0xFF0B3A8C);
+
   // Lojas sem cor guardada (pelo nome).
   static const lojaLidl = Color(0xFFF2B705);
   static const lojaMercadona = Color(0xFF12A150);
@@ -88,11 +93,15 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     required this.divisorSuave,
     required this.anelOk,
     required this.anelPassou,
+    required this.barraInferior,
   });
 
   /// Raio dos cartões e dos cartões pequenos (KPIs).
   static const raioCartao = 16.0;
   static const raioKpi = 14.0;
+
+  /// Raio dos cantos de cima da barra inferior.
+  static const raioBarra = 18.0;
 
   final Color gradienteInicio;
   final Color gradienteFim;
@@ -126,6 +135,9 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
   /// Anel do orçamento ultrapassado, sobre o gradiente (≥ 3:1).
   final Color anelPassou;
 
+  /// Fundo da barra inferior; por cima, [sobreGradiente].
+  final Color barraInferior;
+
   /// Fundos brancos translúcidos sobre o gradiente (botões, pista do anel).
   Color get brancoSobreAzul16 => sobreGradiente.withValues(alpha: 0.16);
   Color get brancoSobreAzul25 => sobreGradiente.withValues(alpha: 0.25);
@@ -143,6 +155,7 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     divisorSuave: Cores.divisorSuave,
     anelOk: Cores.anelOk,
     anelPassou: Cores.anelPassou,
+    barraInferior: Cores.barraInferior,
   );
 
   static const escuro = CoresCabaz(
@@ -158,6 +171,7 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     divisorSuave: Cores.contornoEscuro,
     anelOk: Cores.anelOk,
     anelPassou: Cores.anelPassou,
+    barraInferior: Cores.barraInferiorEscura,
   );
 
   /// As cores do tema atual. Lança se o tema não as tiver (não falhar em
@@ -180,6 +194,7 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     Color? divisorSuave,
     Color? anelOk,
     Color? anelPassou,
+    Color? barraInferior,
   }) => CoresCabaz(
     gradienteInicio: gradienteInicio ?? this.gradienteInicio,
     gradienteFim: gradienteFim ?? this.gradienteFim,
@@ -193,6 +208,7 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     divisorSuave: divisorSuave ?? this.divisorSuave,
     anelOk: anelOk ?? this.anelOk,
     anelPassou: anelPassou ?? this.anelPassou,
+    barraInferior: barraInferior ?? this.barraInferior,
   );
 
   @override
@@ -211,6 +227,7 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
       divisorSuave: Color.lerp(divisorSuave, other.divisorSuave, t)!,
       anelOk: Color.lerp(anelOk, other.anelOk, t)!,
       anelPassou: Color.lerp(anelPassou, other.anelPassou, t)!,
+      barraInferior: Color.lerp(barraInferior, other.barraInferior, t)!,
     );
   }
 
@@ -228,7 +245,8 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
       other.sombraCartao == sombraCartao &&
       other.divisorSuave == divisorSuave &&
       other.anelOk == anelOk &&
-      other.anelPassou == anelPassou;
+      other.anelPassou == anelPassou &&
+      other.barraInferior == barraInferior;
 
   @override
   int get hashCode => Object.hash(
@@ -244,6 +262,7 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     divisorSuave,
     anelOk,
     anelPassou,
+    barraInferior,
   );
 }
 
@@ -392,26 +411,6 @@ ThemeData construirTema(Brightness brilho, {bool fontesGoogle = true}) {
       ),
     ),
     dividerTheme: DividerThemeData(color: esquema.outlineVariant, space: 1),
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: esquema.surface,
-      indicatorColor: esquema.primaryContainer,
-      surfaceTintColor: Colors.transparent,
-      labelTextStyle: WidgetStateProperty.resolveWith(
-        (s) => texto.labelMedium?.copyWith(
-          color: s.contains(WidgetState.selected)
-              ? esquema.primary
-              : esquema.onSurfaceVariant,
-          fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : null,
-        ),
-      ),
-      iconTheme: WidgetStateProperty.resolveWith(
-        (s) => IconThemeData(
-          color: s.contains(WidgetState.selected)
-              ? esquema.primary
-              : esquema.onSurfaceVariant,
-        ),
-      ),
-    ),
     navigationDrawerTheme: NavigationDrawerThemeData(
       backgroundColor: superficieCartao,
       indicatorColor: esquema.primaryContainer,
