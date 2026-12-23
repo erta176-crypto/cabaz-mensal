@@ -1,6 +1,6 @@
 # Fase 32 · Previsão do fecho do mês no Painel
 
-**Estado:** APROVADA a 2026-12-22 (main `6e1e812`), com **C na Q1** (secção 2) e o texto "Deve ficar dentro do orçamento". Blocos A → B. **Sem migração, sem RPC, sem pacotes e sem permissões.** A Fase 29 ("O meu cabaz") continua reservada no [`roteiro-ideias-supersave.md`](roteiro-ideias-supersave.md).
+**Estado:** CONCLUÍDA a 2026-12-23 (portão confirmado pelo utilizador). Aprovada a 2026-12-22 (main `6e1e812`), com **C na Q1** (secção 2) e o texto "Deve ficar dentro do orçamento". Blocos A → B. **Sem migração, sem RPC, sem pacotes e sem permissões.** A Fase 29 ("O meu cabaz") continua reservada no [`roteiro-ideias-supersave.md`](roteiro-ideias-supersave.md).
 
 **Modelo executor (bloco A):** DeepSeek V4.1 Flash 1214 (`deepseek/deepseek-v4.1-flash-1214`): lógica pura, um widget pequeno e um provider que segue um padrão que já existe. Se falhar duas vezes, GLM-5.3 (`z-ai/glm-5.3`). **Revisor:** Claude Opus.
 
@@ -98,7 +98,7 @@ Cumprido. O portão da Fase 28 está parcial (falta confirmar a leitura do códi
 - só mudaram os ficheiros da lista; `dart format`, `flutter analyze` e `flutter test` passam sem avisos;
 - nenhum valor real em ficheiros do repositório.
 
-### B · Revisão e portão [ ]
+### B · Revisão e portão [x]
 **Revisor e utilizador.**
 1. Revisor: diff completo, os três comandos, `flutter build web` e APK release. Refaz a conta com SQL só de leitura no dia da revisão, compara-a com o Painel e mostra-a **só na conversa**.
 2. **Feito a 2026-12-23** (build web release servido em `localhost`; valores iguais aos do SQL). Correção feita: o "≈" ficava sozinho no fim da linha em ecrã de telemóvel; passou a ter um espaço que não parte a linha (`\u00A0`), com os testes ajustados. Web (`flutter run -d chrome`): claro e escuro, abaixo e acima de 800 px, letra grande; mudar o período e a loja e confirmar que desaparece.
