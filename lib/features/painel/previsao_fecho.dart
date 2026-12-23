@@ -86,7 +86,7 @@ class PrevisaoFechoCartao extends ConsumerWidget {
           ' Pode passar o orçamento.',
         ),
         EstadoPrevisao.devePassar => (
-          'Deve passar o orçamento em ≈ ${formatarCent(diferenca)}',
+          'Deve passar o orçamento em ≈\u00A0${formatarCent(diferenca)}',
           Icons.error_outline,
           esquema.error,
           ' Deve passar o orçamento em cerca de ${emEuros(diferenca)}.',
@@ -115,7 +115,7 @@ class PrevisaoFechoCartao extends ConsumerWidget {
                     text: 'Previsão para o fim de $nomeMes: ',
                     children: [
                       TextSpan(
-                        text: '≈ ${formatarCent(p.previsaoCent)}',
+                        text: '≈\u00A0${formatarCent(p.previsaoCent)}',
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontFeatures: [FontFeature.tabularFigures()],

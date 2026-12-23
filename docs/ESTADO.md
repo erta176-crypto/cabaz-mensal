@@ -1,6 +1,6 @@
 # Estado do projeto
 
-*Atualizado em 2026-12-22. Manter curto; o detalhe está nos ficheiros ligados.*
+*Atualizado em 2026-12-23. Manter curto; o detalhe está nos ficheiros ligados.*
 
 ## Fase atual
 **Fase 28 · Preço visto na loja:** portão **parcial** a 2026-12-22 (aprovada a 2026-12-08 com A em Q1, Q3, Q4 e Q5 e B na Q2; [`planning/fase-28.md`](planning/fase-28.md); decisão 0027). Blocos A a D feitos e revistos; APK release instalado com `adb install -r`; web verificada no Chrome (a folha só tem "Procurar pelo nome").
@@ -58,7 +58,7 @@
 - Feitos: Entrada, Lista do mês, Concluir compra, Artigos, categorias e lojas, Importar e exportar, Definições, Painel e estatísticas, Histórico (com detalhe da compra), Ver artigo com evolução do preço, Comparar preços.
 
 ## Próximo
-- **Fase 32 · Previsão do fecho do mês no Painel:** plano aprovado a 2026-12-22, com C na Q1; bloco A feito pelo Kilo Code (DeepSeek V4.1 Flash) e revisto pelo Claude Opus; bloco B (portão) em curso ([`planning/fase-32.md`](planning/fase-32.md); relatório [`planning/fase-32-A-report.md`](planning/fase-32-A-report.md); decisão 0028). Sem migração nem pacotes. A Fase 29 continua reservada no roteiro.
+- **Fase 32 · Previsão do fecho do mês no Painel:** plano aprovado a 2026-12-22, com C na Q1; bloco A feito pelo Kilo Code (DeepSeek V4.1 Flash) e revisto pelo Claude Opus; bloco B (portão) em curso: web verificada a 2026-12-23 (claro, escuro, 390 px e largo, letra a 200 %, loja e período), com uma correção pequena ao "≈"; falta instalar o APK, a prova no telemóvel (com e sem rede) e a confirmação do utilizador ([`planning/fase-32.md`](planning/fase-32.md); relatório [`planning/fase-32-A-report.md`](planning/fase-32-A-report.md); decisão 0028). Sem migração nem pacotes. A Fase 29 continua reservada no roteiro.
 - Fase 28: fazer o teste da leitura do código de barras (ver "Fase atual") e, conforme o resultado, uma correção com teste antes de fechar o portão.
 - Continuam no [`planning/notas.md`](planning/notas.md): subir o Flutter no computador e no CI juntos; CSV "Já existe"; caminho `reiniciado_em`.
 

@@ -225,7 +225,7 @@ void main() {
     testWidgets('linhas 1 e 2 com o valor a negrito', (t) async {
       await _mostrarCartao(t);
       final linha1 =
-          'Previsão para o fim de dezembro: ≈ ${formatarCent(26250)}';
+          'Previsão para o fim de dezembro: ≈\u00A0${formatarCent(26250)}';
       final linha2 =
           'Normalmente entre ${formatarCent(23500)} e '
           '${formatarCent(30000)} · com base em 6 meses (jun.–nov.)';
@@ -309,7 +309,7 @@ void main() {
         orcamentos: [_orc(DateTime(2026, 12), null, 25000)],
       );
       expect(
-        find.text('Deve passar o orçamento em ≈ ${formatarCent(1250)}'),
+        find.text('Deve passar o orçamento em ≈\u00A0${formatarCent(1250)}'),
         findsOneWidget,
       );
       final tema = construirTema(Brightness.light, fontesGoogle: false);
@@ -333,7 +333,9 @@ void main() {
       expect(find.byIcon(Icons.warning_amber), findsNothing);
       expect(find.byIcon(Icons.error_outline), findsNothing);
       expect(
-        find.text('Previsão para o fim de dezembro: ≈ ${formatarCent(26250)}'),
+        find.text(
+          'Previsão para o fim de dezembro: ≈\u00A0${formatarCent(26250)}',
+        ),
         findsOneWidget,
       );
     });

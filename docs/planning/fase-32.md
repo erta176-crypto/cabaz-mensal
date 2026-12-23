@@ -101,7 +101,7 @@ Cumprido. O portão da Fase 28 está parcial (falta confirmar a leitura do códi
 ### B · Revisão e portão [ ]
 **Revisor e utilizador.**
 1. Revisor: diff completo, os três comandos, `flutter build web` e APK release. Refaz a conta com SQL só de leitura no dia da revisão, compara-a com o Painel e mostra-a **só na conversa**.
-2. Web (`flutter run -d chrome`): claro e escuro, abaixo e acima de 800 px, letra grande; mudar o período e a loja e confirmar que desaparece.
+2. **Feito a 2026-12-23** (build web release servido em `localhost`; valores iguais aos do SQL). Correção feita: o "≈" ficava sozinho no fim da linha em ecrã de telemóvel; passou a ter um espaço que não parte a linha (`\u00A0`), com os testes ajustados. Web (`flutter run -d chrome`): claro e escuro, abaixo e acima de 800 px, letra grande; mudar o período e a loja e confirmar que desaparece.
 3. Utilizador, no telemóvel (APK por cima, `adb install -r`): ver a previsão; em modo avião, abrir o Painel e confirmar que mostra os dados guardados sem a previsão e sem erro novo; voltar a ligar a rede e confirmar que reaparece. Confirmar o portão; só depois o push.
 
 ## 4. Restrições (para o executor)
