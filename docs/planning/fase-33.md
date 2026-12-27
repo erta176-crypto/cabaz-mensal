@@ -199,7 +199,11 @@ Verificados no código do Flutter 3.47.5 e num protótipo fora do repositório.
 
 **Confirmado pelo utilizador:** as cores ficam; os cartões ficam só com a sombra, sem contorno.
 
-### P4B · Folha do orçamento [ ]
+### P4B · Folha do orçamento [x] (portão confirmado no telemóvel a 2026-12-27)
+**Relatório:** `fase-33-P4B-report.md`.
+
+**Prova:** passou a 100 %, 125 % e 200 %, em claro e escuro (abrir, recuar, valores, previsão, botões, editar e o estado ultrapassado). "Sem orçamento" e os limites por categoria só estão provados nos testes.
+
 **Ficheiros:** novo `folha_orcamento.dart`; `previsao_fecho.dart`, `orcamento_cartao.dart`, `graficos_painel.dart` e `painel_page.dart` (todos em `lib/features/painel/`). Testes: novo `test/painel/folha_orcamento_test.dart`, `test/graficos_painel_test.dart`.
 
 **Tarefas:**

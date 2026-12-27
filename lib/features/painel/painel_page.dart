@@ -17,6 +17,7 @@ import '../artigos/ver_artigo.dart';
 import '../shell/filtro_pilula.dart';
 import '../shell/shell.dart';
 import 'folha_detalhe.dart';
+import 'folha_orcamento.dart';
 import 'graficos_painel.dart';
 import 'orcamento_cartao.dart';
 import 'previsao_fecho.dart';
@@ -154,10 +155,12 @@ class _PainelPageState extends ConsumerState<PainelPage> {
       orcamento: _comOrcamento && doMes.isNotEmpty
           ? compararOrcamento(doMes, d).total
           : null,
+      aoTocarAnel: () => abrirFolhaOrcamento(context, hoje),
     );
   }
 
   Widget _conteudo(ResultadoPainel r, List<Loja> lojas) {
+    final hoje = DateTime.now();
     final d = r.dados;
     final guardadoEm = r.guardadoEm;
     return Column(
@@ -167,8 +170,12 @@ class _PainelPageState extends ConsumerState<PainelPage> {
         _kpis(d),
         const SizedBox(height: 16),
         if (_comOrcamento) ...[
-          PrevisaoFechoCartao(hoje: DateTime.now()),
-          OrcamentoCartao(gasto: d, hoje: DateTime.now()),
+          PrevisaoFechoCartao(hoje: hoje),
+          OrcamentoCartao(
+            gasto: d,
+            hoje: hoje,
+            aoAbrir: () => abrirFolhaOrcamento(context, hoje),
+          ),
           const SizedBox(height: 16),
         ],
         if (d.nCompras == 0)

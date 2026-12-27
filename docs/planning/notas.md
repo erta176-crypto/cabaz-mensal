@@ -14,3 +14,6 @@
 - Fase 31 (Q1 A, 2026-12-08): o recorte automático do talão e a correção da perspetiva ficam por medir, depois de ver se as 5 dicas chegam. Opção em `google_mlkit_document_scanner` (só Android/iOS, sem web); não confirmei a compatibilidade com o `google_mlkit_commons` do `google_mlkit_text_recognition` 0.17.1. Seria uma fase à parte.
 - Fase 33 (portão da P2B, 2026-12-23): em Artigos, o botão "Novo artigo" ("Nova categoria", "Nova loja") tapa parte das linhas enquanto se rola a lista, e fica sobre a lista com o teclado aberto. A decidir; não corrigido.
 - Fase 33 (P2C, 2026-12-23): no Histórico com letra a 200 %, a inicial da loja fica cortada dentro do quadrado colorido (`LogoLoja`, tamanho fixo). Já acontecia antes; não corrigido.
+- Fase 33 (portão da P4A, 2026-12-27): em "Comparar preços", recuar no Android fecha a app em vez de voltar ao Painel. Não corrigido.
+- Fase 33 (portão da P4A, 2026-12-27): nos ecrãs sem a barra azul, a faixa dos botões do Android fica quase branca, e cinzenta clara no tema escuro. Não corrigido.
+- Fase 33 (P4B, 2026-12-27): no Painel com letra a 200 %, a percentagem com três algarismos ("117 %") encosta ao traço do anel do cabeçalho (`AnelOrcamento`, tamanho fixo de 70 px). Já acontecia antes; não corrigido.

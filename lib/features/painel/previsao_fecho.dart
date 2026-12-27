@@ -11,6 +11,87 @@ import 'previsao_logica.dart';
 final _nomeMes = DateFormat('MMMM', 'pt_PT');
 final _mesAbrev = DateFormat('MMM', 'pt_PT');
 
+/// "262,50 €" → "262,50 euros", para o leitor de ecrã.
+String emEuros(int cent) =>
+    formatarCent(cent).replaceAll(RegExp(r'\s*€'), ' euros');
+
+/// Previsão do mês de [hoje]; null sem dados, sem base, sem rede ou com erro.
+PrevisaoFecho? lerPrevisao(WidgetRef ref, DateTime hoje) {
+  final compras = ref.watch(
+    comprasPrevisaoProvider.select(
+      (c) => c.when(
+        skipLoadingOnReload: true,
+        data: (l) => l,
+        loading: () => null,
+        error: (_, _) => null,
+      ),
+    ),
+  );
+  return compras == null ? null : calcularPrevisao(compras, hoje);
+}
+
+/// Como mostrar a previsão face ao orçamento; [frase] é para o leitor de ecrã.
+typedef AspetoPrevisao = ({
+  String texto,
+  IconData icone,
+  Color cor,
+  String frase,
+});
+
+AspetoPrevisao aspetoPrevisao(
+  BuildContext context,
+  PrevisaoFecho p,
+  int totalCent,
+) {
+  final esquema = Theme.of(context).colorScheme;
+  final diferenca = p.previsaoCent - totalCent;
+  return switch (estadoPrevisao(p, totalCent)) {
+    EstadoPrevisao.dentro => (
+      texto: 'Deve ficar dentro do orçamento',
+      icone: Icons.check_circle_outline,
+      cor: CoresCabaz.of(context).ok,
+      frase: ' Deve ficar dentro do orçamento.',
+    ),
+    EstadoPrevisao.podePassar => (
+      texto: 'Pode passar o orçamento',
+      icone: Icons.warning_amber,
+      cor: esquema.tertiary,
+      frase: ' Pode passar o orçamento.',
+    ),
+    EstadoPrevisao.devePassar => (
+      texto: 'Deve passar o orçamento em ≈\u00A0${formatarCent(diferenca)}',
+      icone: Icons.error_outline,
+      cor: esquema.error,
+      frase: ' Deve passar o orçamento em cerca de ${emEuros(diferenca)}.',
+    ),
+  };
+}
+
+/// Ícone e texto do estado da previsão (cartão e folha do orçamento).
+class LinhaEstadoPrevisao extends StatelessWidget {
+  const LinhaEstadoPrevisao({super.key, required this.aspeto});
+
+  final AspetoPrevisao aspeto;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(aspeto.icone, size: 18, color: aspeto.cor),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Text(
+          aspeto.texto,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: aspeto.cor,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
 /// Cartão "Previsão para o fim do mês" do Painel (só com "Este mês" e todas
 /// as lojas). Sem dados, sem base ou com erro não ocupa espaço.
 class PrevisaoFechoCartao extends ConsumerWidget {
@@ -20,23 +101,11 @@ class PrevisaoFechoCartao extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final compras = ref.watch(
-      comprasPrevisaoProvider.select(
-        (c) => c.when(
-          skipLoadingOnReload: true,
-          data: (l) => l,
-          loading: () => null,
-          error: (_, _) => null,
-        ),
-      ),
-    );
-    if (compras == null) return const SizedBox.shrink();
-    final p = calcularPrevisao(compras, hoje);
+    final p = lerPrevisao(ref, hoje);
     if (p == null) return const SizedBox.shrink();
 
     final tema = Theme.of(context);
     final esquema = tema.colorScheme;
-    final cores = CoresCabaz.of(context);
     final mes = DateTime(hoje.year, hoje.month);
     final orcamentos =
         ref.watch(orcamentosProvider).value ?? const <Orcamento>[];
@@ -55,9 +124,6 @@ class PrevisaoFechoCartao extends ConsumerWidget {
               '($intervaloDeMeses)'
         : 'Com base em ${p.nMeses} meses ($intervaloDeMeses)';
 
-    String emEuros(int cent) =>
-        formatarCent(cent).replaceAll(RegExp(r'\s*€'), ' euros');
-
     var rotulo =
         'Previsão para o fim de $nomeMes, cerca de ${emEuros(p.previsaoCent)}';
     if (temIntervalo) {
@@ -66,37 +132,8 @@ class PrevisaoFechoCartao extends ConsumerWidget {
     }
     rotulo += ', com base em ${p.nMeses} meses.';
 
-    String? textoEstado;
-    IconData? iconeEstado;
-    Color? corEstado;
-    if (total != null) {
-      final estado = estadoPrevisao(p, total);
-      final diferenca = p.previsaoCent - total;
-      final (texto, icone, cor, frase) = switch (estado) {
-        EstadoPrevisao.dentro => (
-          'Deve ficar dentro do orçamento',
-          Icons.check_circle_outline,
-          cores.ok,
-          ' Deve ficar dentro do orçamento.',
-        ),
-        EstadoPrevisao.podePassar => (
-          'Pode passar o orçamento',
-          Icons.warning_amber,
-          esquema.tertiary,
-          ' Pode passar o orçamento.',
-        ),
-        EstadoPrevisao.devePassar => (
-          'Deve passar o orçamento em ≈\u00A0${formatarCent(diferenca)}',
-          Icons.error_outline,
-          esquema.error,
-          ' Deve passar o orçamento em cerca de ${emEuros(diferenca)}.',
-        ),
-      };
-      textoEstado = texto;
-      iconeEstado = icone;
-      corEstado = cor;
-      rotulo += frase;
-    }
+    final aspeto = total == null ? null : aspetoPrevisao(context, p, total);
+    rotulo += aspeto?.frase ?? '';
 
     return Semantics(
       container: true,
@@ -133,24 +170,9 @@ class PrevisaoFechoCartao extends ConsumerWidget {
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
-                if (textoEstado != null) ...[
+                if (aspeto != null) ...[
                   const SizedBox(height: 8),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(iconeEstado, size: 18, color: corEstado),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          textoEstado,
-                          style: tema.textTheme.bodyMedium?.copyWith(
-                            color: corEstado,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  LinhaEstadoPrevisao(aspeto: aspeto),
                 ],
               ],
             ),

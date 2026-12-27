@@ -112,6 +112,27 @@ void main() {
       expect(find.textContaining('passou'), findsNothing);
     });
 
+    testWidgets('com aoTocarAnel, o anel e a seta são um botão', (t) async {
+      var toques = 0;
+      await _mostrar(
+        t,
+        HeroiPainel(
+          rotulo: 'Gasto em novembro',
+          totalCent: 42000,
+          orcamento: _linha(50000, 42000),
+          aoTocarAnel: () => toques++,
+        ),
+      );
+      final botao = find.bySemanticsLabel(
+        'Orçamento: 84 % gasto. Abrir orçamento',
+      );
+      expect(botao, findsOneWidget);
+      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+      await t.tap(find.byIcon(Icons.chevron_right));
+      await t.tap(find.byType(AnelOrcamento));
+      expect(toques, 2);
+    });
+
     testWidgets('letra ×2 a 360 px: sem transbordos', (t) async {
       await _mostrar(
         t,

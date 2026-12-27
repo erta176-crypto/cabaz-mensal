@@ -19,6 +19,7 @@ class HeroiPainel extends StatelessWidget {
     required this.rotulo,
     required this.totalCent,
     this.orcamento,
+    this.aoTocarAnel,
   });
 
   final String rotulo;
@@ -26,6 +27,9 @@ class HeroiPainel extends StatelessWidget {
 
   /// Total do mês contra o orçamento (só "Este mês" e todas as lojas).
   final LinhaOrcamento? orcamento;
+
+  /// Abre a folha do orçamento; sem isto, o anel é só informação.
+  final VoidCallback? aoTocarAnel;
 
   @override
   Widget build(BuildContext context) {
@@ -60,8 +64,38 @@ class HeroiPainel extends StatelessWidget {
             ],
           ),
         ),
-        if (o != null) ...[const SizedBox(width: 12), AnelOrcamento(linha: o)],
+        if (o != null) ...[const SizedBox(width: 12), _anel(cores, o)],
       ],
+    );
+  }
+
+  Widget _anel(CoresCabaz cores, LinhaOrcamento linha) {
+    final anel = AnelOrcamento(linha: linha);
+    if (aoTocarAnel == null) return anel;
+    final pct = percentagemGasta(linha);
+    return Semantics(
+      container: true,
+      button: true,
+      label:
+          '${pct == null ? 'Orçamento' : 'Orçamento: $pct % gasto'}. '
+          'Abrir orçamento',
+      onTap: aoTocarAnel,
+      excludeSemantics: true,
+      // Sem um Material próprio, o toque não se via sobre o gradiente.
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: aoTocarAnel,
+          customBorder: const StadiumBorder(),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              anel,
+              Icon(Icons.chevron_right, color: cores.sobreGradiente),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
