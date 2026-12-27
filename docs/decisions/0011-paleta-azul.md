@@ -1,6 +1,6 @@
 # 0011 · Paleta azul (substitui a 0008)
 
-**Estado:** em vigor desde 2026-10-28 (Fase 6).
+**Estado:** em vigor desde 2026-10-28 (Fase 6). A [0030](0030-toque-quente-coral-areia.md) junta-lhe o coral e aquece os neutros; o azul continua a ser a base.
 
 ## Opções consideradas
 - **A — Azul e branco** (proposta do utilizador "Painel e gaveta em azul"): cabeçalho em gradiente azul, fundo e cartões brancos, verde/âmbar/vermelho para os níveis, em claro e escuro.

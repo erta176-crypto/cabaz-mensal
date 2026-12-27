@@ -69,7 +69,7 @@ A mensagem do commit `472eff4` diz "Portão confirmado", mas o registo adiantou-
 - **Falhou:** cartões "Compras", "Média por compra" e "Poupança". A 200 % partiam palavras e valores a meio. A 125 %, com 12 meses, o "€" da poupança caía para a linha de baixo.
 - **Passou:** o resto do Painel e o menu.
 - **Porque é que os testes não viram:** usavam uma escala linear, em que os cartões já passavam a um por linha. A do Android 14 ou mais recente não é linear.
-- **Correção:** Pré-requisito 0 da P4, em `fase-33.md`.
+- **Correção:** Pré-requisito 0 do P4A, em `fase-33.md`.
 
 ### Segunda prova, com a correção: passou
 - Os três cartões ficam bem a 100 %, 125 % e 200 %, em "Este mês" e "Últimos 12 meses"; a 200 % também no tema escuro.

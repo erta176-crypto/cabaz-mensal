@@ -451,6 +451,61 @@ void main() {
     expect(find.text(mes), findsNothing);
   });
 
+  for (final brilho in Brightness.values) {
+    testWidgets('o período por cima dos títulos é coral (${brilho.name})', (
+      t,
+    ) async {
+      await abrir(
+        t,
+        _EstatisticasFalsas(() async => ResultadoPainel(_dados())),
+        brilho: brilho,
+      );
+      final mes = contextoPeriodo(Periodo.esteMes, DateTime.now(), null);
+      final cores = brilho == Brightness.light
+          ? CoresCabaz.claro
+          : CoresCabaz.escuro;
+      expect(find.text(mes), findsWidgets);
+      for (final texto in t.widgetList<Text>(find.text(mes))) {
+        expect(texto.style?.color, cores.realceTexto);
+      }
+    });
+  }
+
+  for (final letra in [1.0, 1.25, 2.0]) {
+    testWidgets('escala do Android ×$letra a 360 px, últimos 3 meses: o Painel '
+        'não parte palavras nem transborda', (t) async {
+      final hoje = DateTime.now();
+      final dados = DadosPainel(
+        totalCent: 37035,
+        nCompras: 3,
+        poupancaCent: 23456,
+        porMes: [
+          TotalMes(DateTime(hoje.year, hoje.month - 1), 24690, 2),
+          TotalMes(DateTime(hoje.year, hoje.month), 12345, 1),
+        ],
+        porLoja: const [TotalLoja('l1', 24690, 2), TotalLoja('l2', 12345, 1)],
+        porCategoria: const [
+          TotalCategoria('c1', 24690),
+          TotalCategoria(null, 12345),
+        ],
+        artigos: const [TotalArtigo('a1', 900, 4)],
+      );
+      await abrir(
+        t,
+        _EstatisticasFalsas(() async => ResultadoPainel(dados)),
+        largura: 360,
+        escala: EscalaAndroid(letra),
+      );
+      await t.tap(find.text('Este mês'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Últimos 3 meses').last);
+      await t.pumpAndSettle();
+      expect(find.text('este mês, até hoje'), findsOneWidget);
+      expect(t.takeException(), isNull);
+      expect(todasPartidas(t, find.byType(PainelPage)), isEmpty);
+    });
+  }
+
   testWidgets('sem compras mostra a mensagem', (t) async {
     await abrir(
       t,

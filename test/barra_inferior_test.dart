@@ -76,6 +76,25 @@ void main() {
     )..addFont(Future.value(ByteData.sublistView(letra)))).load();
   });
 
+  testWidgets('o "+" é coral com o ícone branco, nos dois temas', (t) async {
+    for (final brilho in Brightness.values) {
+      final tema = construirTema(brilho, fontesGoogle: false);
+      final cores = tema.extension<CoresCabaz>()!;
+      await t.pumpWidget(
+        MaterialApp(
+          theme: tema,
+          home: Center(child: BotaoMais(aoTocar: () {})),
+        ),
+      );
+      await t.pumpAndSettle();
+      final botao = t.widget<FloatingActionButton>(
+        find.byType(FloatingActionButton),
+      );
+      expect(botao.backgroundColor, cores.realce);
+      expect(botao.foregroundColor, cores.sobreRealce);
+    }
+  });
+
   group('nomes dos destinos', () {
     double alturaDaBarra(WidgetTester t) =>
         t.getSize(find.byType(BarraInferior)).height;

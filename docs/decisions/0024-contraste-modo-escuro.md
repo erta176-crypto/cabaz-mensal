@@ -1,6 +1,6 @@
 # 0024 · Contraste do modo escuro
 
-**Estado:** aprovada a 2026-12-07 (Fase 27b, bloco B; plano em `planning/fase-27b.md`, com A em Q2). Vem da nota do portão da Fase 27 (`planning/notas.md`).
+**Estado:** aprovada a 2026-12-07 (Fase 27b, bloco B; plano em `planning/fase-27b.md`, com A em Q2). Vem da nota do portão da Fase 27 (`planning/notas.md`). A [0030](0030-toque-quente-coral-areia.md) muda os tons do escuro para quentes; os mínimos de contraste mantêm-se.
 
 ## Contexto
 No modo escuro, o texto já passa o nível AAA (≥ 7:1), mas os limites quase não se veem: o cartão `1A1F27` contra o fundo `111418` dá 1,12:1, e a parte vazia das barras (`2E3642`) contra o cartão dá 1,36:1. A decisão 0016 deixou os cartões sem contorno e confia na sombra de elevação 1 para marcar o limite; no escuro a sombra é preta sobre um fundo quase preto e não se vê.

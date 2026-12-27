@@ -1,6 +1,6 @@
 # Fase 33 · Aspeto inspirado na referência
 
-**Estado:** APROVADA a 2026-12-23 (main `13b58ba`), com A em Q1 a Q4 e as condições da secção 2. Blocos P2A → P2B → P2C → P3 → P4. **Sem migração, sem RPC, sem pacotes e sem permissões.** Decisão: [`0029`](../decisions/0029-barra-com-mais-central.md).
+**Estado:** APROVADA a 2026-12-23 (main `13b58ba`), com A em Q1 a Q4 e as condições da secção 2. Blocos P2A → P2B → P2C → P3 → P4A → P4B (o P4A, pedido a 2026-12-27, entrou antes da folha do orçamento, que passou de P4 a P4B). **Sem migração, sem RPC, sem pacotes e sem permissões.** Decisão: [`0029`](../decisions/0029-barra-com-mais-central.md).
 
 **Executor:** Claude Opus, a pedido do utilizador (2026-12-23). Um bloco só passa para o Kilo Code se o utilizador o disser; nesse caso, DeepSeek V4.1 Flash 1214 (`deepseek/deepseek-v4.1-flash-1214`) e, depois de duas falhas, GLM-5.3 (`z-ai/glm-5.3`).
 
@@ -168,7 +168,7 @@ Verificados no código do Flutter 3.47.5 e num protótipo fora do repositório.
 
 **Testes novos:** os 7 títulos a 360 px com letra a 200 % sem partir a meio de uma palavra; ordem dos grupos e destinos; resumo com e sem orçamento, ultrapassado, sem dados e com erro; os quatro estados da sincronização; a 360 e a 1000 px com letra a 200 %, nenhum nome do menu com `didExceedMaxLines` nem transbordos; 640×360 a 200 % sem transbordos; `ValorDestaque` com 0, com milhares e negativo (comparar com `formatarCent`, não com texto fixo).
 
-### P3 · Painel [x] (portão confirmado a 2026-12-27; a primeira prova falhou nos três cartões, ver o Pré-requisito 0 da P4)
+### P3 · Painel [x] (portão confirmado a 2026-12-27; a primeira prova falhou nos três cartões, ver o Pré-requisito 0 do P4A)
 **Ficheiros:** `lib/core/valor_destaque.dart` e `lib/core/medir_texto.dart` (ver o relatório), `painel_page.dart` e `graficos_painel.dart` (em `lib/features/painel/`), `lib/features/estatisticas/grafico_meses.dart`, `lib/core/tema.dart`. Testes: `test/painel_page_test.dart`, `test/graficos_painel_test.dart`, `test/graficos_test.dart`, `test/tema_test.dart`.
 
 **Tarefas:**
@@ -181,13 +181,25 @@ Verificados no código do Flutter 3.47.5 e num protótipo fora do repositório.
 
 **Testes novos:** contexto e título com "Este mês" e com "Este ano"; percentagens com 1 e 4 lojas, com soma 99 ou 101 e "<1 %"; mês atual destacado; 360 px a 200 % sem transbordos; as duas pontas do gradiente contra a pista ≥ 3:1, nos dois temas. Os testes de `test/painel/` passam **sem alterações**.
 
-### P4 · Folha do orçamento [ ]
+### P4A · Coral e fundo areia [x] (portão confirmado no telemóvel a 2026-12-27, em claro e escuro; o Painel também a 125 % e a 200 %)
+**Decisão:** [`0030`](../decisions/0030-toque-quente-coral-areia.md). **Relatório:** `fase-33-P4A-report.md`.
+
 **Pré-requisito 0 (feito; prova no telemóvel passou a 2026-12-27):** os cartões "Compras", "Média por compra" e "Poupança" partiam palavras e valores com letra grande.
 - **Causa confirmada:** `_kpis` comparava a largura com `escala.scale(100)`. No Android 14 ou mais recente a escala não é linear: a letra pequena quase duplica e 100 fica em 100, por isso os três ficavam sempre na mesma linha.
 - **Correção:** a largura mínima é medida (`larguraMaiorPalavra` nos rótulos, `larguraMaior` nos valores, mais as margens). Se um não couber, passam os três a um por linha.
 - **Testes:** `test/escala_android.dart` imita a escala do Android; 360 px a 100 %, 125 % e 200 %.
 - **"Por loja"** (`escala.scale(200)`): o mesmo teste passou sem alterações; o código ficou igual.
 
+**Ficheiros:** `lib/core/tema.dart`, `lib/features/shell/barra_inferior.dart`, `lib/features/estatisticas/grafico_meses.dart`, `lib/features/painel/painel_page.dart` (só `_seccao`). Testes: `tema_test.dart`, `graficos_test.dart`, `painel_page_test.dart`, `barra_inferior_test.dart`.
+
+**Tarefas:**
+1. `CoresCabaz` com `realce`, `sobreRealce`, `realceTexto` e `realceBarra`; fundo areia e neutros quentes, em claro e escuro.
+2. "+" em coral; período por cima dos títulos do Painel em coral.
+3. "Gasto por mês": mês atual com barra coral, nome a negrito e "este mês, até hoje".
+
+**Confirmado pelo utilizador:** as cores ficam; os cartões ficam só com a sombra, sem contorno.
+
+### P4B · Folha do orçamento [ ]
 **Ficheiros:** novo `folha_orcamento.dart`; `previsao_fecho.dart`, `orcamento_cartao.dart`, `graficos_painel.dart` e `painel_page.dart` (todos em `lib/features/painel/`). Testes: novo `test/painel/folha_orcamento_test.dart`, `test/graficos_painel_test.dart`.
 
 **Tarefas:**

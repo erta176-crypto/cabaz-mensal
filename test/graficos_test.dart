@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cabaz_mensal/core/formatos.dart';
 import 'package:cabaz_mensal/core/tema.dart';
 import 'package:cabaz_mensal/domain/estatisticas.dart';
@@ -7,8 +9,12 @@ import 'package:cabaz_mensal/features/estatisticas/grafico_meses.dart';
 import 'package:cabaz_mensal/features/estatisticas/grafico_preco.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+
+import 'escala_android.dart';
+import 'palavras.dart';
 
 Future<void> _mostrar(WidgetTester t, Widget w) async {
   await t.pumpWidget(
@@ -204,7 +210,7 @@ void main() {
           (b.decoration as BoxDecoration).gradient,
       ];
       expect(cores, [
-        gradienteBarra(esquema.primary),
+        gradienteBarra(CoresCabaz.claro.realceBarra),
         gradienteBarra(esquema.secondary),
         gradienteBarra(esquema.secondary),
       ]);
@@ -213,6 +219,86 @@ void main() {
       expect(peso('outubro 2026'), FontWeight.bold);
       expect(peso('agosto 2026'), isNull);
     });
+
+    testWidgets('o mês atual diz "este mês, até hoje", por baixo da barra e no '
+        'leitor de ecrã; os outros não', (t) async {
+      await _mostrar(
+        t,
+        GraficoMeses(meses: tres, mesAtual: DateTime(2026, 10)),
+      );
+      final nota = find.text('este mês, até hoje');
+      expect(nota, findsOneWidget);
+      expect(
+        t.getTopLeft(nota).dy,
+        greaterThan(
+          t.getBottomLeft(find.byType(FractionallySizedBox).first).dy,
+        ),
+      );
+      expect(
+        t.getBottomLeft(nota).dy,
+        lessThan(t.getTopLeft(find.text('setembro 2026')).dy),
+      );
+      for (final texto in ['este mês, até hoje', 'outubro 2026']) {
+        expect(
+          t.widget<Text>(find.text(texto)).style?.color,
+          CoresCabaz.claro.realceTexto,
+        );
+      }
+      expect(
+        find.bySemanticsLabel(
+          'outubro 2026, este mês até hoje: ${formatarCent(12345)}',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel('setembro 2026: ${formatarCent(0)}'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('sem mês atual nas linhas, a nota não aparece', (t) async {
+      await _mostrar(t, GraficoMeses(meses: tres));
+      expect(find.text('este mês, até hoje'), findsNothing);
+      await _mostrar(
+        t,
+        GraficoMeses(meses: tres, mesAtual: DateTime(2026, 11)),
+      );
+      expect(find.text('este mês, até hoje'), findsNothing);
+    });
+
+    for (final letra in [1.0, 1.25, 2.0]) {
+      testWidgets('escala do Android ×$letra a 360 px: nenhuma palavra nem '
+          'valor parte', (t) async {
+        final fonte = File('assets/fonts/InstrumentSans.ttf').readAsBytesSync();
+        await t.runAsync(
+          (FontLoader(
+            'Roboto',
+          )..addFont(Future.value(ByteData.sublistView(fonte)))).load,
+        );
+        // 360 px menos as margens do ecrã e do cartão.
+        t.view.physicalSize = const Size(296, 1200);
+        t.view.devicePixelRatio = 1;
+        addTearDown(t.view.reset);
+        await t.pumpWidget(
+          MaterialApp(
+            theme: construirTema(Brightness.light, fontesGoogle: false),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: EscalaAndroid(letra)),
+              child: child!,
+            ),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: GraficoMeses(meses: tres, mesAtual: DateTime(2026, 10)),
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+        expect(todasPartidas(t, find.byType(GraficoMeses)), isEmpty);
+      });
+    }
 
     testWidgets('mais de 12 meses: mostra 12 e o botão alterna', (t) async {
       // 14 meses seguidos: janeiro de 2025 a fevereiro de 2026.

@@ -13,7 +13,7 @@ const _tabular = [FontFeature.tabularFigures()];
 /// Gasto por mês: uma linha por mês, do mais recente para o mais antigo, com o
 /// valor à direita e uma barra proporcional ao maior (decisão 0021). Lista em
 /// vez do gráfico de barras, por causa da leitura com dislexia. O [mesAtual]
-/// distingue-se pela cor e pelo nome a negrito.
+/// distingue-se pela cor, pelo nome a negrito e pelo texto "este mês, até hoje".
 class GraficoMeses extends StatefulWidget {
   const GraficoMeses({super.key, required this.meses, this.mesAtual});
 
@@ -33,7 +33,7 @@ class _GraficoMesesState extends State<GraficoMeses> {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final esquema = tema.colorScheme;
-    final pista = CoresCabaz.of(context).pista;
+    final cores = CoresCabaz.of(context);
     final maior = widget.meses.fold<int>(
       0,
       (m, t) => t.totalCent > m ? t.totalCent : m,
@@ -42,6 +42,7 @@ class _GraficoMesesState extends State<GraficoMeses> {
     final visiveis = _todos ? invertidos : invertidos.take(12).toList();
 
     final estiloAtual = tema.textTheme.bodyMedium!.copyWith(
+      color: cores.realceTexto,
       fontWeight: FontWeight.bold,
     );
     final estiloValor = tema.textTheme.bodyMedium!.copyWith(
@@ -72,7 +73,9 @@ class _GraficoMesesState extends State<GraficoMeses> {
             for (final m in visiveis)
               Semantics(
                 label:
-                    '${_mesLongo.format(m.mes)}: ${formatarCent(m.totalCent)}',
+                    '${_mesLongo.format(m.mes)}'
+                    '${m.mes == widget.mesAtual ? ', este mês até hoje' : ''}'
+                    ': ${formatarCent(m.totalCent)}',
                 excludeSemantics: true,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
@@ -95,7 +98,7 @@ class _GraficoMesesState extends State<GraficoMeses> {
                         height: 8,
                         alignment: AlignmentDirectional.centerStart,
                         decoration: BoxDecoration(
-                          color: pista,
+                          color: cores.pista,
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: FractionallySizedBox(
@@ -105,7 +108,7 @@ class _GraficoMesesState extends State<GraficoMeses> {
                             decoration: BoxDecoration(
                               gradient: gradienteBarra(
                                 m.mes == widget.mesAtual
-                                    ? esquema.primary
+                                    ? cores.realceBarra
                                     : esquema.secondary,
                               ),
                               borderRadius: BorderRadius.circular(4),
@@ -113,6 +116,15 @@ class _GraficoMesesState extends State<GraficoMeses> {
                           ),
                         ),
                       ),
+                      if (m.mes == widget.mesAtual) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          'este mês, até hoje',
+                          style: tema.textTheme.bodySmall?.copyWith(
+                            color: cores.realceTexto,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

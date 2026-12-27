@@ -28,3 +28,10 @@ List<String> palavrasPartidas(WidgetTester t, Finder texto) {
         m[0]!,
   ];
 }
+
+/// Palavras partidas em todos os textos dentro de [zona].
+List<String> todasPartidas(WidgetTester t, Finder zona) => [
+  for (final e
+      in find.descendant(of: zona, matching: find.byType(Text)).evaluate())
+    ...palavrasPartidas(t, find.byElementPredicate((x) => x == e)),
+];

@@ -4,7 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 
 /// Paleta azul: cabeçalho em gradiente, fundo e cartões em creme suave, verde/
 /// âmbar/vermelho para os níveis (decisão 0011, que substitui a 0008; decisão
-/// 0022, que tira o branco puro dos cartões no tema claro).
+/// 0022, que tira o branco puro dos cartões no tema claro). A decisão 0030
+/// junta-lhe uma cor quente (coral) e aquece os neutros.
 abstract final class Cores {
   // Claro.
   static const azul = Color(0xFF0B57D0);
@@ -24,16 +25,22 @@ abstract final class Cores {
   static const fundo = Color(0xFFFDFBF5);
   static const texto = Color(0xFF1A1C1E);
   static const textoSecundario = Color(0xFF5F6368);
-  static const contorno = Color(0xFFDDE3EA);
-  static const pista = Color(0xFFE3E8EF);
+  static const contorno = Color(0xFFE9E1D5);
+  static const pista = Color(0xFFEBE4D9);
 
-  // "Herói com cor" (decisão 0016): fundo cinzento-azulado por trás dos
-  // cartões brancos, sombra, divisor suave e o verde do anel sobre o azul.
-  static const fundoApp = Color(0xFFF2F5FA);
+  // "Herói com cor" (decisão 0016): fundo por trás dos cartões, sombra,
+  // divisor suave e o verde do anel sobre o azul. O fundo é areia (decisão
+  // 0030): mais escuro do que isto, o âmbar e o verde perdem os 4,5:1.
+  static const fundoApp = Color(0xFFF9F4EA);
   static const sombra = Color(0xFF101828);
-  static const divisorSuave = Color(0xFFEEF1F5);
+  static const divisorSuave = Color(0xFFF5F0E7);
   static const anelOk = Color(0xFF7CF0A6);
   static const anelPassou = Color(0xFFFFCDC7);
+
+  /// Coral, a única cor quente (decisão 0030): só no "+", no contexto das
+  /// secções do Painel e no mês atual. Os avisos continuam em [ambar].
+  static const realce = Color(0xFFCC4B2B);
+  static const realceTexto = Color(0xFFB8432A);
 
   /// Barra inferior com o "+" ao centro (decisão 0029); no escuro, o azul do
   /// cabeçalho.
@@ -61,19 +68,22 @@ abstract final class Cores {
   static const ambarEscuro = Color(0xFFF6B26B);
   static const vermelhoEscuro = Color(0xFFF2B8B5);
   static const verdeEscuro = Color(0xFF6DD58C);
-  static const fundoEscuro = Color(0xFF111418);
-  static const cartaoEscuro = Color(0xFF1A1F27);
+  static const fundoEscuro = Color(0xFF15120F);
+  static const cartaoEscuro = Color(0xFF221E1A);
   static const textoEscuro = Color(0xFFE4E7EC);
   static const textoSecundarioEscuro = Color(0xFFA9B1BD);
-  static const contornoEscuro = Color(0xFF2E3642);
+  static const contornoEscuro = Color(0xFF3B342E);
+
+  /// Coral claro, para texto e barras sobre os cartões escuros (decisão 0030).
+  static const realceEscuro = Color(0xFFFFA27F);
 
   /// Contorno de 1 px dos cartões no escuro (decisão 0024): a sombra não se
   /// vê sobre um fundo quase preto.
-  static const contornoCartaoEscuro = Color(0xFF4A5462);
+  static const contornoCartaoEscuro = Color(0xFF5E564D);
 
   /// Parte vazia das barras no escuro (decisão 0024); a [contornoEscuro]
   /// fica nos divisores.
-  static const pistaEscura = Color(0xFF3A4350);
+  static const pistaEscura = Color(0xFF4A423A);
 }
 
 /// Cores que o [ColorScheme] não tem: o gradiente do cabeçalho, o verde de
@@ -94,6 +104,10 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     required this.anelOk,
     required this.anelPassou,
     required this.barraInferior,
+    required this.realce,
+    required this.sobreRealce,
+    required this.realceTexto,
+    required this.realceBarra,
   });
 
   /// Raio dos cartões e dos cartões pequenos (KPIs).
@@ -138,6 +152,17 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
   /// Fundo da barra inferior; por cima, [sobreGradiente].
   final Color barraInferior;
 
+  /// Fundo do "+" e o ícone por cima (decisão 0030).
+  final Color realce;
+  final Color sobreRealce;
+
+  /// Texto de realce sobre os cartões e o fundo (≥ 4,5:1): contexto das
+  /// secções e mês atual.
+  final Color realceTexto;
+
+  /// Barra do mês atual (≥ 3:1 sobre a [pista]).
+  final Color realceBarra;
+
   /// Fundos brancos translúcidos sobre o gradiente (botões, pista do anel).
   Color get brancoSobreAzul16 => sobreGradiente.withValues(alpha: 0.16);
   Color get brancoSobreAzul25 => sobreGradiente.withValues(alpha: 0.25);
@@ -156,6 +181,10 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     anelOk: Cores.anelOk,
     anelPassou: Cores.anelPassou,
     barraInferior: Cores.barraInferior,
+    realce: Cores.realce,
+    sobreRealce: Color(0xFFFFFFFF),
+    realceTexto: Cores.realceTexto,
+    realceBarra: Cores.realce,
   );
 
   static const escuro = CoresCabaz(
@@ -172,6 +201,10 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     anelOk: Cores.anelOk,
     anelPassou: Cores.anelPassou,
     barraInferior: Cores.barraInferiorEscura,
+    realce: Cores.realce,
+    sobreRealce: Color(0xFFFFFFFF),
+    realceTexto: Cores.realceEscuro,
+    realceBarra: Cores.realceEscuro,
   );
 
   /// As cores do tema atual. Lança se o tema não as tiver (não falhar em
@@ -195,6 +228,10 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     Color? anelOk,
     Color? anelPassou,
     Color? barraInferior,
+    Color? realce,
+    Color? sobreRealce,
+    Color? realceTexto,
+    Color? realceBarra,
   }) => CoresCabaz(
     gradienteInicio: gradienteInicio ?? this.gradienteInicio,
     gradienteFim: gradienteFim ?? this.gradienteFim,
@@ -209,6 +246,10 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     anelOk: anelOk ?? this.anelOk,
     anelPassou: anelPassou ?? this.anelPassou,
     barraInferior: barraInferior ?? this.barraInferior,
+    realce: realce ?? this.realce,
+    sobreRealce: sobreRealce ?? this.sobreRealce,
+    realceTexto: realceTexto ?? this.realceTexto,
+    realceBarra: realceBarra ?? this.realceBarra,
   );
 
   @override
@@ -228,6 +269,10 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
       anelOk: Color.lerp(anelOk, other.anelOk, t)!,
       anelPassou: Color.lerp(anelPassou, other.anelPassou, t)!,
       barraInferior: Color.lerp(barraInferior, other.barraInferior, t)!,
+      realce: Color.lerp(realce, other.realce, t)!,
+      sobreRealce: Color.lerp(sobreRealce, other.sobreRealce, t)!,
+      realceTexto: Color.lerp(realceTexto, other.realceTexto, t)!,
+      realceBarra: Color.lerp(realceBarra, other.realceBarra, t)!,
     );
   }
 
@@ -246,7 +291,11 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
       other.divisorSuave == divisorSuave &&
       other.anelOk == anelOk &&
       other.anelPassou == anelPassou &&
-      other.barraInferior == barraInferior;
+      other.barraInferior == barraInferior &&
+      other.realce == realce &&
+      other.sobreRealce == sobreRealce &&
+      other.realceTexto == realceTexto &&
+      other.realceBarra == realceBarra;
 
   @override
   int get hashCode => Object.hash(
@@ -263,6 +312,10 @@ class CoresCabaz extends ThemeExtension<CoresCabaz> {
     anelOk,
     anelPassou,
     barraInferior,
+    realce,
+    sobreRealce,
+    realceTexto,
+    realceBarra,
   );
 }
 
@@ -304,8 +357,8 @@ ColorScheme _esquema(Brightness b) {
       onSurfaceVariant: Cores.textoSecundario,
       surfaceContainerLowest: Cores.fundo,
       surfaceContainerLow: Cores.fundo,
-      surfaceContainer: Color(0xFFF6F8FC),
-      surfaceContainerHigh: Color(0xFFEEF2F8),
+      surfaceContainer: Color(0xFFFBF8F1),
+      surfaceContainerHigh: Color(0xFFF8F1E5),
       surfaceContainerHighest: Cores.pista,
       outline: Color(0xFF8A94A3),
       outlineVariant: Cores.contorno,
@@ -334,10 +387,10 @@ ColorScheme _esquema(Brightness b) {
     surface: Cores.fundoEscuro,
     onSurface: Cores.textoEscuro,
     onSurfaceVariant: Cores.textoSecundarioEscuro,
-    surfaceContainerLowest: Color(0xFF0C0F13),
+    surfaceContainerLowest: Color(0xFF110E0C),
     surfaceContainerLow: Cores.cartaoEscuro,
-    surfaceContainer: Color(0xFF1E242C),
-    surfaceContainerHigh: Color(0xFF252C36),
+    surfaceContainer: Color(0xFF27231E),
+    surfaceContainerHigh: Color(0xFF302B25),
     surfaceContainerHighest: Cores.contornoEscuro,
     outline: Color(0xFF6F7A89),
     outlineVariant: Cores.contornoEscuro,
@@ -394,7 +447,7 @@ ThemeData construirTema(Brightness brilho, {bool fontesGoogle = true}) {
       titleTextStyle: texto.titleLarge?.copyWith(color: cores.sobreGradiente),
       systemOverlayStyle: SystemUiOverlayStyle.light,
     ),
-    // Cartões brancos sem contorno sobre o fundo cinzento: a sombra de
+    // Cartões creme sem contorno sobre o fundo areia: a sombra de
     // elevação 1 marca o limite (decisão 0016). No escuro, têm contorno de
     // 1 px (decisão 0024).
     cardTheme: CardThemeData(

@@ -171,7 +171,7 @@ class BotaoMais extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final esquema = Theme.of(context).colorScheme;
+    final cores = CoresCabaz.of(context);
     return Semantics(
       sortKey: ordemNaBarra(2),
       child: SizedBox.square(
@@ -180,8 +180,8 @@ class BotaoMais extends StatelessWidget {
           heroTag: null,
           tooltip: 'Adicionar talão ou preço',
           shape: const CircleBorder(),
-          backgroundColor: esquema.primary,
-          foregroundColor: esquema.onPrimary,
+          backgroundColor: cores.realce,
+          foregroundColor: cores.sobreRealce,
           onPressed: aoTocar,
           child: const Icon(Icons.add),
         ),

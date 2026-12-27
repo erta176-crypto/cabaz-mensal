@@ -1,6 +1,6 @@
 # 0022 · Leitura confortável
 
-**Estado:** aprovada a 2026-12-01 (Fase 21; plano em `planning/fase-21.md`). Pedido do utilizador para uma app mais fácil de ler para quem tem dislexia, depois da Fase 20.
+**Estado:** aprovada a 2026-12-01 (Fase 21; plano em `planning/fase-21.md`). Pedido do utilizador para uma app mais fácil de ler para quem tem dislexia, depois da Fase 20. A [0030](0030-toque-quente-coral-areia.md) muda o fundo dos ecrãs para areia (`#F9F4EA`); os cartões continuam creme.
 
 ## Contexto
 Três problemas de leitura:

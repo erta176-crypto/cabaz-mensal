@@ -80,6 +80,14 @@ void main() {
         'tertiary/fundo': (e.tertiary, c.fundo),
         'error/fundo': (e.error, c.fundo),
         'ok/fundo': (c.ok, c.fundo),
+        // Coral (decisão 0030).
+        'sobreRealce/realce': (c.sobreRealce, c.realce),
+        'realceTexto/surface': (c.realceTexto, e.surface),
+        'realceTexto/surfaceContainerLow': (
+          c.realceTexto,
+          e.surfaceContainerLow,
+        ),
+        'realceTexto/fundo': (c.realceTexto, c.fundo),
       };
       for (final MapEntry(key: nome, value: (texto, fundo)) in pares.entries) {
         test(nome, () {
@@ -114,7 +122,7 @@ void main() {
       expect(
         forma.side,
         brilho == Brightness.dark
-            ? const BorderSide(color: Color(0xFF4A5462))
+            ? const BorderSide(color: Color(0xFF5E564D))
             : BorderSide.none,
       );
       expect(forma.borderRadius, BorderRadius.circular(CoresCabaz.raioCartao));
@@ -127,6 +135,7 @@ void main() {
         e.error,
         ...gradienteBarra(e.primary).colors,
         ...gradienteBarra(e.secondary).colors,
+        ...gradienteBarra(c.realceBarra).colors,
       ]) {
         expect(_contraste(cor, c.pista), greaterThanOrEqualTo(3));
       }
@@ -163,10 +172,34 @@ void main() {
     expect(c.gradienteInicio, const Color(0xFF0B57D0));
     expect(c.gradienteFim, const Color(0xFF1A6CE8));
     expect(c.ok, const Color(0xFF1E7E34));
-    expect(c.fundo, const Color(0xFFF2F5FA));
+    expect(c.fundo, const Color(0xFFF9F4EA));
     expect(c.anelOk, const Color(0xFF7CF0A6));
-    expect(c.divisorSuave, const Color(0xFFEEF1F5));
+    expect(c.divisorSuave, const Color(0xFFF5F0E7));
     expect(e.surfaceContainerLow, const Color(0xFFFDFBF5));
+  });
+
+  test('coral só nos tokens de realce; avisos em âmbar (decisão 0030)', () {
+    expect(CoresCabaz.claro.realce, const Color(0xFFCC4B2B));
+    expect(CoresCabaz.escuro.realce, const Color(0xFFCC4B2B));
+    expect(CoresCabaz.claro.realceTexto, const Color(0xFFB8432A));
+    expect(CoresCabaz.escuro.realceTexto, const Color(0xFFFFA27F));
+    expect(CoresCabaz.claro.realceBarra, const Color(0xFFCC4B2B));
+    expect(CoresCabaz.escuro.realceBarra, const Color(0xFFFFA27F));
+    // Cada campo novo conta para a igualdade e passa pelo copyWith.
+    const outra = Color(0xFF123456);
+    const claro = CoresCabaz.claro;
+    for (final mudada in [
+      claro.copyWith(realce: outra),
+      claro.copyWith(sobreRealce: outra),
+      claro.copyWith(realceTexto: outra),
+      claro.copyWith(realceBarra: outra),
+    ]) {
+      expect(mudada, isNot(claro));
+    }
+    expect(claro.copyWith(), claro);
+    expect(claro.copyWith().hashCode, claro.hashCode);
+    expect(claro.lerp(CoresCabaz.escuro, 0), claro);
+    expect(claro.lerp(CoresCabaz.escuro, 1), CoresCabaz.escuro);
   });
 
   test('sem branco puro nas superfícies do tema claro', () {

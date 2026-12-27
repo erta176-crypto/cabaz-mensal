@@ -501,7 +501,7 @@ class _PainelPageState extends ConsumerState<PainelPage> {
             Text(
               contexto,
               style: tema.textTheme.bodySmall?.copyWith(
-                color: tema.colorScheme.onSurfaceVariant,
+                color: CoresCabaz.of(context).realceTexto,
               ),
             ),
             Semantics(
