@@ -37,37 +37,55 @@ class HeroiPainel extends StatelessWidget {
     final cores = CoresCabaz.of(context);
     final branco = TextStyle(color: cores.sobreGradiente);
     final o = orcamento;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
+    final estilo = tema.textTheme.bodyMedium!.merge(branco);
+    final estiloFalta = estilo.copyWith(fontFeatures: _tabular);
+    final estiloTotal = tema.textTheme.headlineLarge!
+        .merge(branco)
+        .copyWith(fontWeight: FontWeight.bold, fontFeatures: _tabular);
+    final falta = o == null
+        ? ''
+        : o.faltaCent >= 0
+        ? 'faltam ${formatarCent(o.faltaCent)} de '
+              '${formatarCent(o.orcamentoCent)}'
+        : 'passou ${formatarCent(-o.faltaCent)}';
+    final textos = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(rotulo, style: tema.textTheme.bodyMedium?.merge(branco)),
-              ValorDestaque(
-                cent: totalCent,
-                estilo: tema.textTheme.headlineLarge
-                    ?.merge(branco)
-                    .copyWith(fontWeight: FontWeight.bold),
-              ),
-              if (o != null)
-                Text(
-                  o.faltaCent >= 0
-                      ? 'faltam ${formatarCent(o.faltaCent)} de '
-                            '${formatarCent(o.orcamentoCent)}'
-                      : 'passou ${formatarCent(-o.faltaCent)}',
-                  style: tema.textTheme.bodyMedium
-                      ?.merge(branco)
-                      .copyWith(fontFeatures: _tabular),
-                ),
-            ],
-          ),
-        ),
-        if (o != null) ...[const SizedBox(width: 12), _anel(cores, o)],
+        Text(rotulo, style: estilo),
+        ValorDestaque(cent: totalCent, estilo: estiloTotal),
+        if (o != null) Text(falta, style: estiloFalta),
       ],
     );
+    if (o == null) return textos;
+
+    final anel = _anel(cores, o);
+    // Os cêntimos podem passar para baixo dos euros; os euros e as palavras
+    // não podem partir.
+    final euros = formatarCent(totalCent).split(',').first;
+    final minimo = [
+      medirTexto(context, euros, estiloTotal).width,
+      larguraMaiorPalavra(context, rotulo, estilo),
+      larguraMaiorPalavra(context, falta, estiloFalta),
+    ].reduce(max);
+    final larguraAnel =
+        AnelOrcamento.diametro(context, o) + (aoTocarAnel == null ? 0 : _seta);
+    return LayoutBuilder(
+      builder: (context, c) => c.maxWidth >= minimo + 12 + larguraAnel
+          ? Row(
+              children: [
+                Expanded(child: textos),
+                const SizedBox(width: 12),
+                anel,
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [textos, const SizedBox(height: 12), anel],
+            ),
+    );
   }
+
+  static const _seta = 24.0;
 
   Widget _anel(CoresCabaz cores, LinhaOrcamento linha) {
     final anel = AnelOrcamento(linha: linha);
@@ -91,7 +109,11 @@ class HeroiPainel extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               anel,
-              Icon(Icons.chevron_right, color: cores.sobreGradiente),
+              Icon(
+                Icons.chevron_right,
+                size: _seta,
+                color: cores.sobreGradiente,
+              ),
             ],
           ),
         ),
@@ -100,14 +122,41 @@ class HeroiPainel extends StatelessWidget {
   }
 }
 
-/// Anel de 70 px com a percentagem gasta ao centro; o progresso fica
-/// vermelho-claro quando o orçamento é ultrapassado (o texto diz "passou").
+/// Anel com a percentagem gasta ao centro: 70 px, ou mais se a letra grande
+/// precisar. O progresso fica vermelho-claro quando o orçamento é ultrapassado
+/// (o texto diz "passou").
 class AnelOrcamento extends StatelessWidget {
   const AnelOrcamento({super.key, required this.linha});
 
   final LinhaOrcamento linha;
 
   static const tamanho = 70.0;
+  static const _traco = 4.0;
+
+  static String _texto(LinhaOrcamento linha) =>
+      switch (percentagemGasta(linha)) {
+        null => '—',
+        final pct => '$pct %',
+      };
+
+  static TextStyle _estilo(BuildContext context) =>
+      Theme.of(context).textTheme.labelLarge!.copyWith(
+        color: CoresCabaz.of(context).sobreGradiente,
+        fontWeight: FontWeight.bold,
+        fontFeatures: _tabular,
+      );
+
+  /// Tamanho do anel de [linha] com a letra do aparelho.
+  static double diametro(BuildContext context, LinhaOrcamento linha) {
+    final texto = medirTexto(context, _texto(linha), _estilo(context));
+    return diametroAnel(
+      minimo: tamanho,
+      largura: texto.width,
+      altura: texto.height,
+      traco: _traco,
+      folga: 4,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +167,7 @@ class AnelOrcamento extends StatelessWidget {
       label: pct == null ? 'Orçamento' : 'Orçamento: $pct % gasto',
       excludeSemantics: true,
       child: SizedBox.square(
-        dimension: tamanho,
+        dimension: diametro(context, linha),
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -127,19 +176,12 @@ class AnelOrcamento extends StatelessWidget {
                 value: linha.orcamentoCent <= 0
                     ? 1
                     : min(linha.gastoCent / linha.orcamentoCent, 1),
-                strokeWidth: 4,
+                strokeWidth: _traco,
                 backgroundColor: cores.brancoSobreAzul25,
                 color: passou ? cores.anelPassou : cores.anelOk,
               ),
             ),
-            Text(
-              pct == null ? '—' : '$pct %',
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: cores.sobreGradiente,
-                fontWeight: FontWeight.bold,
-                fontFeatures: _tabular,
-              ),
-            ),
+            Text(_texto(linha), style: _estilo(context)),
           ],
         ),
       ),

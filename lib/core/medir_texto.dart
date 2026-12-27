@@ -40,6 +40,20 @@ double larguraMaior(
   TextStyle estilo,
 ) => textos.map((t) => medirTexto(context, t, estilo).width).fold(0, max);
 
+/// Diâmetro de um anel com um texto de [largura] × [altura] lá dentro: a
+/// diagonal do texto, o [traco] e a [folga] dos dois lados, nunca menos do que
+/// [minimo]. Medido, porque a escala da letra do Android não é linear.
+double diametroAnel({
+  required double minimo,
+  required double largura,
+  required double altura,
+  required double traco,
+  required double folga,
+}) => max(
+  minimo,
+  sqrt(largura * largura + altura * altura) + 2 * (traco + folga),
+);
+
 /// Nome à esquerda e valores à direita ou, com [porBaixo], os valores por
 /// baixo do nome: com letra grande, o nome não parte a meio de uma palavra.
 class NomeEValores extends StatelessWidget {

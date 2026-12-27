@@ -220,8 +220,6 @@ class _AnelGrande extends StatelessWidget {
         : 'disponíveis de ${formatarCent(linha.orcamentoCent)}'
               '${linha.nivel == NivelOrcamento.quase ? ' · quase no limite' : ''}';
 
-    // O texto tem de caber no quadrado dentro do anel: a diagonal medida mais
-    // o traço e uma folga. Medido, porque a escala do Android não é linear.
     final texto = formatarCent(valor);
     final virgula = texto.indexOf(',');
     final euros = medirTexto(context, texto.substring(0, virgula), estiloValor);
@@ -236,9 +234,12 @@ class _AnelGrande extends StatelessWidget {
       passou ? cimo.width : 0.0,
     );
     final altura = euros.height + (passou ? cimo.height : 0);
-    final diametro = max(
-      _minimo,
-      sqrt(largura * largura + altura * altura) + 2 * (_traco + 8),
+    final diametro = diametroAnel(
+      minimo: _minimo,
+      largura: largura,
+      altura: altura,
+      traco: _traco,
+      folga: 8,
     );
 
     return Semantics(

@@ -445,7 +445,7 @@ ThemeData construirTema(Brightness brilho, {bool fontesGoogle = true}) {
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
       titleTextStyle: texto.titleLarge?.copyWith(color: cores.sobreGradiente),
-      systemOverlayStyle: SystemUiOverlayStyle.light,
+      systemOverlayStyle: estiloBarrasSistema(brilho),
     ),
     // Cartões creme sem contorno sobre o fundo areia: a sombra de
     // elevação 1 marca o limite (decisão 0016). No escuro, têm contorno de
@@ -499,6 +499,29 @@ ThemeData construirTema(Brightness brilho, {bool fontesGoogle = true}) {
     ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
     dialogTheme: DialogThemeData(backgroundColor: superficieCartao),
+  );
+}
+
+/// Barras do sistema (Android), decididas pelo tema e pelo que está por trás.
+/// A faixa dos botões fica transparente e sem o véu de contraste do Android
+/// (que a deixava quase branca): vê-se o fundo do ecrã, do menu ou da folha.
+/// [sobreAzul]: por trás da faixa está a barra inferior azul.
+/// [cabecalhoAzul]: por trás da barra de estado está o cabeçalho azul.
+SystemUiOverlayStyle estiloBarrasSistema(
+  Brightness brilho, {
+  bool sobreAzul = false,
+  bool cabecalhoAzul = true,
+}) {
+  final sobreFundo = brilho == Brightness.light
+      ? Brightness.dark
+      : Brightness.light;
+  return SystemUiOverlayStyle.light.copyWith(
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarContrastEnforced: false,
+    systemNavigationBarIconBrightness: sobreAzul
+        ? Brightness.light
+        : sobreFundo,
+    statusBarIconBrightness: cabecalhoAzul ? Brightness.light : sobreFundo,
   );
 }
 

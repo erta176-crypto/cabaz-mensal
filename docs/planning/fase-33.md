@@ -1,6 +1,6 @@
 # Fase 33 · Aspeto inspirado na referência
 
-**Estado:** APROVADA a 2026-12-23 (main `13b58ba`), com A em Q1 a Q4 e as condições da secção 2. Blocos P2A → P2B → P2C → P3 → P4A → P4B (o P4A, pedido a 2026-12-27, entrou antes da folha do orçamento, que passou de P4 a P4B). **Sem migração, sem RPC, sem pacotes e sem permissões.** Decisão: [`0029`](../decisions/0029-barra-com-mais-central.md).
+**Estado:** APROVADA a 2026-12-23 (main `13b58ba`), com A em Q1 a Q4 e as condições da secção 2. Blocos P2A → P2B → P2C → P3 → P4A → P4B → P4C (o P4A, pedido a 2026-12-27, entrou antes da folha do orçamento, que passou de P4 a P4B). **Sem migração, sem RPC, sem pacotes e sem permissões.** Decisão: [`0029`](../decisions/0029-barra-com-mais-central.md).
 
 **Executor:** Claude Opus, a pedido do utilizador (2026-12-23). Um bloco só passa para o Kilo Code se o utilizador o disser; nesse caso, DeepSeek V4.1 Flash 1214 (`deepseek/deepseek-v4.1-flash-1214`) e, depois de duas falhas, GLM-5.3 (`z-ai/glm-5.3`).
 
@@ -220,7 +220,14 @@ Verificados no código do Flutter 3.47.5 e num protótipo fora do repositório.
 
 **Testes:** dentro, ultrapassado, só com categorias e sem orçamento; os três estados da previsão e sem base; "Importar talão" abre os atalhos; editar atualiza a folha aberta; tocar no anel e no título; folha a 400 px e diálogo a 1000 px; 360 px a 200 % sem transbordos. `test/painel/previsao_*_test.dart` e `test/painel_orcamento_test.dart` passam **sem alterações**.
 
-### Portão [ ]
+### P4C · Recuar, faixa dos botões e anel [x] (portão confirmado no telemóvel a 2026-12-27)
+**Relatório:** `fase-33-P4C-report.md`.
+
+1. **Recuar:** fora do Painel, recuar vai para o Painel; no Painel sai da app. O que estiver aberto (menu, folha, diálogo, página por cima) fecha-se primeiro. `PopScope` no `AppShell`.
+2. **Faixa dos botões do Android:** transparente e sem o véu de contraste; ícones escuros sobre areia ou creme, claros no tema escuro ou sobre a barra azul. `estiloBarrasSistema` em `tema.dart`.
+3. **Anel do Painel:** o diâmetro é medido com o texto (70 px no mínimo); com letra grande, se não couber ao lado do total, passa para baixo.
+
+### Portão [ ] (telemóvel confirmado a 2026-12-27; falta a web)
 **Revisor:** diff e verificação de cada bloco, `flutter build web` e APK release. Web (`flutter run -d chrome`): claro e escuro, abaixo e acima de 800 px.
 **Utilizador, no telemóvel (APK por cima, `adb install -r`):**
 1. Em Comparar preços, rolar até ao fim e voltar pelo botão do Painel. Com uma folha aberta, recuar e confirmar que só fecha a folha.

@@ -187,6 +187,18 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   final _chave = GlobalKey<ScaffoldState>();
 
+  /// Recuar do Android fora do Painel. Os destinos trocam-se com `go`, sem
+  /// pilha: sem isto, recuar fechava a app. O menu aberto fecha-se primeiro.
+  void _aoRecuar(bool saiu, Object? _) {
+    if (saiu) return;
+    final chave = _chave.currentState;
+    if (chave != null && chave.isDrawerOpen) {
+      chave.closeDrawer();
+    } else {
+      context.go(destinos.first.caminho);
+    }
+  }
+
   void _ir(int indice) {
     _chave.currentState?.closeDrawer();
     context.go(destinos[indice].caminho);
@@ -245,6 +257,14 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final atual = indiceDestino(widget.localizacao);
+    return PopScope(
+      canPop: atual == 0,
+      onPopInvokedWithResult: _aoRecuar,
+      child: _estrutura(context, atual),
+    );
+  }
+
+  Widget _estrutura(BuildContext context, int atual) {
     final largo = MediaQuery.sizeOf(context).width >= larguraEcraLargo;
 
     final cores = CoresCabaz.of(context);
@@ -373,7 +393,10 @@ class _AppShellState extends State<AppShell> {
         noBarra >= 0 && MediaQuery.viewInsetsOf(context).bottom == 0;
     return Scaffold(
       key: _chave,
-      drawer: menu,
+      drawer: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: estiloBarrasSistema(Theme.of(context).brightness),
+        child: menu,
+      ),
       body: ShellScope(
         abrirMenu: () => _chave.currentState?.openDrawer(),
         irPainel: noBarra < 0 ? () => _ir(0) : null,
@@ -386,13 +409,42 @@ class _AppShellState extends State<AppShell> {
       // porque não tem nenhum destino para marcar como selecionado.
       bottomNavigationBar: noBarra < 0
           ? null
-          : BarraInferior(
-              selecionado: noBarra,
-              aoEscolher: (i) =>
-                  _ir(destinos.indexOf(destinosBarraInferior[i])),
+          : _FaixaSobreAzul(
+              child: BarraInferior(
+                selecionado: noBarra,
+                aoEscolher: (i) =>
+                    _ir(destinos.indexOf(destinosBarraInferior[i])),
+              ),
             ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: temMais ? BotaoMais(aoTocar: _abrirAtalhos) : null,
+    );
+  }
+}
+
+/// Botões do Android claros sobre a barra inferior azul. Uma folha aberta
+/// tapa a barra: aí valem os do tema. Um diálogo só a escurece.
+class _FaixaSobreAzul extends StatelessWidget {
+  const _FaixaSobreAzul({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    var comFolha = false;
+    if (ModalRoute.isCurrentOf(context) == false) {
+      // Só lê a rota de cima: com `true` à primeira, nada é fechado.
+      Navigator.of(context).popUntil((rota) {
+        comFolha = rota is ModalBottomSheetRoute;
+        return true;
+      });
+    }
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: estiloBarrasSistema(
+        Theme.of(context).brightness,
+        sobreAzul: !comFolha,
+      ),
+      child: child,
     );
   }
 }
@@ -549,7 +601,7 @@ class _PaginaState extends State<Pagina> {
       floatingActionButton: _botao(context),
       bottomNavigationBar: widget.rodape,
       body: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light,
+        value: estiloBarrasSistema(Theme.of(context).brightness),
         child: LayoutBuilder(
           builder: (context, c) {
             final fixo =

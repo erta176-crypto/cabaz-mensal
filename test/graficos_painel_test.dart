@@ -42,6 +42,16 @@ Future<void> _mostrar(
   await t.pumpAndSettle();
 }
 
+/// A letra da app; fica ativa para os testes seguintes deste ficheiro.
+Future<void> _letraDaApp(WidgetTester t) async {
+  final fonte = File('assets/fonts/InstrumentSans.ttf').readAsBytesSync();
+  await t.runAsync(
+    (FontLoader(
+      'Roboto',
+    )..addFont(Future.value(ByteData.sublistView(fonte)))).load,
+  );
+}
+
 LinhaOrcamento _linha(int orcamento, int gasto) => (
   categoriaId: null,
   orcamentoCent: orcamento,
@@ -61,6 +71,7 @@ void main() {
     testWidgets('dentro do limite: total, "faltam X de Y", anel verde', (
       t,
     ) async {
+      await _letraDaApp(t);
       await _mostrar(
         t,
         HeroiPainel(
@@ -145,6 +156,72 @@ void main() {
         letra: 2,
       );
       expect(t.takeException(), isNull);
+    });
+  });
+
+  group('anel do orçamento com a escala da letra do Android 14', () {
+    for (final (letra, gasto) in [
+      for (final l in [1.0, 1.25, 2.0])
+        for (final g in [84000, 100000, 134000]) (l, g),
+    ]) {
+      testWidgets('letra ×$letra, ${gasto ~/ 1000} %: o texto cabe no anel, '
+          'com 4 px de folga, e nada parte', (t) async {
+        await _letraDaApp(t);
+        await _mostrar(
+          t,
+          HeroiPainel(
+            rotulo: 'Gasto em novembro',
+            totalCent: gasto,
+            orcamento: _linha(100000, gasto),
+            aoTocarAnel: () {},
+          ),
+          largura: 360,
+          escala: EscalaAndroid(letra),
+        );
+        expect(t.takeException(), isNull);
+        final anel = t.getRect(find.byType(CircularProgressIndicator));
+        final texto = t.getRect(find.text('${gasto ~/ 1000} %'));
+        expect(anel.width, anel.height);
+        // Com a letra a 100 %, o anel fica como era.
+        expect(anel.width, letra == 1 ? 70 : greaterThanOrEqualTo(70));
+        final livre = anel.width / 2 - 4; // raio por dentro do traço
+        for (final canto in [
+          texto.topLeft,
+          texto.topRight,
+          texto.bottomLeft,
+          texto.bottomRight,
+        ]) {
+          expect(
+            (canto - anel.center).distance,
+            lessThanOrEqualTo(livre - 4 + 0.01),
+          );
+        }
+        expect(todasPartidas(t, find.byType(HeroiPainel)), isEmpty);
+        expect(t.getRect(find.byType(HeroiPainel)).right, 344);
+        expect(anel.right, lessThanOrEqualTo(344));
+      });
+    }
+
+    testWidgets('letra ×2 e total comprido: o anel passa para baixo do total', (
+      t,
+    ) async {
+      await _mostrar(
+        t,
+        HeroiPainel(
+          rotulo: 'Gasto em novembro',
+          totalCent: 12345678900,
+          orcamento: _linha(10000000000, 12345678900),
+          aoTocarAnel: () {},
+        ),
+        largura: 360,
+        escala: const EscalaAndroid(2),
+      );
+      expect(t.takeException(), isNull);
+      expect(
+        t.getRect(find.byType(AnelOrcamento)).top,
+        greaterThanOrEqualTo(t.getRect(find.textContaining('passou')).bottom),
+      );
+      expect(todasPartidas(t, find.byType(HeroiPainel)), isEmpty);
     });
   });
 

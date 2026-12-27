@@ -6,6 +6,7 @@ import 'package:cabaz_mensal/features/shell/menu_lateral.dart';
 import 'package:cabaz_mensal/features/shell/shell.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -52,6 +53,206 @@ Future<void> _tamanho(WidgetTester tester, double largura) async {
 }
 
 void main() {
+  group('recuar do Android', () {
+    /// O último aviso do Flutter ao Android: true = o recuar é da app, false =
+    /// o sistema trata dele (fecha a app).
+    List<bool> avisos(WidgetTester tester) {
+      final lista = <bool>[];
+      // Só avisa com a app em primeiro plano.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final canais = tester.binding.defaultBinaryMessenger;
+      canais.setMockMethodCallHandler(SystemChannels.platform, (c) async {
+        if (c.method == 'SystemNavigator.setFrameworkHandlesBack') {
+          lista.add(c.arguments as bool);
+        }
+        return null;
+      });
+      addTearDown(
+        () => canais.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+      return lista;
+    }
+
+    for (final d in destinos.skip(1)) {
+      testWidgets('${d.caminho}: vai para o Painel; aí, sai da app', (
+        tester,
+      ) async {
+        await _tamanho(tester, 400);
+        final daApp = avisos(tester);
+        await tester.pumpWidget(_app(d.caminho));
+        await tester.pumpAndSettle();
+        expect(daApp.last, isTrue);
+
+        expect(await tester.binding.handlePopRoute(), isTrue);
+        await tester.pumpAndSettle();
+        expect(find.text('pagina /painel'), findsOneWidget);
+        expect(daApp.last, isFalse);
+        expect(await tester.binding.handlePopRoute(), isFalse);
+      }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+    }
+
+    testWidgets('no Painel não é intercetado, também depois de voltar pelo '
+        'menu', (tester) async {
+      await _tamanho(tester, 400);
+      await tester.pumpWidget(_app('/painel'));
+      await tester.pumpAndSettle();
+      expect(await tester.binding.handlePopRoute(), isFalse);
+      await tester.pumpAndSettle();
+      expect(find.text('pagina /painel'), findsOneWidget);
+    });
+
+    testWidgets('ecrã largo: também vai para o Painel', (tester) async {
+      await _tamanho(tester, 1200);
+      await tester.pumpWidget(_app('/comparar'));
+      await tester.pumpAndSettle();
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await tester.pumpAndSettle();
+      expect(find.text('pagina /painel'), findsOneWidget);
+    });
+
+    for (final caminho in ['/painel', '/lista', '/comparar']) {
+      testWidgets('$caminho com o menu aberto: só fecha o menu', (
+        tester,
+      ) async {
+        await _tamanho(tester, 400);
+        await tester.pumpWidget(_app(caminho));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Menu'));
+        await tester.pumpAndSettle();
+        expect(find.byType(NavigationDrawer), findsOneWidget);
+
+        expect(await tester.binding.handlePopRoute(), isTrue);
+        await tester.pumpAndSettle();
+        expect(find.byType(NavigationDrawer), findsNothing);
+        expect(find.text('pagina $caminho'), findsOneWidget);
+      });
+    }
+
+    testWidgets('com a folha do "+" aberta: só fecha a folha', (tester) async {
+      await _tamanho(tester, 400);
+      await tester.pumpWidget(_app('/lista'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BotaoMais));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsOneWidget);
+
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.text('pagina /lista'), findsOneWidget);
+    });
+
+    testWidgets('com um diálogo ou uma página por cima: só fecha isso', (
+      tester,
+    ) async {
+      await _tamanho(tester, 400);
+      await tester.pumpWidget(_app('/comparar'));
+      await tester.pumpAndSettle();
+      final contexto = tester.element(find.text('pagina /comparar'));
+      for (final abrir in <void Function()>[
+        () => showDialog<void>(
+          context: contexto,
+          builder: (_) => const AlertDialog(title: Text('por cima')),
+        ),
+        () => Navigator.of(contexto).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const Scaffold(body: Text('por cima')),
+          ),
+        ),
+      ]) {
+        abrir();
+        await tester.pumpAndSettle();
+        expect(find.text('por cima'), findsOneWidget);
+        expect(await tester.binding.handlePopRoute(), isTrue);
+        await tester.pumpAndSettle();
+        expect(find.text('por cima'), findsNothing);
+        expect(find.text('pagina /comparar'), findsOneWidget);
+      }
+    });
+  });
+
+  // O que o Flutter manda mesmo ao Android, escolhido pelo que está por trás
+  // do centro da barra de estado e da faixa dos botões.
+  group('faixa dos botões do Android', () {
+    Future<void> abrir(
+      WidgetTester tester,
+      String caminho,
+      Brightness brilho, {
+      double largura = 400,
+    }) async {
+      await _tamanho(tester, largura);
+      tester.view.padding = const FakeViewPadding(top: 24, bottom: 48);
+      tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 48);
+      await tester.pumpWidget(_app(caminho, brilho: brilho));
+      await tester.pumpAndSettle();
+    }
+
+    void confirmar(Brightness icones, {String? onde}) {
+      final e = SystemChrome.latestStyle!;
+      expect(e.systemNavigationBarIconBrightness, icones, reason: onde);
+      expect(e.systemNavigationBarColor, Colors.transparent, reason: onde);
+      expect(e.systemNavigationBarContrastEnforced, isFalse, reason: onde);
+      expect(e.statusBarIconBrightness, Brightness.light, reason: onde);
+    }
+
+    final android = TargetPlatformVariant.only(TargetPlatform.android);
+
+    for (final brilho in Brightness.values) {
+      // Sobre areia ou creme, ícones escuros; no tema escuro, claros.
+      final sobreFundo = brilho == Brightness.light
+          ? Brightness.dark
+          : Brightness.light;
+
+      testWidgets('${brilho.name}: por ecrã, com e sem barra azul', (
+        tester,
+      ) async {
+        for (final d in destinos) {
+          await abrir(tester, d.caminho, brilho);
+          confirmar(
+            d.naBarraInferior ? Brightness.light : sobreFundo,
+            onde: d.caminho,
+          );
+        }
+        await abrir(tester, '/painel', brilho, largura: 1200);
+        confirmar(sobreFundo, onde: 'ecrã largo');
+      }, variant: android);
+
+      testWidgets('${brilho.name}: menu lateral sobre a barra azul', (
+        tester,
+      ) async {
+        await abrir(tester, '/painel', brilho);
+        await tester.tap(find.byTooltip('Menu'));
+        await tester.pumpAndSettle();
+        confirmar(sobreFundo);
+        expect(tester.getRect(find.byType(Drawer)).bottom, 900);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        confirmar(Brightness.light);
+      }, variant: android);
+
+      testWidgets('${brilho.name}: folha e diálogo sobre a barra azul', (
+        tester,
+      ) async {
+        await abrir(tester, '/painel', brilho);
+        await tester.tap(find.byType(BotaoMais));
+        await tester.pumpAndSettle();
+        confirmar(sobreFundo, onde: 'folha');
+        expect(tester.getRect(find.byType(BottomSheet)).bottom, 900);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        confirmar(Brightness.light, onde: 'folha fechada');
+
+        // O diálogo só escurece a barra azul, que continua por trás.
+        showDialog<void>(
+          context: tester.element(find.text('pagina /painel')),
+          builder: (_) => const AlertDialog(title: Text('por cima')),
+        );
+        await tester.pumpAndSettle();
+        confirmar(Brightness.light, onde: 'diálogo');
+      }, variant: android);
+    }
+  });
+
   group('voltar ao Painel nas páginas sem barra', () {
     final painel = find.byTooltip('Painel e estatísticas');
 

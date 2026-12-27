@@ -216,6 +216,39 @@ void main() {
     }
   });
 
+  test('barras do sistema: faixa transparente, sem véu, e ícones ao contrário '
+      'do que está por trás', () {
+    const claro = Brightness.light;
+    const escuro = Brightness.dark;
+    for (final (tema, sobreAzul, cabecalhoAzul, botoes, estado) in [
+      (claro, false, true, escuro, claro),
+      (claro, true, true, claro, claro),
+      (claro, false, false, escuro, escuro),
+      (escuro, false, true, claro, claro),
+      (escuro, true, true, claro, claro),
+      (escuro, false, false, claro, claro),
+    ]) {
+      final e = estiloBarrasSistema(
+        tema,
+        sobreAzul: sobreAzul,
+        cabecalhoAzul: cabecalhoAzul,
+      );
+      expect(e.systemNavigationBarColor, Colors.transparent);
+      expect(e.systemNavigationBarContrastEnforced, isFalse);
+      expect(e.systemNavigationBarIconBrightness, botoes);
+      expect(e.statusBarIconBrightness, estado);
+    }
+    for (final brilho in Brightness.values) {
+      expect(
+        construirTema(
+          brilho,
+          fontesGoogle: false,
+        ).appBarTheme.systemOverlayStyle,
+        estiloBarrasSistema(brilho),
+      );
+    }
+  });
+
   testWidgets('CoresCabaz.of nos dois temas', (t) async {
     for (final brilho in Brightness.values) {
       late CoresCabaz lido;
