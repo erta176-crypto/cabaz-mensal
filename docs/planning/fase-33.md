@@ -168,8 +168,8 @@ Verificados no código do Flutter 3.47.5 e num protótipo fora do repositório.
 
 **Testes novos:** os 7 títulos a 360 px com letra a 200 % sem partir a meio de uma palavra; ordem dos grupos e destinos; resumo com e sem orçamento, ultrapassado, sem dados e com erro; os quatro estados da sincronização; a 360 e a 1000 px com letra a 200 %, nenhum nome do menu com `didExceedMaxLines` nem transbordos; 640×360 a 200 % sem transbordos; `ValorDestaque` com 0, com milhares e negativo (comparar com `formatarCent`, não com texto fixo).
 
-### P3 · Painel [ ]
-**Ficheiros:** `painel_page.dart` e `graficos_painel.dart` (em `lib/features/painel/`), `lib/features/estatisticas/grafico_meses.dart`, `lib/core/tema.dart`. Testes: `test/painel_page_test.dart`, `test/graficos_painel_test.dart`, `test/graficos_test.dart`, `test/tema_test.dart`.
+### P3 · Painel [x] (portão confirmado a 2026-12-27)
+**Ficheiros:** `lib/core/valor_destaque.dart` e `lib/core/medir_texto.dart` (ver o relatório), `painel_page.dart` e `graficos_painel.dart` (em `lib/features/painel/`), `lib/features/estatisticas/grafico_meses.dart`, `lib/core/tema.dart`. Testes: `test/painel_page_test.dart`, `test/graficos_painel_test.dart`, `test/graficos_test.dart`, `test/tema_test.dart`.
 
 **Tarefas:**
 1. `HeroiPainel`: o total em `ValorDestaque`.

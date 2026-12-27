@@ -185,6 +185,35 @@ void main() {
       );
     });
 
+    testWidgets('o mês atual tem outra cor e o nome a negrito', (t) async {
+      await _mostrar(
+        t,
+        GraficoMeses(meses: tres, mesAtual: DateTime(2026, 10)),
+      );
+      final esquema = construirTema(
+        Brightness.light,
+        fontesGoogle: false,
+      ).colorScheme;
+      final cores = [
+        for (final b in t.widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byType(FractionallySizedBox),
+            matching: find.byType(DecoratedBox),
+          ),
+        ))
+          (b.decoration as BoxDecoration).gradient,
+      ];
+      expect(cores, [
+        gradienteBarra(esquema.primary),
+        gradienteBarra(esquema.secondary),
+        gradienteBarra(esquema.secondary),
+      ]);
+      FontWeight? peso(String mes) =>
+          t.widget<Text>(find.text(mes)).style?.fontWeight;
+      expect(peso('outubro 2026'), FontWeight.bold);
+      expect(peso('agosto 2026'), isNull);
+    });
+
     testWidgets('mais de 12 meses: mostra 12 e o botão alterna', (t) async {
       // 14 meses seguidos: janeiro de 2025 a fevereiro de 2026.
       final catorze = [
@@ -242,6 +271,16 @@ void main() {
       await t.pumpAndSettle();
 
       expect(t.takeException(), isNull);
+      // Todos os valores por baixo do nome, para as linhas ficarem iguais.
+      for (final (mes, cent) in [
+        ('outubro 2026', 12345),
+        ('agosto 2026', 1000),
+      ]) {
+        expect(
+          t.getTopLeft(find.text(formatarCent(cent))).dy,
+          greaterThanOrEqualTo(t.getBottomLeft(find.text(mes)).dy),
+        );
+      }
       final valor = t.widget<Text>(find.text(formatarCent(12345)));
       expect(valor.maxLines, isNull);
       expect(valor.overflow, isNull);

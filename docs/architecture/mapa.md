@@ -4,8 +4,8 @@
 
 ## `lib/core/`
 - `tema.dart`: paleta azul (decisão 0011): `ColorScheme` claro e escuro e o `ThemeExtension` `CoresCabaz` (gradiente do cabeçalho, verde de "dentro do limite", parte vazia das barras, fundo e texto dos filtros do cabeçalho; e, desde a decisão 0016, fundo dos ecrãs, sombra dos cartões, divisor suave, verde do anel, brancos sobre o azul e os raios; `CoresCabaz.of(context)`); `Cores` tem também as cores das cadeias e das categorias; `estiloBotaoSobreGradiente` (☰ e sol/lua, 36 px à vista e 48 de toque).
-- `medir_texto.dart`: `medirTexto` e `larguraMaiorPalavra`, com a letra e o espaço do texto do aparelho; decidem se um texto cabe ao lado de outro (barra, títulos, Histórico).
-- `valor_destaque.dart`: `ValorDestaque`, euros grandes e cêntimos a metade, um só nó para o leitor de ecrã.
+- `medir_texto.dart`: `medirTexto`, `larguraMaiorPalavra` e `larguraMaior`, com a letra e o espaço do texto do aparelho; decidem se um texto cabe ao lado de outro (barra, títulos, Histórico, Painel); `NomeEValores` põe os valores ao lado ou por baixo do nome.
+- `valor_destaque.dart`: `ValorDestaque`, euros grandes e cêntimos a metade, um só `Text` (o texto simples é o valor inteiro) e um só nó para o leitor de ecrã.
 - `desbloqueio.dart`: `Desbloqueio` (`disponivel`, `pedir`) com o `local_auth` (biometria ou PIN do telemóvel, só Android; Fase 8); `semDesbloqueio` traduz os códigos de erro; `desbloqueioProvider` substitui-se nos testes.
 
 ## `lib/domain/`: modelos e regras puras

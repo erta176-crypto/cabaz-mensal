@@ -139,7 +139,7 @@ void main() {
       // Legenda arredondada ao euro; o leitor de ecrã lê o valor exato.
       expect(find.text(formatarEuros(12345)), findsOneWidget);
       expect(
-        find.bySemanticsLabel('Lidl: ${formatarCent(12345)}'),
+        find.bySemanticsLabel('Lidl: ${formatarCent(12345)}, 100 %'),
         findsOneWidget,
       );
       expect(t.getSize(find.byType(DonutLojas)).height, greaterThan(91));
@@ -187,6 +187,37 @@ void main() {
       expect(tocada, 'Mercadona');
     });
 
+    for (final (valores, textos) in [
+      ([5000, 5000], ['50 %', '50 %']),
+      // Somam 99 e 101.
+      ([1000, 1000, 1000], ['33 %', '33 %', '33 %']),
+      ([335, 335, 330], ['34 %', '34 %', '33 %']),
+      ([99999, 1], ['100 %', '<1 %']),
+      ([1000, 0], ['100 %', '0 %']),
+      ([0, 0], ['0 %', '0 %']),
+    ]) {
+      testWidgets('percentagens de $valores: $textos', (t) async {
+        await _mostrar(
+          t,
+          DonutLojas(
+            itens: [for (final (i, v) in valores.indexed) _item('Loja $i', v)],
+          ),
+        );
+        for (final (i, v) in valores.indexed) {
+          expect(
+            find.bySemanticsLabel('Loja $i: ${formatarCent(v)}, ${textos[i]}'),
+            findsOneWidget,
+          );
+        }
+        for (final texto in textos.toSet()) {
+          expect(
+            find.text(texto),
+            findsNWidgets(textos.where((x) => x == texto).length),
+          );
+        }
+      });
+    }
+
     testWidgets('letra ×2 a 360 px: legenda por baixo, sem transbordos', (
       t,
     ) async {
@@ -202,6 +233,11 @@ void main() {
       expect(
         t.getTopLeft(find.text('Lidl')).dy,
         greaterThan(t.getBottomLeft(find.text('2')).dy),
+      );
+      // Os valores passam para baixo do nome em todas as linhas.
+      expect(
+        t.getTopLeft(find.text('<1 %')).dy,
+        greaterThanOrEqualTo(t.getBottomLeft(find.text('Lidl')).dy),
       );
     });
   });

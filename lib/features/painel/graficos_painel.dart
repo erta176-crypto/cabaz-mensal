@@ -3,7 +3,9 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../core/formatos.dart';
+import '../../core/medir_texto.dart';
 import '../../core/tema.dart';
+import '../../core/valor_destaque.dart';
 import '../../domain/orcamento.dart';
 import '../estatisticas/cores.dart';
 
@@ -39,14 +41,11 @@ class HeroiPainel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(rotulo, style: tema.textTheme.bodyMedium?.merge(branco)),
-              Text(
-                formatarCent(totalCent),
-                style: tema.textTheme.headlineLarge
+              ValorDestaque(
+                cent: totalCent,
+                estilo: tema.textTheme.headlineLarge
                     ?.merge(branco)
-                    .copyWith(
-                      fontWeight: FontWeight.bold,
-                      fontFeatures: _tabular,
-                    ),
+                    .copyWith(fontWeight: FontWeight.bold),
               ),
               if (o != null)
                 Text(
@@ -122,17 +121,25 @@ typedef ItemPainel = ({
   VoidCallback? aoTocar,
 });
 
-/// Linha com o rótulo e o valor lidos juntos pelo leitor de ecrã e 48 px de
-/// toque quando é um botão.
+/// Parte de [cent] em [totalCent], arredondada à unidade: a soma das partes
+/// pode dar 99 ou 101. Um valor pequeno nunca aparece como "0 %".
+String percentagemDe(int cent, int totalCent) {
+  final pct = totalCent <= 0 ? 0 : (cent * 100 / totalCent).round();
+  return cent > 0 && pct == 0 ? '<1 %' : '$pct %';
+}
+
+/// Linha com o rótulo e o valor (e o [detalhe]) lidos juntos pelo leitor de
+/// ecrã e 48 px de toque quando é um botão.
 class _LinhaTocavel extends StatelessWidget {
-  const _LinhaTocavel({required this.item, required this.child});
+  const _LinhaTocavel({required this.item, this.detalhe, required this.child});
 
   final ItemPainel item;
+  final String? detalhe;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '${item.rotulo}: ${formatarCent(item.cent)}',
+    label: ['${item.rotulo}: ${formatarCent(item.cent)}', ?detalhe].join(', '),
     button: item.aoTocar != null,
     onTap: item.aoTocar,
     excludeSemantics: true,
@@ -151,7 +158,7 @@ class _LinhaTocavel extends StatelessWidget {
 }
 
 /// "Por loja": anel com uma fatia por loja, nº de lojas ao centro e a
-/// legenda ao lado (por baixo, se não couber).
+/// legenda, com o valor e a percentagem, ao lado (por baixo, se não couber).
 class DonutLojas extends StatelessWidget {
   const DonutLojas({super.key, required this.itens});
 
@@ -201,12 +208,45 @@ class DonutLojas extends StatelessWidget {
         ),
       ),
     );
-    final legenda = Column(
+    final total = itens.fold(0, (soma, i) => soma + i.cent);
+    final estiloPct = tema.textTheme.bodyMedium!.copyWith(
+      color: tema.colorScheme.onSurfaceVariant,
+      fontFeatures: _tabular,
+    );
+    final estiloValor = tema.textTheme.bodyMedium!.copyWith(
+      fontWeight: FontWeight.w600,
+      fontFeatures: _tabular,
+    );
+    // Todas com a largura da maior, para os valores ficarem alinhados.
+    final larguraPct = larguraMaior(
+      context,
+      itens.map((i) => percentagemDe(i.cent, total)),
+      estiloPct,
+    );
+    // Se um nome não couber ao lado dos valores, passam todos para baixo.
+    final minimo =
+        10 +
+        8 +
+        larguraMaior(
+          context,
+          itens.map((i) => i.rotulo),
+          tema.textTheme.bodyMedium!,
+        ) +
+        8 +
+        larguraMaior(
+          context,
+          itens.map((i) => formatarEuros(i.cent)),
+          estiloValor,
+        ) +
+        8 +
+        larguraPct;
+    Widget legenda({required bool porBaixo}) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final i in itens)
           _LinhaTocavel(
             item: i,
+            detalhe: percentagemDe(i.cent, total),
             child: Row(
               children: [
                 Container(
@@ -218,13 +258,26 @@ class DonutLojas extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Expanded(child: Text(i.rotulo)),
-                const SizedBox(width: 8),
-                Text(
-                  formatarEuros(i.cent),
-                  style: tema.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: _tabular,
+                Expanded(
+                  child: NomeEValores(
+                    porBaixo: porBaixo,
+                    nome: Text(i.rotulo),
+                    valores: Wrap(
+                      spacing: 8,
+                      children: [
+                        Text(formatarEuros(i.cent), style: estiloValor),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minWidth: porBaixo ? 0 : larguraPct,
+                          ),
+                          child: Text(
+                            percentagemDe(i.cent, total),
+                            textAlign: TextAlign.end,
+                            style: estiloPct,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -235,13 +288,17 @@ class DonutLojas extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         final escala = MediaQuery.textScalerOf(context);
-        final aoLado = c.maxWidth >= tamanho + 16 + escala.scale(160);
+        final aoLado = c.maxWidth >= tamanho + 16 + escala.scale(200);
         return aoLado
             ? Row(
                 children: [
                   anel,
                   const SizedBox(width: 16),
-                  Expanded(child: legenda),
+                  Expanded(
+                    child: legenda(
+                      porBaixo: c.maxWidth - tamanho - 16 < minimo,
+                    ),
+                  ),
                 ],
               )
             : Column(
@@ -249,7 +306,7 @@ class DonutLojas extends StatelessWidget {
                 children: [
                   Center(child: anel),
                   const SizedBox(height: 12),
-                  legenda,
+                  legenda(porBaixo: c.maxWidth < minimo),
                 ],
               );
       },

@@ -295,6 +295,56 @@ void main() {
     expect(repo.filtros.last, (periodo: Periodo.esteAno, lojaId: null));
   });
 
+  group('contextoPeriodo', () {
+    final dezembro = DateTime(2026, 12, 23);
+    final janeiro = DateTime(2027, 1, 15);
+    final primeiro = DateTime(2025, 7);
+    for (final (periodo, hoje, texto) in [
+      (Periodo.esteMes, dezembro, 'Em dezembro'),
+      (Periodo.esteMes, janeiro, 'Em janeiro'),
+      (Periodo.ultimos3Meses, dezembro, 'De outubro a dezembro'),
+      (Periodo.ultimos3Meses, janeiro, 'De novembro de 2026 a janeiro de 2027'),
+      (Periodo.ultimos12Meses, dezembro, 'De janeiro a dezembro'),
+      (
+        Periodo.ultimos12Meses,
+        janeiro,
+        'De fevereiro de 2026 a janeiro de 2027',
+      ),
+      (Periodo.esteAno, dezembro, 'Em 2026'),
+      (Periodo.esteAno, janeiro, 'Em 2027'),
+      (Periodo.tudo, dezembro, 'Desde julho de 2025'),
+      (Periodo.tudo, janeiro, 'Desde julho de 2025'),
+    ]) {
+      test('${periodo.rotulo}, ${hoje.month}/${hoje.year}: $texto', () {
+        expect(contextoPeriodo(periodo, hoje, primeiro), texto);
+      });
+    }
+  });
+
+  testWidgets('títulos em dois níveis: o período muda com o filtro e o nome '
+      'é um cabeçalho', (t) async {
+    final hoje = DateTime.now();
+    await abrir(t, _EstatisticasFalsas(() async => ResultadoPainel(_dados())));
+    final mes = contextoPeriodo(Periodo.esteMes, hoje, null);
+    // Por loja, Por categoria e Artigos com mais gasto.
+    expect(find.text(mes), findsNWidgets(3));
+    expect(
+      t.getBottomLeft(find.text(mes).first).dy,
+      lessThanOrEqualTo(t.getTopLeft(find.text('Por loja')).dy),
+    );
+    expect(
+      t.getSemantics(find.text('Por loja')).flagsCollection.isHeader,
+      isTrue,
+    );
+
+    await t.tap(find.text('Este mês'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Este ano').last);
+    await t.pumpAndSettle();
+    expect(find.text('Em ${hoje.year}'), findsAtLeastNWidgets(3));
+    expect(find.text(mes), findsNothing);
+  });
+
   testWidgets('sem compras mostra a mensagem', (t) async {
     await abrir(
       t,

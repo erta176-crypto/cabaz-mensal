@@ -259,7 +259,7 @@ void main() {
       await _verTudo(t, () {
         for (final e in _noMenu(find.byType(Text)).evaluate()) {
           final w = e.widget as Text;
-          vistos.add(w.data!);
+          vistos.add(w.data ?? w.textSpan!.toPlainText());
           expect(w.maxLines, isNull, reason: w.data);
           expect(w.overflow, isNull, reason: w.data);
           expect(
@@ -270,6 +270,9 @@ void main() {
         }
       });
       expect(vistos, containsAll([for (final d in destinos) d.rotulo]));
+      if (tamanho.width < larguraEcraLargo) {
+        expect(vistos, contains(formatarCent(10000)));
+      }
       expect(vistos, contains('Tudo enviado'));
       expect(t.takeException(), isNull);
     });

@@ -20,6 +20,26 @@ import 'previsao_fecho.dart';
 
 final _hora = DateFormat('HH:mm', 'pt_PT');
 final _nomeMes = DateFormat('MMMM', 'pt_PT');
+final _mesDeAno = DateFormat("MMMM 'de' y", 'pt_PT');
+
+/// Período por extenso, por cima do título de cada secção: "Em dezembro",
+/// "De outubro a dezembro". O ano só aparece quando o intervalo apanha dois.
+String contextoPeriodo(Periodo p, DateTime hoje, DateTime? primeiroMes) {
+  switch (p) {
+    case Periodo.esteMes:
+      return 'Em ${_nomeMes.format(hoje)}';
+    case Periodo.ultimos3Meses || Periodo.ultimos12Meses:
+      final de = intervaloDe(p, hoje).de;
+      final formato = de.year == hoje.year ? _nomeMes : _mesDeAno;
+      return 'De ${formato.format(de)} a ${formato.format(hoje)}';
+    case Periodo.esteAno:
+      return 'Em ${hoje.year}';
+    case Periodo.tudo:
+      return primeiroMes == null
+          ? p.rotulo
+          : 'Desde ${_mesDeAno.format(primeiroMes)}';
+  }
+}
 
 /// Painel: totais do período e da loja escolhidos, calculados no servidor.
 class PainelPage extends ConsumerStatefulWidget {
@@ -292,11 +312,18 @@ class _PainelPageState extends ConsumerState<PainelPage> {
     required bool daCache,
   }) {
     final esquema = Theme.of(context).colorScheme;
-    final intervalo = intervaloDe(_periodo, DateTime.now());
+    final hoje = DateTime.now();
+    final intervalo = intervaloDe(_periodo, hoje);
     final de = _periodo == Periodo.tudo && d.porMes.isNotEmpty
         ? d.porMes.first.mes
         : intervalo.de;
     final meses = mesesCompletos(d.porMes, de, intervalo.ate);
+
+    final contexto = contextoPeriodo(
+      _periodo,
+      hoje,
+      d.porMes.isEmpty ? null : d.porMes.first.mes,
+    );
 
     final porId = {for (final l in lojas) l.id: l};
     final categorias = {
@@ -323,6 +350,7 @@ class _PainelPageState extends ConsumerState<PainelPage> {
 
     final brilho = Theme.of(context).brightness;
     final porLoja = _seccao(
+      contexto,
       'Por loja',
       DonutLojas(
         itens: [
@@ -342,6 +370,7 @@ class _PainelPageState extends ConsumerState<PainelPage> {
       ),
     );
     final porCategoria = _seccao(
+      contexto,
       'Por categoria',
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -397,7 +426,11 @@ class _PainelPageState extends ConsumerState<PainelPage> {
     );
     return [
       if (meses.length > 1)
-        _seccao('Gasto por mês', GraficoMeses(meses: meses)),
+        _seccao(
+          contexto,
+          'Gasto por mês',
+          GraficoMeses(meses: meses, mesAtual: DateTime(hoje.year, hoje.month)),
+        ),
       if (_lojaId == null)
         // Lado a lado só se houver espaço (não basta o ecrã ser largo: o
         // menu fixo também ocupa largura).
@@ -421,6 +454,7 @@ class _PainelPageState extends ConsumerState<PainelPage> {
       else
         porCategoria,
       _seccao(
+        contexto,
         'Artigos com mais gasto',
         Column(
           children: [
@@ -445,17 +479,35 @@ class _PainelPageState extends ConsumerState<PainelPage> {
     ];
   }
 
-  Widget _seccao(String titulo, Widget conteudo) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(titulo, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 12),
-          conteudo,
-        ],
+  /// Cartão com o título em dois níveis: o período, pequeno, e o nome.
+  Widget _seccao(String contexto, String titulo, Widget conteudo) {
+    final tema = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              contexto,
+              style: tema.textTheme.bodySmall?.copyWith(
+                color: tema.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            Semantics(
+              header: true,
+              child: Text(
+                titulo,
+                style: tema.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            conteudo,
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

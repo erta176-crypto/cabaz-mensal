@@ -32,3 +32,40 @@ double larguraMaiorPalavra(
     .split(' ')
     .map((p) => medirTexto(context, p, estilo).width)
     .fold(0, max);
+
+/// Largura do mais comprido de [textos], cada um numa só linha.
+double larguraMaior(
+  BuildContext context,
+  Iterable<String> textos,
+  TextStyle estilo,
+) => textos.map((t) => medirTexto(context, t, estilo).width).fold(0, max);
+
+/// Nome à esquerda e valores à direita ou, com [porBaixo], os valores por
+/// baixo do nome: com letra grande, o nome não parte a meio de uma palavra.
+class NomeEValores extends StatelessWidget {
+  const NomeEValores({
+    super.key,
+    required this.porBaixo,
+    required this.nome,
+    required this.valores,
+  });
+
+  final bool porBaixo;
+  final Widget nome;
+  final Widget valores;
+
+  @override
+  Widget build(BuildContext context) => porBaixo
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [nome, valores],
+        )
+      : Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: nome),
+            const SizedBox(width: 8),
+            valores,
+          ],
+        );
+}

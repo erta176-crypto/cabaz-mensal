@@ -448,3 +448,9 @@ ThemeData construirTema(Brightness brilho, {bool fontesGoogle = true}) {
     dialogTheme: DialogThemeData(backgroundColor: superficieCartao),
   );
 }
+
+/// Gradiente do preenchimento de uma barra: de [cor] até [cor] com 10 % de
+/// branco. Mais claro do que isto, a ponta deixava de ter 3:1 contra a pista.
+LinearGradient gradienteBarra(Color cor) => LinearGradient(
+  colors: [cor, Color.alphaBlend(Colors.white.withValues(alpha: 0.1), cor)],
+);

@@ -19,8 +19,8 @@ void main() {
           ),
         ),
       );
+      expect(find.text(formatarCent(cent)), findsOneWidget);
       final textos = t.widgetList<Text>(find.byType(Text)).toList();
-      expect(textos.map((x) => x.data).join(), formatarCent(cent));
       expect(textos.first.style!.fontSize, 32);
       expect(textos.last.data, startsWith(','));
       expect(textos.last.style!.fontSize, 16);
@@ -43,11 +43,29 @@ void main() {
         ),
       ),
     );
-    final textos = find.byType(Text);
-    expect(
-      t.getTopLeft(textos.last).dy,
-      greaterThanOrEqualTo(t.getBottomLeft(textos.first).dy),
-    );
+    // Uma linha para os euros e outra para os cêntimos.
+    final centimos = t.getRect(find.text(',45\u00A0€'));
+    final valor = t.getRect(find.text(formatarCent(12345)));
+    expect(centimos.left, valor.left);
+    expect(centimos.top, greaterThanOrEqualTo(valor.top + 40));
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('letra ×2: os cêntimos crescem o mesmo que os euros', (t) async {
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await t.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ValorDestaque(
+            cent: 12345,
+            estilo: TextStyle(fontSize: 32, letterSpacing: 0),
+          ),
+        ),
+      ),
+    );
+    // Na letra dos testes, cada carácter tem a largura do tamanho da letra:
+    // 5 caracteres a 16 px, a dobrar.
+    expect(t.getRect(find.text(',45\u00A0€')).width, closeTo(160, 0.01));
   });
 }

@@ -121,7 +121,13 @@ void main() {
     });
 
     test('barras sobre a pista ≥ 3:1 (${brilho.name})', () {
-      for (final cor in [c.ok, e.tertiary, e.error]) {
+      for (final cor in [
+        c.ok,
+        e.tertiary,
+        e.error,
+        ...gradienteBarra(e.primary).colors,
+        ...gradienteBarra(e.secondary).colors,
+      ]) {
         expect(_contraste(cor, c.pista), greaterThanOrEqualTo(3));
       }
     });
