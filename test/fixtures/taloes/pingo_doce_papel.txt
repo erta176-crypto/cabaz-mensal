@@ -27,4 +27,4 @@ Resumo IVA
 Taxa Valor s/IVA Valor IVA Valor c/IVA
 C 6% 6,71 0,40 7,11
 Fatura Simplificada FS 0000000000000/000001
-12 Via 0rigina Data de emissão:31/10/2026
+12 Via 0rigina Data de emissão:03/11/2026

@@ -5,7 +5,7 @@
 -- Substituir '<USER_ID>' (na consulta a e na c) pelo id do utilizador na app
 -- (o mesmo que auth.uid() devolve). Nunca guardar o id real no repositório.
 --
--- A compra da Lista de 23/10/2026 (Lidl, 3,38 €) tem de estar eliminada no
+-- A compra da Lista de 23/10/2026 (Lidl, 4,15 €) tem de estar eliminada no
 -- Histórico antes de correr isto; senão a Banana dá 1,966 kg e a contagem dá 42.
 
 -- ---------------------------------------------------------------------------

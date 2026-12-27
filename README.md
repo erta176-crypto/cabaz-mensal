@@ -68,7 +68,7 @@ flutter run --dart-define-from-file=env/local.json
 
 1. Põe o ficheiro em `dados-privados/cabaz-seed.json`. Esta pasta está no `.gitignore` e nunca vai para o GitHub nem para o APK ou o build web.
 2. Na app, abre **Importar e exportar** no menu lateral e escolhe o ficheiro.
-3. O resumo deve mostrar **138 compras, 693 artigos, 3 lojas e 4 652,26 €**, com ✓ em todas as lojas.
+3. O resumo deve mostrar as compras, os artigos, as lojas e o total do ficheiro (por exemplo, **120 compras, 450 artigos, 3 lojas e 2 345,67 €**), com ✓ em todas as lojas.
 
 A importação é tudo-ou-nada: é feita numa única transação no servidor (função `importar_seed`). Se a conta já tiver dados, a app pergunta se os queres substituir. Nada é duplicado.
 

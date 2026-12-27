@@ -13,7 +13,7 @@ void main() {
     });
 
     test('total do histórico', () {
-      expect(eurosParaCent(4652.26), 465226);
+      expect(eurosParaCent(2345.67), 234567);
     });
 
     test('somar cêntimos, nunca doubles', () {
@@ -62,7 +62,7 @@ void main() {
 
   test('formatação em euros pt-PT', () {
     expect(formatarCent(129), '1,29 €');
-    expect(formatarCent(465226), matches(RegExp(r'^4\s?652,26\s€$')));
+    expect(formatarCent(234567), matches(RegExp(r'^2\s?345,67\s€$')));
     expect(centParaCampo(129), '1,29');
     expect(centParaCampo(5), '0,05');
   });

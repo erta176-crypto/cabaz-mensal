@@ -124,7 +124,7 @@ void main() {
         existentes: [
           CompraExistente(
             lojaId: 'lidl',
-            data: DateTime(2026, 10, 4),
+            data: DateTime(2026, 10, 13),
             local: null,
             totalCent: 1477,
           ),
@@ -152,7 +152,7 @@ void main() {
       final r = analisar([
         ('lec.pdf', _f('leclerc')),
         ('x.pdf', 'CONTINENTE\nTOTAL 1,00'),
-        ('y.pdf', _f('lidl').replaceFirst('Data de Venda: 2026-10-04', '')),
+        ('y.pdf', _f('lidl').replaceFirst('Data de Venda: 2026-10-13', '')),
       ]);
       expect(r.taloes, isEmpty);
       expect(r.naoReconhecidos.map((n) => n.ficheiro), [
@@ -242,7 +242,7 @@ void main() {
       expect(a.talao.numero, isNull);
       final b = (
         ficheiro: 'b',
-        talao: a.talao.copyWith(data: DateTime(2026, 10, 5)),
+        talao: a.talao.copyWith(data: DateTime(2026, 10, 14)),
       );
       // Datas diferentes: não são repetidos.
       expect(reanalisar([a, b]).taloes.map((t) => t.estado), [
@@ -257,7 +257,7 @@ void main() {
       ]);
       final existente = CompraExistente(
         lojaId: 'lidl',
-        data: DateTime(2026, 10, 5),
+        data: DateTime(2026, 10, 14),
         local: null,
         totalCent: 1477,
       );
@@ -310,7 +310,7 @@ void main() {
       final compra = lote.compras.single;
       expect(compra['loja_id'], 'lidl');
       expect(compra['local'], 'Lidl Vila Ficticia');
-      expect(compra['data'], '2026-10-04');
+      expect(compra['data'], '2026-10-13');
       expect(compra['total_cent'], 1477);
       expect(compra['poupanca_cent'], 78 + 1 + 50);
       expect(compra['ficheiro'], 'lidl.pdf');

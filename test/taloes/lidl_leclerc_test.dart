@@ -17,7 +17,7 @@ void main() {
     test('cabeçalho', () {
       expect(t.loja, 'Lidl');
       expect(t.local, 'Lidl Vila Ficticia');
-      expect(t.data, DateTime(2026, 10, 4));
+      expect(t.data, DateTime(2026, 10, 13));
       expect(t.numero, 'FS 000000000/000001');
     });
 
@@ -70,7 +70,7 @@ void main() {
     test('cabeçalho com letras espaçadas, data e número', () {
       expect(t.loja, 'E.Leclerc');
       expect(t.local, 'E.Leclerc Ficticia'); // letras espaçadas: só uma palavra
-      expect(t.data, DateTime(2026, 10, 24));
+      expect(t.data, DateTime(2026, 10, 27));
       expect(t.numero, '00000000000000001MP01V00');
     });
 
@@ -104,8 +104,8 @@ void main() {
 H I P E R M E R C A D O
 F I C T I C I A
 I N V E N T A D A S . A .
-Caixa 001-0001 2026-11-07 18:02
-07/11/26 0 01AI0 01K00
+Caixa 001-0001 2026-11-10 18:02
+10/11/26 0 01AI0 01K00
 00000000000000001AI001K00
 C/IVA  IVA
 CAFE SOLUVEL 100G                   3.79 1
@@ -120,7 +120,7 @@ Com o cartão E.LECLERC
     )!;
 
     test('data, local, linhas e total', () {
-      expect(t.data, DateTime(2026, 11, 7));
+      expect(t.data, DateTime(2026, 11, 10));
       expect(t.local, 'E.Leclerc Ficticia');
       expect(t.numero, '00000000000000001AI001K00');
       expect(t.linhas.map((l) => l.texto), [
@@ -145,7 +145,7 @@ Com o cartão E.LECLERC
     test('loja pelo cabeçalho estragado; ano da linha dd/mm/aa', () {
       expect(t.loja, 'E.Leclerc');
       expect(t.local, isNull); // a localidade vem estragada
-      expect(t.data, DateTime(2026, 10, 24));
+      expect(t.data, DateTime(2026, 10, 27));
       expect(t.numero, isNull);
     });
 

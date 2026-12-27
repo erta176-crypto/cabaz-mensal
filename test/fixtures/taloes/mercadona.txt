@@ -15,5 +15,5 @@ Taxa Valor s/IVA Valor IVA Valor c/IVA
 B 6% 3,96 0,24 4,20
 D 23% 3,04 0,70 3,74
 Terminal Pagamento Automático: 00000000
-26-10-04 18:56:36 Per000 Tr000 Msg000
+26-10-13 17:20:45 Per000 Tr000 Msg000
 COMPRA 7,94€

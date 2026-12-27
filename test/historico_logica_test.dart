@@ -15,23 +15,23 @@ void main() {
   group('localSemLoja', () {
     test('tira o nome da loja do início, sem maiúsculas nem acentos', () {
       expect(
-        localSemLoja('Pingo Doce Entroncamento Lameira', 'Pingo Doce'),
-        'Entroncamento Lameira',
+        localSemLoja('Pingo Doce Monteficticio Colinas', 'Pingo Doce'),
+        'Monteficticio Colinas',
       );
       expect(
-        localSemLoja('PINGO DOCE - Torres Novas', 'Pingo Doce'),
-        'Torres Novas',
+        localSemLoja('PINGO DOCE - Vila Inventada', 'Pingo Doce'),
+        'Vila Inventada',
       );
-      expect(localSemLoja('Intermarche Tomar', 'Intermarché'), 'Tomar');
-      expect(localSemLoja('E.Leclerc Abrantes', 'E.Leclerc'), 'Abrantes');
-      expect(localSemLoja('E. Leclerc Abrantes', 'E.Leclerc'), 'Abrantes');
+      expect(localSemLoja('Intermarche Serra', 'Intermarché'), 'Serra');
+      expect(localSemLoja('E.Leclerc Aldeficta', 'E.Leclerc'), 'Aldeficta');
+      expect(localSemLoja('E. Leclerc Aldeficta', 'E.Leclerc'), 'Aldeficta');
     });
 
     test('sem o nome da loja à frente fica igual', () {
-      expect(localSemLoja('Entroncamento', 'Pingo Doce'), 'Entroncamento');
+      expect(localSemLoja('Monteficticio', 'Pingo Doce'), 'Monteficticio');
       expect(
-        localSemLoja('Pingo Entroncamento', 'Pingo Doce'),
-        'Pingo Entroncamento',
+        localSemLoja('Pingo Monteficticio', 'Pingo Doce'),
+        'Pingo Monteficticio',
       );
       expect(localSemLoja('Lidlândia', 'Lidl'), 'Lidlândia');
     });

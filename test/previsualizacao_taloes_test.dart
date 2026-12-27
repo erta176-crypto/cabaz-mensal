@@ -237,7 +237,7 @@ void main() {
         CompraExistente(
           id: 'c1',
           lojaId: 'lidl',
-          data: DateTime(2026, 10, 3),
+          data: DateTime(2026, 10, 12),
           local: null,
           totalCent: 1500,
           origem: 'lista',
@@ -246,7 +246,7 @@ void main() {
     ).taloes;
     final texto =
         'Substitui a compra da Lista de '
-        '${formatarData(DateTime(2026, 10, 3))} (${formatarCent(1500)})';
+        '${formatarData(DateTime(2026, 10, 12))} (${formatarCent(1500)})';
     final pedidos = <(String, bool)>[];
     await abrir(t, taloes: taloes, aoSubstituir: (f, v) => pedidos.add((f, v)));
     expect(find.text(texto), findsOneWidget);

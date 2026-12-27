@@ -15,9 +15,9 @@
 - Os aliases não se perdem: ficam na fila e na base local (`docs/planning/fase-9.md`, 0.1). O que falha é o reenvio automático.
 
 ### 0.2 Talão do E.Leclerc "Talão sem data"
-- Importar o PDF "E.Leclerc - Talão do 07.11.2026.pdf" deu "0 talões · 1 não reconhecido: Talão sem data".
+- Importar o PDF "E.Leclerc - Talão do 10.11.2026.pdf" deu "0 talões · 1 não reconhecido: Talão sem data".
 - Confirmado no código: `lerLeclerc` (`lib/import/taloes/leclerc.dart:48` e `:54`) lança "Talão sem data" quando não encontra a linha da caixa ou, depois dela, o ano nas duas linhas seguintes. Este talão é mais recente do que os usados para escrever o leitor (a decisão da Fase 5 diz que foi feito com poucos exemplos).
-- Causa confirmada (2026-11-19, PDFs de 07.11 e 11.11): o texto do pdfrx traz espaços NBSP (U+00A0) e colunas alinhadas com vários espaços; as expressões do leitor esperam um espaço normal, por isso a linha "Caixa … AAAA-MM-DD HH:MM" não era reconhecida. O de 11.11 também não tem a coluna do IVA nem secções (o leitor já aceita).
+- Causa confirmada (2026-11-19, PDFs de 10.11 e 12.11): o texto do pdfrx traz espaços NBSP (U+00A0) e colunas alinhadas com vários espaços; as expressões do leitor esperam um espaço normal, por isso a linha "Caixa … AAAA-MM-DD HH:MM" não era reconhecida. O de 11.11 também não tem a coluna do IVA nem secções (o leitor já aceita).
 
 ## 1. Decisões
 | # | Decisão |
@@ -58,6 +58,6 @@
 - Há 4 commits locais por enviar (plano e ícone da Fase 10, 9b, assinatura). O `git push` só depois de o utilizador confirmar o portão.
 
 ## Portão [x] (2026-11-24)
-- Confirmado no telemóvel (APK release local, `adb install -r`): "Tentar agora" enviou o alias e o banner desapareceu; o PDF do E.Leclerc de 07.11.2026 importa. Testes: 484 passam, 1 saltado; análise sem avisos.
+- Confirmado no telemóvel (APK release local, `adb install -r`): "Tentar agora" enviou o alias e o banner desapareceu; o PDF do E.Leclerc de 10.11.2026 importa. Testes: 484 passam, 1 saltado; análise sem avisos.
 - `dart format --set-exit-if-changed lib test`, `flutter analyze` sem avisos e `flutter test --reporter compact`, todos verdes.
-- No telemóvel (`adb install -r`): o banner "1 alteração com erro" desaparece com "Tentar agora" e o alias fica enviado; o talão do E.Leclerc de 07.11.2026 importa.
+- No telemóvel (`adb install -r`): o banner "1 alteração com erro" desaparece com "Tentar agora" e o alias fica enviado; o talão do E.Leclerc de 10.11.2026 importa.

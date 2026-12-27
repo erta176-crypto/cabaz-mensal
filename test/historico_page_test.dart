@@ -407,10 +407,10 @@ void main() {
         'l1',
         DateTime(2026, 10, 22),
         4560,
-        local: 'Continente Entroncamento Lameira',
+        local: 'Continente Monteficticio Colinas',
         poupanca: 400,
       ),
-      _compra('p2', 'l2', DateTime(2026, 10, 5), 1500, local: 'Tomar'),
+      _compra('p2', 'l2', DateTime(2026, 10, 5), 1500, local: 'Serra'),
     ];
 
     testWidgets('loja no título sem a repetir no local; poupança só > 0', (
@@ -418,11 +418,11 @@ void main() {
     ) async {
       await abrir(t, _EstatisticasFalsas(() async => compras));
       expect(find.text('Continente'), findsOneWidget);
-      expect(find.textContaining('Continente Entroncamento'), findsNothing);
+      expect(find.textContaining('Continente Monteficticio'), findsNothing);
       expect(
         find.text(
           '${DateFormat('d MMM', 'pt_PT').format(DateTime(2026, 10, 22))} · '
-          'Entroncamento Lameira · 3 art.',
+          'Monteficticio Colinas · 3 art.',
         ),
         findsOneWidget,
       );
@@ -444,7 +444,7 @@ void main() {
       );
       expect(t.takeException(), isNull);
       final titulo = find.text('Continente');
-      final subtitulo = find.textContaining('Entroncamento Lameira');
+      final subtitulo = find.textContaining('Monteficticio Colinas');
       final linha = t.getSize(titulo).height;
       final total = t.getBottomLeft(subtitulo).dy - t.getTopLeft(titulo).dy;
       // O subtítulo tem letra mais pequena: 3 linhas do título é o limite.

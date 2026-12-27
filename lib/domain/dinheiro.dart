@@ -5,7 +5,7 @@
 /// convertidos de imediato; nunca se somam doubles.
 library;
 
-/// Converte euros (ex.: 4652.26) em cêntimos (465226).
+/// Converte euros (ex.: 2345.67) em cêntimos (234567).
 int eurosParaCent(num euros) => (euros * 100).round();
 
 /// Converte quilos (ex.: 0.794) em gramas (794).

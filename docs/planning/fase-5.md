@@ -26,7 +26,7 @@ Executar tarefa a tarefa (T1 → T8). O que não está aqui não se faz: vai par
   - `poupanca_cent` = soma dos descontos;
   - `texto_original` = texto do talão sem a letra do IVA e com acentos ("BRÓCOLOS KG");
   - nome do artigo criado = o mesmo texto com só a 1.ª letra maiúscula ("Brócolos kg");
-  - `local` = "<Loja> <localidade>" ("Lidl Tomar", "Pingo Doce Entroncamento Lameira", "E.Leclerc Entroncamento");
+  - `local` = "<Loja> <localidade>" ("Lidl Serra", "Pingo Doce Monteficticio Colinas", "E.Leclerc Monteficticio");
   - peso em `peso_g`, quantidade inteira em `quantidade`;
   - `origem = 'importacao'`.
 - **Talões reais** em `dados-privados/talões/` (fora do git; têm NIF e cartões): Pingo Doce 24, Lidl 66 (com cópias repetidas "… (1).pdf"), E.Leclerc 1 (PDF); Mercadona 1 (fotografia → Fase 6). **Nunca entram no repositório**; os testes usam talões fictícios.
@@ -174,7 +174,7 @@ Testes (um caso por regra):
 
 ## T3 · Leitores do Lidl e do E.Leclerc e reconhecimento da loja [x]
 
-> **Feito a 2026-10-27.** Talões reais: **Pingo Doce 24/24, Lidl 66/66, E.Leclerc 1/1 batem.** Limitação do E.Leclerc: o cabeçalho tem as letras espaçadas e perdem-se os espaços entre palavras, por isso só uma localidade de uma palavra fica certa (a real, "Entroncamento", fica).
+> **Feito a 2026-10-27.** Talões reais: **Pingo Doce 24/24, Lidl 66/66, E.Leclerc 1/1 batem.** Limitação do E.Leclerc: o cabeçalho tem as letras espaçadas e perdem-se os espaços entre palavras, por isso só uma localidade de uma palavra fica certa (a do talão real fica).
 - `lib/import/taloes/lidl.dart` (`lerLidl`) e `leclerc.dart` (`lerLeclerc`), com as regras da secção 0.3.
 - `lib/import/taloes/ler_talao.dart`: `TalaoLido? lerTalao(String texto)` → tenta os três; null se nenhum reconhece.
 - Testes com fixtures fictícias, uma por forma da tabela da secção 0.3:

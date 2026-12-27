@@ -32,7 +32,7 @@ const _cat = [
 Catalogo _catalogo() =>
     Catalogo(lojas: _cat, categorias: const [], artigos: const []);
 
-/// O talão do Lidl dos exemplos: 04/10/2026, 14,77 €. Com outra [data] é
+/// O talão do Lidl dos exemplos: 13/10/2026, 14,77 €. Com outra [data] é
 /// outro talão (outro número).
 TalaoDoFicheiro _lidl(String ficheiro, {DateTime? data}) {
   final lido = lerTaloes([(ficheiro: ficheiro, texto: _f('lidl'))]).lidos;
@@ -75,7 +75,7 @@ CompraNova _compraNova({bool espera = false}) => CompraNova(
   id: 'c1',
   lojaId: 'lidl',
   local: null,
-  data: DateTime(2026, 10, 4),
+  data: DateTime(2026, 10, 13),
   linhas: const [],
   esperaTalao: espera,
 );
@@ -107,7 +107,7 @@ void main() {
       final mapa = <String, dynamic>{
         'id': 'c',
         'loja_id': 'l',
-        'data': '2026-10-04',
+        'data': '2026-10-13',
         'local': null,
         'total_cent': 1,
         'poupanca_cent': 0,
@@ -137,7 +137,7 @@ void main() {
         {
           'id': 'c1',
           'loja_id': 'lidl',
-          'data': '2026-10-04',
+          'data': '2026-10-13',
           'local': null,
           'total_cent': 300,
           'origem': 'lista',
@@ -153,7 +153,7 @@ void main() {
 
   group('compra da Lista que o talão substitui', () {
     test('mesmo dia e ± 1 dia', () {
-      for (final dia in [3, 4, 5]) {
+      for (final dia in [12, 13, 14]) {
         final t = _analisar([_lidl('a')], [_daLista('c', dia)]).single;
         expect(t.substitui?.id, 'c', reason: 'dia $dia');
         expect(t.estado, EstadoTalao.novo);
@@ -162,13 +162,13 @@ void main() {
 
     test('a 2 dias ou noutra loja não é candidata', () {
       expect(
-        _analisar([_lidl('a')], [_daLista('c', 6)]).single.substitui,
+        _analisar([_lidl('a')], [_daLista('c', 15)]).single.substitui,
         isNull,
       );
       expect(
         _analisar(
           [_lidl('a')],
-          [_daLista('c', 4, loja: 'pd')],
+          [_daLista('c', 13, loja: 'pd')],
         ).single.substitui,
         isNull,
       );
@@ -178,7 +178,7 @@ void main() {
       final importada = CompraExistente(
         id: 'i',
         lojaId: 'lidl',
-        data: DateTime(2026, 10, 4),
+        data: DateTime(2026, 10, 13),
         local: null,
         totalCent: 1,
       );
@@ -189,14 +189,20 @@ void main() {
       expect(
         _analisar(
           [_lidl('a')],
-          [_daLista('vespera', 3, cent: 1477), _daLista('dia', 4, cent: 9000)],
+          [
+            _daLista('vespera', 12, cent: 1477),
+            _daLista('dia', 13, cent: 9000),
+          ],
         ).single.substitui?.id,
         'dia',
       );
       expect(
         _analisar(
           [_lidl('a')],
-          [_daLista('longe', 4, cent: 9000), _daLista('perto', 4, cent: 1480)],
+          [
+            _daLista('longe', 13, cent: 9000),
+            _daLista('perto', 13, cent: 1480),
+          ],
         ).single.substitui?.id,
         'perto',
       );
@@ -205,20 +211,20 @@ void main() {
     test('dois talões e uma compra: fica o do mesmo dia, venha em que ordem '
         'vier', () {
       final r = _analisar(
-        [_lidl('vespera', data: DateTime(2026, 10, 3)), _lidl('dia')],
-        [_daLista('c', 4)],
+        [_lidl('vespera', data: DateTime(2026, 10, 12)), _lidl('dia')],
+        [_daLista('c', 13)],
       );
       expect(r.map((t) => t.substitui?.id), [null, 'c']);
     });
 
     test('total igual numa compra da Lista já não dá "Já importado"', () {
-      final t = _analisar([_lidl('a')], [_daLista('c', 4, cent: 1477)]).single;
+      final t = _analisar([_lidl('a')], [_daLista('c', 13, cent: 1477)]).single;
       expect(t.estado, EstadoTalao.novo);
       expect(t.substitui?.id, 'c');
     });
 
     test('o lote leva o id; com a caixa desmarcada não substitui', () {
-      final t = _analisar([_lidl('a')], [_daLista('c', 4)]);
+      final t = _analisar([_lidl('a')], [_daLista('c', 13)]);
       expect(
         loteDosTaloes(t, const {}, _catalogo()).lote.toJson()['substitui'],
         ['c'],
@@ -237,7 +243,7 @@ void main() {
     test('um talão que não entra não substitui', () {
       final r = _analisar(
         [_lidl('a'), _lidl('b')],
-        [_daLista('c1', 4), _daLista('c2', 4)],
+        [_daLista('c1', 13), _daLista('c2', 13)],
       );
       expect(r[1].estado, EstadoTalao.repetidoNoLote);
       expect(r[1].substitui, isNull);
@@ -285,7 +291,7 @@ void main() {
       Map<String, dynamic> compra(String id, bool espera) => {
         'id': id,
         'loja_id': 'lidl',
-        'data': '2026-10-04',
+        'data': '2026-10-13',
         'total_cent': 100,
         'poupanca_cent': 0,
         'espera_talao': espera,

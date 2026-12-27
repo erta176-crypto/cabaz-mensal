@@ -18,7 +18,7 @@ void main() {
   test('lê artigos, quantidades, preço unitário e data', () {
     final t = lerMercadona(texto)!;
     expect(t.loja, 'Mercadona');
-    expect(t.data, DateTime(2026, 10, 4));
+    expect(t.data, DateTime(2026, 10, 13));
     expect(t.numero, isNull);
     expect(
       [for (final l in t.linhas) l.texto],
@@ -70,13 +70,13 @@ void main() {
 
   test('sem data ou sem total lança FormatException', () {
     expect(
-      () => lerMercadona(texto.replaceAll(RegExp(r'26-10-04 .*\n'), '')),
+      () => lerMercadona(texto.replaceAll(RegExp(r'26-10-13 .*\n'), '')),
       throwsFormatException,
     );
     expect(
       () => lerMercadona(
         '${texto.substring(0, texto.indexOf('TOTAL'))}'
-        '26-10-04 18:56:36 Per000\n',
+        '26-10-13 17:20:45 Per000\n',
       ),
       throwsFormatException,
     );
@@ -86,7 +86,7 @@ void main() {
     'fatura simplificada em PDF: data, artigos de várias páginas e total',
     () {
       final t = lerMercadona(_fixture('mercadona_pdf'))!;
-      expect(t.data, DateTime(2026, 11, 22));
+      expect(t.data, DateTime(2026, 11, 24));
       expect(
         [for (final l in t.linhas) l.texto],
         ['AGUA COM GAS', 'IOGURTE NATURAL', 'CAFE MOIDO'],

@@ -21,7 +21,7 @@
   |---|---|---|
   | `importacao` | ativas | 162 |
   | `importacao` | eliminada | 1 |
-  | `lista` | conta, de 23/10 (Lidl, 2 artigos, 3,38 €) | 1 |
+  | `lista` | conta, de 23/10 (Lidl, 2 artigos, 4,15 €) | 1 |
   | `lista` | à espera do talão, já substituída (eliminada) | 1 |
 
   Nenhuma compra ativa está à espera do talão.
@@ -66,7 +66,7 @@
 | Amendoins torrados sem sal | un | 2 | 0,75 | 1 |
 | Banana | kg | 3 | 1,641 | 1,6 kg |
 
-- **Diferença em relação ao pedido, já resolvida:** com a compra da Lista de 23/10 (Lidl, 1300 g de banana, 3,38 €), a Banana dava 1,966 kg e eram 42 artigos. O utilizador confirmou que essa compra repete o talão de 24/10 e elimina-a. **Sem ela: 41 artigos** (4 com os 4 meses) e Banana = 6564 g / 4 = 1,641 kg → 1,6 kg. Estes são os valores esperados.
+- **Diferença em relação ao pedido, já resolvida:** com a compra da Lista de 23/10 (Lidl, 1300 g de banana, 4,15 €), a Banana dava 1,966 kg e eram 42 artigos. O utilizador confirmou que essa compra repete o talão de 24/10 e elimina-a. **Sem ela: 41 artigos** (4 com os 4 meses) e Banana = 6564 g / 4 = 1,641 kg → 1,6 kg. Estes são os valores esperados.
 
 ## 1. Decisões (do pedido; registar em `docs/decisions/0019-sugestao-lista.md` no bloco A)
 | # | Decisão |
@@ -133,7 +133,7 @@ Nunca `flutter test` no telemóvel, nunca `apply_migration` e nunca `git push`.
 
 **Impacto (ficheiro partilhado `supabase/migrations/`):** função nova; não altera tabelas nem as RPCs existentes.
 
-- **Pré-requisito 0 (o utilizador):** eliminar no Histórico a compra da Lista de 23/10/2026 (Lidl, 3,38 €), com "⋮ → Eliminar talão". O revisor confirma no servidor que tem `apagado_em` preenchido antes da paragem do bloco A.
+- **Pré-requisito 0 (o utilizador):** eliminar no Histórico a compra da Lista de 23/10/2026 (Lidl, 4,15 €), com "⋮ → Eliminar talão". O revisor confirma no servidor que tem `apagado_em` preenchido antes da paragem do bloco A.
 
 - [x] T1. Migração com esta função. Usar este SQL como base; o executor só pode corrigir erros de sintaxe e tem de dizer porquê.
   ```sql

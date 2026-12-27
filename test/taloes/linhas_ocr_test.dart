@@ -103,9 +103,9 @@ void main() {
 
     test('não mexe em datas, horas nem moradas', () {
       const texto =
-          'Data de Venda: 2024-09-22\n'
-          '2024-09-22 11:25:27 Per063\n'
-          '26-06-04 18:56:36\n'
+          'Data de Venda: 2024-09-25\n'
+          '2024-09-25 09:41:08 Per000\n'
+          '26-06-09 17:20:45\n'
           'Rua Inventada 18, Vila Ficticia';
       expect(normalizarOcr(texto), texto);
     });

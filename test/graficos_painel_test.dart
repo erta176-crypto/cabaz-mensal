@@ -224,7 +224,7 @@ void main() {
       await _mostrar(
         t,
         DonutLojas(
-          itens: [_item('Pingo Doce Entroncamento', 400000), _item('Lidl', 1)],
+          itens: [_item('Pingo Doce Monteficticio', 400000), _item('Lidl', 1)],
         ),
         largura: 360,
         letra: 2,

@@ -8,6 +8,7 @@
 // real: o URL usado é sempre o do Supabase local (127.0.0.1:54321).
 // No CI não corre (não há seed nem Docker).
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cabaz_mensal/data/supabase/supabase_repositorios.dart';
@@ -79,15 +80,21 @@ void main() {
       final a = await _novoUtilizador(chave);
       final b = await _novoUtilizador(chave);
 
-      final seed = SeedFicheiro.lerTexto(await _seed.readAsString());
+      final texto = await _seed.readAsString();
+      final seed = SeedFicheiro.lerTexto(texto);
+      // Os números esperados vêm do próprio ficheiro: não se escrevem aqui.
+      final esperado =
+          (jsonDecode(texto) as Map<String, dynamic>)['controlo']
+              as Map<String, dynamic>;
+      final porLoja = esperado['total_por_loja_cent'] as Map<String, dynamic>;
       final dadosA = SupabaseDadosRepository(a);
       final r = await ImportadorSeed(dados: dadosA)
           .importar(seed, substituir: true);
 
-      expect(r.contagens['compras'], 138);
-      expect(r.contagens['artigos'], 693);
-      expect(r.contagens['lojas'], 3);
-      expect(r.totalCent, 465226);
+      expect(r.contagens['compras'], esperado['compras'] as int);
+      expect(r.contagens['artigos'], esperado['artigos'] as int);
+      expect(r.contagens['lojas'], porLoja.length);
+      expect(r.totalCent, esperado['total_cent'] as int);
       for (final l in r.lojas!) {
         expect(l.ok, isTrue, reason: 'total da loja ${l.slug}');
       }

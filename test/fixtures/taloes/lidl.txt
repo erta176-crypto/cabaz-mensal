@@ -3,7 +3,7 @@ R Inventada - Vila Ficticia
 NIF:000000000 C.S. 0 EUR
 ----------------------------------
 FATURA SIMPLIFICADA
-Original Data de Venda: 2026-10-04
+Original Data de Venda: 2026-10-13
 No : FS 000000000/000001
 ----------------------------------
 EUR

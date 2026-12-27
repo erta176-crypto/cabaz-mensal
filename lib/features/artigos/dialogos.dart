@@ -474,7 +474,7 @@ class _DialogoLojaState extends State<DialogoLoja> {
                   controller: _local,
                   decoration: const InputDecoration(
                     labelText: 'Local',
-                    hintText: 'ex.: Entroncamento',
+                    hintText: 'ex.: Monteficticio',
                   ),
                 ),
                 const SizedBox(height: 16),

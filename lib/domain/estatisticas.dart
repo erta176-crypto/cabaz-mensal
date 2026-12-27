@@ -359,7 +359,7 @@ class CompraResumo {
 }
 
 /// O local sem o nome da loja à frente, para não o repetir no Histórico:
-/// ("Pingo Doce Entroncamento", "Pingo Doce") → "Entroncamento". Compara
+/// ("Pingo Doce Monteficticio", "Pingo Doce") → "Monteficticio". Compara
 /// sem maiúsculas nem acentos; null se não sobra nada.
 String? localSemLoja(String? local, String loja) {
   if (local == null) return null;

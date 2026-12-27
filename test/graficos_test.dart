@@ -65,8 +65,8 @@ void main() {
     test('sem cor guardada → cor da cadeia pelo nome ou pela cadeia', () {
       expect(corDaLoja(_lojas[1], esquema), Cores.lojaLidl);
       for (final (nome, cadeia, cor) in [
-        ('Mercadona Torres Novas', null, Cores.lojaMercadona),
-        ('PINGO DOCE Entroncamento', null, Cores.lojaPingoDoce),
+        ('Mercadona Vila Inventada', null, Cores.lojaMercadona),
+        ('PINGO DOCE Monteficticio', null, Cores.lojaPingoDoce),
         ('Intermarché', null, Cores.lojaIntermarche),
         ('Loja da esquina', 'Pingo Doce', Cores.lojaPingoDoce),
       ]) {

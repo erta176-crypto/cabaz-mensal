@@ -39,7 +39,7 @@ Fontes: as migrações `20261015000000_fase0.sql` e `20261015120000_fase1a.sql`,
 | `aliases` | 688 | Texto do talão → artigo, por loja | Modelo a copiar se um dia houver vários EAN por artigo (ver 6.1) |
 | `registos_preco` | 1 745 | Preços registados pelo utilizador (`data`, `preco_cent`, `origem` talao/manual/lista) | São os "meus registos": ficam como estão e não expiram |
 | `itens_lista` | 176 | Lista do mês por loja | Sem impacto no P0 (P5 e Fase 1C) |
-| `compras` | 138 | Compras reais (total 4 652,26 €) | Sem impacto. Não expiram |
+| `compras` | 138 | Compras reais (total de exemplo: 2 345,67 €) | Sem impacto. Não expiram |
 | `linhas_compra` | 1 695 | Linhas dos talões | Sem impacto |
 | `preferencias` | 1 | Preferências em JSON e `reiniciado_em` | Pode guardar o limiar e a validade, se forem configuráveis (P5) |
 
@@ -157,7 +157,7 @@ Antes de mexer em ficheiros partilhados (`modelos.dart`, `repositorios_locais.da
 ## 6. Portão do P0
 
 1. A migração foi aplicada e o `get_advisors` não dá avisos novos.
-2. SQL: 693 artigos, todos com `ean is null`; 1 745 `registos_preco` sem alterações; 138 compras com 4 652,26 €; a view `precos_atuais` devolve `fonte = 'registado'` em todas as linhas.
+2. SQL: 693 artigos, todos com `ean is null`; 1 745 `registos_preco` sem alterações; 138 compras com o mesmo total (exemplo: 2 345,67 €); a view `precos_atuais` devolve `fonte = 'registado'` em todas as linhas.
 3. SQL: `insert` de um artigo com `ean = '123'` falha pelo `check`.
 4. No Android: criar um artigo com o EAN de um produto real. Aparece na web depois da sincronização.
 5. Um EAN com o dígito de controlo errado é recusado. Um EAN repetido é recusado.

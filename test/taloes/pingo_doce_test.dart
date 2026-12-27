@@ -158,7 +158,7 @@ void main() {
     test('reconhece o cabeçalho estragado; sem local; data', () {
       expect(p.loja, 'Pingo Doce');
       expect(p.local, isNull); // a primeira linha é o logótipo
-      expect(p.data, DateTime(2026, 10, 31));
+      expect(p.data, DateTime(2026, 11, 3));
     });
 
     test('peso com "x" minúsculo', () {

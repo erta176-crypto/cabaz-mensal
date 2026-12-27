@@ -38,7 +38,7 @@ testes da altura do cabeçalho, do ☰ com 48 px e da letra ×2.
 
 ## Ponto 2 · Lista do mês
 Captura do utilizador (telemóvel, letra grande): cabeçalho com os 3 filtros em 2
-linhas + herói ("No carrinho 0 de 51", "Estimado 127,30 €", 0,00 €, barra) ≈ 45 %
+linhas + herói ("No carrinho 0 de 51", "Estimado 118,60 €", 0,00 €, barra) ≈ 45 %
 do ecrã; rodapé (linha do orçamento em 2 linhas a vermelho + "Adicionar" e
 "Concluir compra") ≈ 25 %; vê-se só o cabeçalho de um grupo e um artigo.
 a) Ver mais lista. Junto com o ponto 1. Possibilidades a avaliar (não são a

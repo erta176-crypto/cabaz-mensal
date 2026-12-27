@@ -1,6 +1,7 @@
 // Verificação com o OCR real de dados-privados/ocr-prova/ (fora do git; tirado
 // no telemóvel na prova da Fase 7). Sem essa pasta o teste é saltado. Só
-// mostra contagens: nenhum texto de talão real sai daqui.
+// mostra contagens: nenhum texto de talão real sai daqui. A data e o local
+// esperados de cada fotografia estão em esperado.json, na mesma pasta.
 import 'dart:convert';
 import 'dart:io';
 
@@ -24,6 +25,18 @@ List<CaixaOcr> _caixas(String ficheiro) {
         angulo: (l['a'] as num?)?.toDouble() ?? 0,
       ),
   ];
+}
+
+/// O que o talão da fotografia [ficheiro] tem de dar.
+({DateTime data, String? local}) _esperado(String ficheiro) {
+  final d = jsonDecode(
+    File('${_pasta.path}/esperado.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
+  final e = d[ficheiro] as Map<String, dynamic>;
+  return (
+    data: DateTime.parse(e['data'] as String),
+    local: e['local'] as String?,
+  );
 }
 
 void main() {
@@ -76,8 +89,10 @@ void main() {
       '${t.loja}: ${t.linhas.length} linhas, '
       '${t.naoReconhecidas.length} por reconhecer, bate=${t.bate}',
     );
-    expect((t.loja, t.data), ('Intermarché', DateTime(2026, 11, 21)));
-    expect(t.local, 'Torres Novas');
+    final esperado = _esperado(foto);
+    expect(esperado.local, isNotNull);
+    expect((t.loja, t.data), ('Intermarché', esperado.data));
+    expect(t.local, esperado.local);
     expect(t.numero, isNotNull);
     expect(t.bate, isTrue);
     expect(t.naoReconhecidas, isEmpty);
@@ -90,19 +105,19 @@ void main() {
       inteira: (c) async => _caixas('$c.json'),
       emFaixas: (c) async => _caixas('faixas-$c.json'),
     );
+    const fotos = ['IMG_20261029_042727.jpg', 'IMG_20261029_042759.jpg'];
     final r = await lerFotos([
-      for (final f in ['IMG_20261029_042727.jpg', 'IMG_20261029_042759.jpg'])
-        (nome: f, caminho: f),
+      for (final f in fotos) (nome: f, caminho: f),
     ], ocr);
     expect(r.ilegiveis, isEmpty);
     final [boa, ma] = [for (final l in r.lidos) lerTalao(l.texto)!];
-    for (final t in [boa, ma]) {
+    for (final (i, t) in [boa, ma].indexed) {
       // ignore: avoid_print
       print(
         '${t.loja}: ${t.linhas.length} linhas, '
         '${t.naoReconhecidas.length} por reconhecer, bate=${t.bate}',
       );
-      expect((t.loja, t.data), ('E.Leclerc', DateTime(2026, 10, 24)));
+      expect((t.loja, t.data), ('E.Leclerc', _esperado(fotos[i]).data));
     }
     expect(boa.bate, isTrue);
     expect(boa.naoReconhecidas, isEmpty);
@@ -118,9 +133,9 @@ void main() {
       inteira: (c) async => _caixas('$c.json'),
       emFaixas: (c) async => _caixas('faixas-$c.json'),
     );
+    const fotos = ['IMG_20261031_150523.jpg', 'IMG_20261031_150546.jpg'];
     final r = await lerFotos([
-      for (final f in ['IMG_20261031_150523.jpg', 'IMG_20261031_150546.jpg'])
-        (nome: f, caminho: f),
+      for (final f in fotos) (nome: f, caminho: f),
     ], ocr);
     expect(r.ilegiveis, isEmpty);
     final [pingo, lidl] = [for (final l in r.lidos) lerTalao(l.texto)!];
@@ -132,7 +147,10 @@ void main() {
       );
       expect(t.naoReconhecidas, isEmpty);
     }
-    expect((pingo.loja, pingo.data), ('Pingo Doce', DateTime(2026, 10, 31)));
+    expect(
+      (pingo.loja, pingo.data),
+      ('Pingo Doce', _esperado(fotos.first).data),
+    );
     // Um algarismo estragado pelo OCR: corrige-se na pré-visualização.
     expect(pingo.bate, isFalse);
     expect((lidl.loja, lidl.bate), ('Lidl', true));

@@ -12,7 +12,7 @@ final _data = DateFormat('d MMM y', 'pt_PT');
 final _inteiro = NumberFormat.decimalPattern('pt_PT');
 final _kg = NumberFormat('0.000', 'pt_PT');
 
-/// 465226 → "4652,26 €" (pt-PT; o separador de milhares é um espaço fino).
+/// 234567 → "2345,67 €" (pt-PT; o separador de milhares é um espaço fino).
 String formatarCent(int cent) => _moeda.format(cent / 100);
 
 /// Arredondado ao euro, para legendas: 12350 → "124 €".

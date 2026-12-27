@@ -29,7 +29,7 @@ Origem: `notas.md` (2026-11-24: uma fotografia do Intermarché deu "Formato de t
 | D2 | Reconhecer o talão: o texto (sem acentos, minúsculas) tem "intermarch", ou tem "com total de" e "artigo(s)". Não depende do nome da empresa nem do bloco do terminal (pode não existir). O leitor fica em último lugar no `lerTalao`. |
 | D3 | Artigo: `*DESCRIÇÃO EurN,NN L` (o asterisco e "Eur" opcionais, porque o OCR pode perdê-los ou trocá-los; a forma exata confirma-se no OCR real). Linhas `ART# …` não são artigos nem contam como "por reconhecer". Linhas iguais seguidas (mesmo texto e preço) juntam-se numa linha com quantidade N, como nos outros leitores. |
 | D4 | Total: como no Mercadona (fase-7, D4). Candidatos: "COM TOTAL DE", a linha do pagamento, o `TOTAL` do recapitulativo (último valor) e `COMPRA` do terminal; fica o que bate com a soma das linhas; se nenhum bater, o "COM TOTAL DE" e o talão fica "a rever". |
-| D5 | Data: `AAAA-MM-DD` da linha da hora; se faltar, `AA-MM-DD` do terminal. Número: o do "DOCUMENTO No:" (serve para os repetidos). Local: a localidade da linha do código postal, com maiúscula só no início de cada palavra ("Torres Novas"). |
+| D5 | Data: `AAAA-MM-DD` da linha da hora; se faltar, `AA-MM-DD` do terminal. Número: o do "DOCUMENTO No:" (serve para os repetidos). Local: a localidade da linha do código postal, com maiúscula só no início de cada palavra ("Vila Inventada"). |
 | D6 | O código de barras do `ART#` não se usa nesta fase (a `LinhaTalao` não tem onde o guardar, e ligar artigos pelo EAN é outro trabalho): fica em `notas.md`. |
 | D7 | A loja "Intermarché" é criada pelo utilizador em Artigos → Lojas antes de importar (é assim que as outras foram criadas). |
 | D8 | O leitor é feito com um só talão: o que não se viu (0.1) fica a rever na pré-visualização, que já permite corrigir; os casos novos ficam em `notas.md` à espera de exemplos. |
@@ -43,7 +43,7 @@ Origem: `notas.md` (2026-11-24: uma fotografia do Intermarché deu "Formato de t
   - Repetidos seguidos, depois `ART# 0NNNNNNNNNNNNN`.
   - Total: `N Art., COM TOTAL DE EurNN,NN`; nas faixas "COM" saiu "0OM". Também `MULTIBANCO EurNN,NN`, `TOTAL a b c` no recapitulativo (num dos casos um valor com ponto) e `COMPRA NN,NNEur`.
   - Data: `H:MM:SS AAAA-MM-DD` (igual nas duas); terminal `AA-MM-DD HH:MM:SS`.
-  - Número: `DOCUMENTO No:FS …`. Local: `… NNNN-NNN TORRES NOVAS`.
+  - Número: `DOCUMENTO No:FS …`. Local: `… NNNN-NNN VILA INVENTADA`.
   - A soma dos artigos lidos bate com o total, inteira e em faixas.
 - Conclusão: a normalização atual chega (não há regra nova); o leitor aceita o "x" no lugar do asterisco e procura o total por "TOTAL DE Eur" ou pelos outros candidatos (D4).
 - Worktree temporário com a prova (D1); OCR da `IMG_20261121_102201.jpg`, inteira e em faixas; caixas em `dados-privados/ocr-prova/` (fora do git); tempos.
@@ -53,7 +53,7 @@ Origem: `notas.md` (2026-11-24: uma fotografia do Intermarché deu "Formato de t
 
 ## T2 · Leitor `lerIntermarche` [x] (2026-11-25)
 - Feito: `lib/import/taloes/intermarche.dart` (novo), em último lugar no `lerTalao`. Talão fictício `test/fixtures/taloes/intermarche_papel.txt`; 9 testes em `test/taloes/intermarche_test.dart` (falhavam antes: o leitor não existia).
-- Talão real (`fotos_reais_test.dart`, local): lê-se inteiro (sem faixas), 8 linhas (10 unidades; dois pares repetidos juntaram-se), 0 por reconhecer, bate; data, local "Torres Novas" e número certos. Os outros talões reais continuam iguais (PDF: Pingo Doce 25/25, Lidl 75/75, E.Leclerc 3/3; análise 104/104; fotografias da Fase 7 iguais).
+- Talão real (`fotos_reais_test.dart`, local): lê-se inteiro (sem faixas), 8 linhas (10 unidades; dois pares repetidos juntaram-se), 0 por reconhecer, bate; data, local "Vila Inventada" e número certos. Os outros talões reais continuam iguais (PDF: Pingo Doce 25/25, Lidl 75/75, E.Leclerc 3/3; análise 104/104; fotografias da Fase 7 iguais).
 - Primeiro os testes, com um talão fictício com a mesma estrutura (`test/fixtures/taloes/intermarche_papel.txt`, valores e artigos inventados): hoje dá `null` ("Formato de talão não reconhecido").
 - Testes: reconhecimento (D2) e que nenhum outro leitor o apanha; linhas, quantidades juntadas e `ART#` ignorado (D3); total que bate e total estragado (D4); data, número e local (D5); sem o bloco do terminal; uma linha estranha fica "por reconhecer".
 - `lib/import/taloes/intermarche.dart` (novo) e `ler_talao.dart`.

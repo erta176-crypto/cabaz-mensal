@@ -42,7 +42,7 @@ void main() {
         'id': 'r',
         'artigo_id': 'a',
         'loja_id': 'l',
-        'data': '2026-10-04',
+        'data': '2026-10-13',
         'preco_cent': 99,
         'origem': 'talao',
       });
@@ -150,8 +150,8 @@ void main() {
       final t = lerCsv(
         utf8.encode(
           'Loja;Data;Artigo;Texto do talão;Preço unitário\n'
-          'Lidl;04/10/2026;Arroz;ARROZ BASMATI XXL;2,99\n'
-          'Lidl;04/10/2026;Leite;;0,89\n',
+          'Lidl;13/10/2026;Arroz;ARROZ BASMATI XXL;2,99\n'
+          'Lidl;13/10/2026;Leite;;0,89\n',
         ),
       );
       final lote = analisarCompras(
