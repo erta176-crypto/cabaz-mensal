@@ -1,8 +1,10 @@
 import 'dart:math';
 
+import 'package:cabaz_mensal/core/medir_texto.dart';
 import 'package:cabaz_mensal/core/tema.dart';
 import 'package:cabaz_mensal/features/artigos/folha_preco_visto.dart';
 import 'package:cabaz_mensal/features/shell/barra_inferior.dart';
+import 'package:cabaz_mensal/features/shell/menu_lateral.dart';
 import 'package:cabaz_mensal/features/importar_exportar/importar_exportar_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -57,7 +59,7 @@ const destinos = <Destino>[
   ),
   Destino(
     caminho: '/artigos',
-    rotulo: 'Artigos, categorias e lojas',
+    rotulo: 'Artigos e lojas',
     rotuloCurto: 'Artigos',
     icone: Icons.inventory_2_outlined,
     iconeSelecionado: Icons.inventory_2,
@@ -88,6 +90,13 @@ const destinos = <Destino>[
     naBarraInferior: false,
   ),
 ];
+
+/// Títulos dos grupos do menu lateral, antes do primeiro destino de cada um.
+const _gruposMenu = {
+  '/painel': 'Compras',
+  '/artigos': 'Preços e artigos',
+  '/importar': 'Dados e app',
+};
 
 final destinosBarraInferior = [
   for (final d in destinos)
@@ -152,6 +161,8 @@ class AppShell extends StatefulWidget {
     required this.child,
     this.faixa,
     this.acaoMenu,
+    this.resumoMenu,
+    this.estadoMenu,
   });
 
   final String localizacao;
@@ -162,6 +173,12 @@ class AppShell extends StatefulWidget {
 
   /// Ação à direita do nome no topo do menu lateral (botão do tema).
   final Widget? acaoMenu;
+
+  /// Gasto do mês, por baixo do nome no menu (só ecrã estreito).
+  final Widget? resumoMenu;
+
+  /// Última linha do menu: estado da sincronização.
+  final Widget? estadoMenu;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -239,78 +256,88 @@ class _AppShellState extends State<AppShell> {
       context: context,
       removeTop: true,
       removeRight: largo,
+      // O cabeçalho rola com o resto: fixo, não cabia com o telemóvel deitado
+      // e letra grande.
       child: NavigationDrawer(
-        selectedIndex: atual,
-        onDestinationSelected: _ir,
-        header: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [cores.gradienteInicio, cores.gradienteFim],
-            ),
-          ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              MediaQuery.paddingOf(context).top + 8,
-              12,
-              8,
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: esquema.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(Icons.shopping_basket, color: esquema.primary),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Cabaz Mensal',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: cores.sobreGradiente,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                ?widget.acaoMenu,
-              ],
-            ),
-          ),
-        ),
         children: [
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: FilledButton.icon(
-              onPressed: _abrirAtalhos,
-              icon: const Icon(Icons.add),
-              label: const Text('Importar talão'),
-            ),
-          ),
-          for (final d in destinos) ...[
-            if (d.caminho == '/importar')
-              const Divider(indent: 28, endIndent: 28),
-            NavigationDrawerDestination(
-              icon: Icon(d.icone),
-              selectedIcon: Icon(d.iconeSelecionado),
-              // Largura fixa: o rótulo corta com "…" em vez de transbordar.
-              label: SizedBox(
-                width: 196,
-                child: Text(
-                  d.rotulo,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [cores.gradienteInicio, cores.gradienteFim],
               ),
             ),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                MediaQuery.paddingOf(context).top + 8,
+                12,
+                8,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: esquema.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          Icons.shopping_basket,
+                          color: esquema.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Cabaz Mensal',
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                color: cores.sobreGradiente,
+                                fontWeight: FontWeight.bold,
+                              ),
+                        ),
+                      ),
+                      ?widget.acaoMenu,
+                    ],
+                  ),
+                  if (!largo) ?widget.resumoMenu,
+                ],
+              ),
+            ),
+          ),
+          // No ecrã estreito, o "+" da barra já abre os atalhos.
+          if (largo)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: FilledButton.icon(
+                onPressed: _abrirAtalhos,
+                icon: const Icon(Icons.add),
+                label: const Text('Importar talão'),
+              ),
+            ),
+          for (final (i, d) in destinos.indexed) ...[
+            if (d.caminho == '/importar')
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Divider(indent: 28, endIndent: 28),
+              ),
+            if (_gruposMenu[d.caminho] case final titulo?) TituloMenu(titulo),
+            ItemMenu(
+              icone: i == atual ? d.iconeSelecionado : d.icone,
+              rotulo: d.rotulo,
+              ativo: i == atual,
+              aoTocar: () => _ir(i),
+            ),
           ],
+          const SizedBox(height: 8),
+          ?widget.estadoMenu,
+          const SizedBox(height: 8),
         ],
       ),
     );
@@ -670,6 +697,15 @@ class CabecalhoPagina extends StatelessWidget {
     final cores = CoresCabaz.of(context);
     final tema = Theme.of(context);
     final temBotoes = abrirMenu != null || acoes.isNotEmpty;
+    final estiloTitulo = tema.textTheme.titleLarge!.copyWith(
+      color: cores.sobreGradiente,
+      fontWeight: FontWeight.bold,
+    );
+    // Sem reticências: com letra grande parte por palavras.
+    final textoTitulo = Semantics(
+      header: true,
+      child: Text(titulo, style: estiloTitulo),
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -708,41 +744,61 @@ class CabecalhoPagina extends StatelessWidget {
                         foregroundColor: cores.sobreGradiente,
                       ),
                     ),
-                    child: Row(
-                      children: [
-                        if (abrirMenu != null)
-                          IconButton(
-                            icon: const Icon(Icons.menu),
-                            tooltip: 'Menu',
-                            onPressed: abrirMenu,
-                            style: estiloBotaoSobreGradiente(cores),
-                          ),
-                        if (irPainel != null) ...[
-                          const SizedBox(width: 8),
-                          IconButton(
-                            icon: Icon(destinos.first.icone),
-                            tooltip: destinos.first.rotulo,
-                            onPressed: irPainel,
-                            style: estiloBotaoSobreGradiente(cores),
-                          ),
-                        ],
-                        if (abrirMenu != null || irPainel != null)
-                          const SizedBox(width: 12),
-                        // Sem reticências: com letra grande parte por palavras.
-                        Expanded(
-                          child: Semantics(
-                            header: true,
-                            child: Text(
-                              titulo,
-                              style: tema.textTheme.titleLarge?.copyWith(
-                                color: cores.sobreGradiente,
-                                fontWeight: FontWeight.bold,
+                    child: LayoutBuilder(
+                      builder: (context, c) {
+                        // Cada botão ocupa 48 px de toque.
+                        final livre =
+                            c.maxWidth -
+                            (abrirMenu != null ? 48 : 0) -
+                            (irPainel != null ? 8 + 48 : 0) -
+                            (abrirMenu != null || irPainel != null ? 12 : 0) -
+                            48 * acoes.length;
+                        // Se nem a palavra mais comprida couber ao lado dos
+                        // botões, o título passa para uma linha só dele, em
+                        // vez de partir a meio da palavra.
+                        final aoLado =
+                            !temBotoes ||
+                            larguraMaiorPalavra(
+                                  context,
+                                  titulo,
+                                  estiloTitulo,
+                                ) <=
+                                livre;
+                        final linha = Row(
+                          children: [
+                            if (abrirMenu != null)
+                              IconButton(
+                                icon: const Icon(Icons.menu),
+                                tooltip: 'Menu',
+                                onPressed: abrirMenu,
+                                style: estiloBotaoSobreGradiente(cores),
                               ),
+                            if (irPainel != null) ...[
+                              const SizedBox(width: 8),
+                              IconButton(
+                                icon: Icon(destinos.first.icone),
+                                tooltip: destinos.first.rotulo,
+                                onPressed: irPainel,
+                                style: estiloBotaoSobreGradiente(cores),
+                              ),
+                            ],
+                            if (abrirMenu != null || irPainel != null)
+                              const SizedBox(width: 12),
+                            Expanded(
+                              child: aoLado
+                                  ? textoTitulo
+                                  : const SizedBox.shrink(),
                             ),
-                          ),
-                        ),
-                        ...acoes,
-                      ],
+                            ...acoes,
+                          ],
+                        );
+                        return aoLado
+                            ? linha
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [linha, textoTitulo],
+                              );
+                      },
                     ),
                   ),
                 ),

@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:cabaz_mensal/core/medir_texto.dart';
 import 'package:cabaz_mensal/core/tema.dart';
 import 'package:cabaz_mensal/features/shell/entalhe_barra.dart';
 import 'package:cabaz_mensal/features/shell/shell.dart';
@@ -34,21 +35,9 @@ class BarraInferior extends StatelessWidget {
     var largura = 0.0;
     var altura = 0.0;
     for (final d in destinosBarraInferior) {
-      final medida = TextPainter(
-        text: TextSpan(
-          text: d.rotuloCurto,
-          style: estilo.copyWith(
-            height: MediaQuery.maybeLineHeightScaleFactorOverrideOf(context),
-            letterSpacing: MediaQuery.maybeLetterSpacingOverrideOf(context),
-            wordSpacing: MediaQuery.maybeWordSpacingOverrideOf(context),
-          ),
-        ),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-      )..layout();
+      final medida = medirTexto(context, d.rotuloCurto, estilo);
       largura = max(largura, medida.width);
       altura = max(altura, medida.height);
-      medida.dispose();
     }
     return Size(largura, altura);
   }

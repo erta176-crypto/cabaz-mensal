@@ -4,6 +4,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/providers.dart';
 import '../../data/repositorios.dart';
 
+/// Texto e ícone do estado da sincronização, para a faixa e para o menu.
+(String, IconData) textoSync(EstadoSync estado) => switch (estado) {
+  EstadoSync(comErro: > 0) => (
+    '${estado.comErro} '
+        '${estado.comErro == 1 ? 'alteração' : 'alterações'} com erro',
+    Icons.error_outline,
+  ),
+  EstadoSync(online: false) => (
+    estado.pendentes == 0
+        ? 'Sem rede'
+        : 'Sem rede · ${estado.pendentes} '
+              '${estado.pendentes == 1 ? 'alteração' : 'alterações'} '
+              'por enviar',
+    Icons.cloud_off,
+  ),
+  EstadoSync(pendentes: > 0) => ('A sincronizar…', Icons.cloud_sync_outlined),
+  _ => ('Tudo enviado', Icons.cloud_done_outlined),
+};
+
 /// Indicador discreto no topo: "Sem rede · N alterações por enviar",
 /// "A sincronizar…" ou "N alterações com erro". Não aparece nada quando está
 /// tudo enviado. Também arranca o sincronizador e sincroniza quando a app
@@ -39,35 +58,24 @@ class _FaixaSyncState extends ConsumerState<FaixaSync> {
     final estado = ref.watch(estadoSyncProvider).value ?? const EstadoSync();
     final cores = Theme.of(context).colorScheme;
 
-    final (String texto, IconData icone, Color fundo, Color frente)? f =
-        switch (estado) {
-          EstadoSync(comErro: > 0) => (
-            '${estado.comErro} '
-                '${estado.comErro == 1 ? 'alteração' : 'alterações'} com erro',
-            Icons.error_outline,
-            cores.errorContainer,
-            cores.onErrorContainer,
-          ),
-          EstadoSync(online: false) => (
-            estado.pendentes == 0
-                ? 'Sem rede'
-                : 'Sem rede · ${estado.pendentes} '
-                      '${estado.pendentes == 1 ? 'alteração' : 'alterações'} '
-                      'por enviar',
-            Icons.cloud_off,
-            cores.secondaryContainer,
-            cores.onSecondaryContainer,
-          ),
-          EstadoSync(pendentes: > 0) => (
-            'A sincronizar…',
-            Icons.cloud_sync_outlined,
-            cores.surfaceContainerHigh,
-            cores.onSurfaceVariant,
-          ),
-          _ => null,
-        };
-    if (f == null) return const SizedBox.shrink();
-    final (texto, icone, fundo, frente) = f;
+    final (Color fundo, Color frente)? par = switch (estado) {
+      EstadoSync(comErro: > 0) => (
+        cores.errorContainer,
+        cores.onErrorContainer,
+      ),
+      EstadoSync(online: false) => (
+        cores.secondaryContainer,
+        cores.onSecondaryContainer,
+      ),
+      EstadoSync(pendentes: > 0) => (
+        cores.surfaceContainerHigh,
+        cores.onSurfaceVariant,
+      ),
+      _ => null,
+    };
+    if (par == null) return const SizedBox.shrink();
+    final (fundo, frente) = par;
+    final (texto, icone) = textoSync(estado);
 
     return Material(
       color: fundo,

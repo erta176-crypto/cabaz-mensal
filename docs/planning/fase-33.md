@@ -151,8 +151,8 @@ Verificados no código do Flutter 3.47.5 e num protótipo fora do repositório.
 
 **Testes:** a 360 px, com letra a 100 % e 200 %: rodapé da Lista acima do "+", último item de Painel, Histórico e Artigos acima do "+" depois de rolar até ao fim, "Nova categoria" sem tocar no "+", "Gravar compra" acima do "+". Com cada folha aberta, o "+" não é tocável (`hitTestable`), e recuar (`tester.binding.handlePopRoute()`) fecha só a folha, no mesmo separador (D19); vale também para a folha do "+". Com o teclado aberto, o rodapé da Lista volta à margem de 12 px. No ecrã largo, as margens são as de hoje. O teste "360×760 com letra 1,3" da Lista tem de passar **sem mudar os limites**; se falhar, PARAR.
 
-### P2C · Menu lateral [ ]
-**Ficheiros:** novo `lib/features/shell/menu_lateral.dart` (`ItemMenu`, título de grupo, `EstadoMenu`); novo `lib/features/shell/resumo_menu.dart`; novo `lib/core/valor_destaque.dart`; `shell.dart`; `faixa_sync.dart`; `lib/core/router.dart`. Testes: novo `test/menu_lateral_test.dart`, novo `test/valor_destaque_test.dart`, `test/shell_test.dart`.
+### P2C · Menu lateral e letra grande [x] (portão confirmado a 2026-12-27)
+**Ficheiros:** novo `lib/features/shell/menu_lateral.dart` (`ItemMenu`, título de grupo, `EstadoMenu`); novo `lib/features/shell/resumo_menu.dart`; novo `lib/core/valor_destaque.dart`; `shell.dart`; `faixa_sync.dart`; `lib/core/router.dart`. Para as tarefas 7 e 8: novo `lib/core/medir_texto.dart`, `barra_inferior.dart` (usa a mesma medida) e `historico_page.dart`. Testes: novo `test/menu_lateral_test.dart`, novo `test/valor_destaque_test.dart`, `test/shell_test.dart`.
 
 **Tarefas:**
 1. `ValorDestaque({required int cent, required TextStyle? estilo})` (D12), algarismos tabulares e um só nó com o valor completo.

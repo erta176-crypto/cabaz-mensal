@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cabaz_mensal/core/formatos.dart';
 import 'package:cabaz_mensal/core/tema.dart';
 import 'package:cabaz_mensal/data/providers.dart';
@@ -11,9 +13,13 @@ import 'package:cabaz_mensal/features/historico/historico_page.dart';
 import 'package:cabaz_mensal/features/shell/shell.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+
+import 'palavras.dart';
 
 const _lojas = [
   Loja(id: 'l1', slug: 'continente', nome: 'Continente', cor: '#eb6834'),
@@ -444,6 +450,69 @@ void main() {
       // O subtítulo tem letra mais pequena: 3 linhas do título é o limite.
       expect(total, lessThanOrEqualTo(linha * 3 + 1));
     });
+
+    // Com o tipo de letra da app: na letra de teste cada carácter tem a
+    // largura do tamanho.
+    Future<void> abrirComLetra(WidgetTester t, double letra) async {
+      final fonte = File('assets/fonts/InstrumentSans.ttf').readAsBytesSync();
+      await t.runAsync(
+        (FontLoader(
+          'Roboto',
+        )..addFont(Future.value(ByteData.sublistView(fonte)))).load,
+      );
+      await abrir(
+        t,
+        _EstatisticasFalsas(
+          () async => [
+            _compra(
+              'p1',
+              'l1',
+              DateTime(2026, 10, 22),
+              14560,
+              local: 'Continente Vilarinhodascaldas Colinas',
+              poupanca: 400,
+            ),
+            _compra('p2', 'l2', DateTime(2026, 10, 5), 1500, local: 'Serra'),
+          ],
+        ),
+        largura: 360,
+        letra: letra,
+      );
+    }
+
+    testWidgets('letra ×2 a 360 px: loja e local inteiros, com os valores por '
+        'baixo em todas as linhas', (t) async {
+      await abrirComLetra(t, 2);
+      for (final (loja, cent) in [('Continente', 14560), ('Lidl', 1500)]) {
+        final nome = find.text(loja);
+        final p = t.renderObject<RenderParagraph>(
+          find.descendant(of: nome, matching: find.byType(RichText)),
+        );
+        expect(p.didExceedMaxLines, isFalse);
+        expect(palavrasPartidas(t, nome), isEmpty);
+        // O total do mês pode ser igual: conta o da linha, o último.
+        final valor = find.text(formatarCent(cent)).last;
+        expect(t.getTopLeft(valor).dx, t.getTopLeft(nome).dx);
+        expect(t.getTopLeft(valor).dy, greaterThan(t.getBottomLeft(nome).dy));
+      }
+      final local = find.textContaining('Vilarinhodascaldas');
+      expect(palavrasPartidas(t, local), isEmpty);
+      expect(t.takeException(), isNull);
+    });
+
+    for (final letra in [1.0, 1.25, 1.3]) {
+      testWidgets('letra ×$letra a 360 px: os valores ficam ao lado do nome', (
+        t,
+      ) async {
+        await abrirComLetra(t, letra);
+        for (final (loja, cent) in [('Continente', 14560), ('Lidl', 1500)]) {
+          final nome = t.getRect(find.text(loja));
+          final valor = t.getRect(find.text(formatarCent(cent)).last);
+          expect(valor.left, greaterThan(nome.right));
+          expect(valor.top, lessThan(nome.bottom + 20));
+        }
+      });
+    }
 
     testWidgets('com Amplo a 360 px e letra 1,3: sem transbordos', (t) async {
       await abrir(

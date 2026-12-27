@@ -15,6 +15,8 @@ import '../features/importar_exportar/importar_exportar_page.dart';
 import '../features/lista/lista_page.dart';
 import '../features/painel/painel_page.dart';
 import '../features/shell/faixa_sync.dart';
+import '../features/shell/menu_lateral.dart';
+import '../features/shell/resumo_menu.dart';
 import '../features/shell/shell.dart';
 import '../features/shell/tema_controlos.dart';
 
@@ -62,6 +64,8 @@ GoRouter criarRouter(AuthRepository auth) {
           localizacao: estado.matchedLocation,
           faixa: const FaixaSync(),
           acaoMenu: const BotaoTema(),
+          resumoMenu: const ResumoMenu(),
+          estadoMenu: const EstadoMenu(),
           child: filho,
         ),
         routes: [

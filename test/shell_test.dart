@@ -2,6 +2,7 @@ import 'package:cabaz_mensal/core/tema.dart';
 import 'package:cabaz_mensal/features/shell/barra_inferior.dart';
 import 'package:cabaz_mensal/features/shell/entalhe_barra.dart';
 import 'package:cabaz_mensal/features/shell/filtro_pilula.dart';
+import 'package:cabaz_mensal/features/shell/menu_lateral.dart';
 import 'package:cabaz_mensal/features/shell/shell.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -228,7 +229,7 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationDrawerDestination), findsNWidgets(7));
+    expect(find.byType(ItemMenu), findsNWidgets(7));
 
     await tester.tap(find.text('Importar e exportar'));
     await tester.pumpAndSettle();
@@ -255,7 +256,7 @@ void main() {
     expect(find.byType(BarraInferior), findsNothing);
     expect(find.byType(NavigationRail), findsNothing);
     expect(find.byIcon(Icons.menu), findsNothing);
-    expect(find.byType(NavigationDrawerDestination), findsNWidgets(7));
+    expect(find.byType(ItemMenu), findsNWidgets(7));
 
     await tester.tap(find.text('Definições'));
     await tester.pumpAndSettle();
@@ -409,10 +410,11 @@ void main() {
       expect(find.text('pagina ${d.caminho}'), findsOneWidget);
       await tester.tap(find.byIcon(Icons.menu));
       await tester.pumpAndSettle();
-      final gaveta = tester.widget<NavigationDrawer>(
-        find.byType(NavigationDrawer),
-      );
-      expect(gaveta.selectedIndex, destinos.indexOf(d), reason: d.caminho);
+      final ativos = [
+        for (final item in tester.widgetList<ItemMenu>(find.byType(ItemMenu)))
+          if (item.ativo) item.rotulo,
+      ];
+      expect(ativos, [d.rotulo], reason: d.caminho);
     }
   });
 

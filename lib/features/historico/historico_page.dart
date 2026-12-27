@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/formatos.dart';
+import '../../core/medir_texto.dart';
 import '../../core/tema.dart';
 import '../../data/providers.dart';
 import '../../data/repositorios.dart';
@@ -237,7 +239,10 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
           ),
         ),
       ),
-      data: (c) => _lista(c, lojas, largo),
+      data: (c) => LayoutBuilder(
+        builder: (context, limites) =>
+            _lista(context, c, lojas, largo, limites.maxWidth),
+      ),
     );
 
     final selecionada = compras.value
@@ -326,7 +331,13 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
     );
   }
 
-  Widget _lista(List<CompraResumo> compras, List<Loja> lojas, bool largo) {
+  Widget _lista(
+    BuildContext context,
+    List<CompraResumo> compras,
+    List<Loja> lojas,
+    bool largo,
+    double largura,
+  ) {
     if (compras.isEmpty) {
       return Center(
         child: Padding(
@@ -344,6 +355,7 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
     final cores = CoresCabaz.of(context);
     final porId = {for (final l in lojas) l.id: l};
     final esteAno = DateTime.now().year;
+    final valoresPorBaixo = _valoresPorBaixo(context, largura, compras, porId);
 
     // Um cartão por mês: cabeçalho (mês, nº de compras e total) e as
     // compras, separadas por um divisor suave.
@@ -392,6 +404,7 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
                       g.compras[i],
                       porId[g.compras[i].lojaId],
                       largo,
+                      valoresPorBaixo: valoresPorBaixo,
                     ),
                   ),
                   const SliverToBoxAdapter(child: SizedBox(height: 4)),
@@ -448,10 +461,79 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
     );
   }
 
-  Widget _linhaCompra(CompraResumo c, Loja? loja, bool largo) {
+  /// Com letra grande, os valores passam para baixo do nome quando algum nome
+  /// de loja, ou alguma palavra do local, não cabe inteiro ao lado deles. Vale
+  /// para a lista toda, para as linhas ficarem iguais. Até 130 % nada muda.
+  bool _valoresPorBaixo(
+    BuildContext context,
+    double largura,
+    List<CompraResumo> compras,
+    Map<String, Loja> lojas,
+  ) {
+    if (MediaQuery.textScalerOf(context).scale(16) <= 16 * 1.3) return false;
+    final texto = Theme.of(context).textTheme;
+    var valores = 0.0;
+    var nomes = 0.0;
+    for (final cent in {for (final c in compras) c.totalCent}) {
+      valores = max(
+        valores,
+        medirTexto(context, formatarCent(cent), _estiloTotal(texto)).width,
+      );
+    }
+    for (final (loja, local) in {
+      for (final c in compras) (_nomeLoja(lojas[c.lojaId]), c.local),
+    }) {
+      nomes = max(nomes, medirTexto(context, loja, _estiloLoja(texto)).width);
+      if (localSemLoja(local, loja) case final l?) {
+        nomes = max(nomes, larguraMaiorPalavra(context, l, texto.bodySmall!));
+      }
+    }
+    // Margens da lista e da linha, logótipo, intervalos, "⋮" e aviso.
+    final livre =
+        largura -
+        24 -
+        12 -
+        LogoLoja.tamanho -
+        12 -
+        8 -
+        valores -
+        48 -
+        (compras.any((c) => c.rever) ? 24 : 0);
+    return nomes > livre;
+  }
+
+  String _nomeLoja(Loja? loja) => loja?.nome ?? 'Loja apagada';
+
+  TextStyle _estiloLoja(TextTheme t) =>
+      t.bodyLarge!.copyWith(fontWeight: FontWeight.w600);
+
+  TextStyle _estiloTotal(TextTheme t) => t.titleSmall!.copyWith(
+    fontWeight: FontWeight.bold,
+    fontFeatures: _tabular,
+  );
+
+  Widget _linhaCompra(
+    CompraResumo c,
+    Loja? loja,
+    bool largo, {
+    required bool valoresPorBaixo,
+  }) {
     final tema = Theme.of(context);
     final esquema = tema.colorScheme;
-    final nomeLoja = loja?.nome ?? 'Loja apagada';
+    final nomeLoja = _nomeLoja(loja);
+    final valores = [
+      Text(formatarCent(c.totalCent), style: _estiloTotal(tema.textTheme)),
+      if (c.poupancaCent > 0)
+        Text(
+          '−${formatarCent(c.poupancaCent)}',
+          semanticsLabel: 'poupou ${formatarCent(c.poupancaCent)}',
+          style: tema.textTheme.labelSmall?.copyWith(
+            color: CoresCabaz.of(context).ok,
+            fontWeight: FontWeight.w600,
+            fontFeatures: _tabular,
+          ),
+        ),
+    ];
     final local = localSemLoja(c.local, nomeLoja);
     final selecionada = largo && c.id == _selecionada;
     return Semantics(
@@ -485,11 +567,11 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
                     children: [
                       Text(
                         nomeLoja,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: tema.textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                        maxLines: valoresPorBaixo ? null : 1,
+                        overflow: valoresPorBaixo
+                            ? null
+                            : TextOverflow.ellipsis,
+                        style: _estiloLoja(tema.textTheme),
                       ),
                       Text(
                         [
@@ -497,12 +579,20 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
                           ?local,
                           '${c.nLinhas} art.',
                         ].join(' · '),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                        maxLines: valoresPorBaixo ? null : 2,
+                        overflow: valoresPorBaixo
+                            ? null
+                            : TextOverflow.ellipsis,
                         style: tema.textTheme.bodySmall?.copyWith(
                           color: esquema.onSurfaceVariant,
                         ),
                       ),
+                      if (valoresPorBaixo)
+                        Wrap(
+                          spacing: 12,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: valores,
+                        ),
                       if (c.esperaTalao) const MarcaFaltaTalao(),
                     ],
                   ),
@@ -512,30 +602,13 @@ class _HistoricoPageState extends ConsumerState<HistoricoPage> {
                     message: avisoRever,
                     child: Icon(Icons.error_outline, color: esquema.error),
                   ),
-                const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      formatarCent(c.totalCent),
-                      style: tema.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontFeatures: _tabular,
-                      ),
-                    ),
-                    if (c.poupancaCent > 0)
-                      Text(
-                        '−${formatarCent(c.poupancaCent)}',
-                        semanticsLabel:
-                            'poupou ${formatarCent(c.poupancaCent)}',
-                        style: tema.textTheme.labelSmall?.copyWith(
-                          color: CoresCabaz.of(context).ok,
-                          fontWeight: FontWeight.w600,
-                          fontFeatures: _tabular,
-                        ),
-                      ),
-                  ],
-                ),
+                if (!valoresPorBaixo) ...[
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: valores,
+                  ),
+                ],
                 MenuTalao(
                   compra: c,
                   aoEscolher: (acao) => _executar(acao, c, loja),
