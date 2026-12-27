@@ -168,7 +168,7 @@ Verificados no código do Flutter 3.47.5 e num protótipo fora do repositório.
 
 **Testes novos:** os 7 títulos a 360 px com letra a 200 % sem partir a meio de uma palavra; ordem dos grupos e destinos; resumo com e sem orçamento, ultrapassado, sem dados e com erro; os quatro estados da sincronização; a 360 e a 1000 px com letra a 200 %, nenhum nome do menu com `didExceedMaxLines` nem transbordos; 640×360 a 200 % sem transbordos; `ValorDestaque` com 0, com milhares e negativo (comparar com `formatarCent`, não com texto fixo).
 
-### P3 · Painel [x] (portão confirmado a 2026-12-27)
+### P3 · Painel [x] (portão confirmado a 2026-12-27; a primeira prova falhou nos três cartões, ver o Pré-requisito 0 da P4)
 **Ficheiros:** `lib/core/valor_destaque.dart` e `lib/core/medir_texto.dart` (ver o relatório), `painel_page.dart` e `graficos_painel.dart` (em `lib/features/painel/`), `lib/features/estatisticas/grafico_meses.dart`, `lib/core/tema.dart`. Testes: `test/painel_page_test.dart`, `test/graficos_painel_test.dart`, `test/graficos_test.dart`, `test/tema_test.dart`.
 
 **Tarefas:**
@@ -182,6 +182,12 @@ Verificados no código do Flutter 3.47.5 e num protótipo fora do repositório.
 **Testes novos:** contexto e título com "Este mês" e com "Este ano"; percentagens com 1 e 4 lojas, com soma 99 ou 101 e "<1 %"; mês atual destacado; 360 px a 200 % sem transbordos; as duas pontas do gradiente contra a pista ≥ 3:1, nos dois temas. Os testes de `test/painel/` passam **sem alterações**.
 
 ### P4 · Folha do orçamento [ ]
+**Pré-requisito 0 (feito; prova no telemóvel passou a 2026-12-27):** os cartões "Compras", "Média por compra" e "Poupança" partiam palavras e valores com letra grande.
+- **Causa confirmada:** `_kpis` comparava a largura com `escala.scale(100)`. No Android 14 ou mais recente a escala não é linear: a letra pequena quase duplica e 100 fica em 100, por isso os três ficavam sempre na mesma linha.
+- **Correção:** a largura mínima é medida (`larguraMaiorPalavra` nos rótulos, `larguraMaior` nos valores, mais as margens). Se um não couber, passam os três a um por linha.
+- **Testes:** `test/escala_android.dart` imita a escala do Android; 360 px a 100 %, 125 % e 200 %.
+- **"Por loja"** (`escala.scale(200)`): o mesmo teste passou sem alterações; o código ficou igual.
+
 **Ficheiros:** novo `folha_orcamento.dart`; `previsao_fecho.dart`, `orcamento_cartao.dart`, `graficos_painel.dart` e `painel_page.dart` (todos em `lib/features/painel/`). Testes: novo `test/painel/folha_orcamento_test.dart`, `test/graficos_painel_test.dart`.
 
 **Tarefas:**

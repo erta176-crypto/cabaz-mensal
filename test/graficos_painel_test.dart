@@ -1,16 +1,23 @@
+import 'dart:io';
+
 import 'package:cabaz_mensal/core/formatos.dart';
 import 'package:cabaz_mensal/core/tema.dart';
 import 'package:cabaz_mensal/domain/orcamento.dart';
 import 'package:cabaz_mensal/features/estatisticas/cores.dart';
 import 'package:cabaz_mensal/features/painel/graficos_painel.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'escala_android.dart';
+import 'palavras.dart';
 
 Future<void> _mostrar(
   WidgetTester t,
   Widget w, {
   double largura = 400,
   double letra = 1,
+  TextScaler? escala,
 }) async {
   t.view.physicalSize = Size(largura, 1200);
   t.view.devicePixelRatio = 1;
@@ -20,6 +27,10 @@ Future<void> _mostrar(
   await t.pumpWidget(
     MaterialApp(
       theme: construirTema(Brightness.light, fontesGoogle: false),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: escala),
+        child: child!,
+      ),
       home: Scaffold(
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -240,6 +251,48 @@ void main() {
         greaterThanOrEqualTo(t.getBottomLeft(find.text('Lidl')).dy),
       );
     });
+  });
+
+  // Com a escala do Android 14, a legenda fica ao lado do anel mesmo com letra
+  // grande, se houver espaço: 308 px é o mínimo.
+  group('DonutLojas com a escala da letra do Android 14', () {
+    for (final (largura, letra) in [
+      for (final l in [308.0, 340.0, 380.0])
+        for (final e in [1.0, 1.25, 2.0]) (l, e),
+    ]) {
+      testWidgets('$largura px e letra ×$letra: nenhuma palavra nem valor '
+          'parte', (t) async {
+        final fonte = File('assets/fonts/InstrumentSans.ttf').readAsBytesSync();
+        await t.runAsync(
+          (FontLoader(
+            'Roboto',
+          )..addFont(Future.value(ByteData.sublistView(fonte)))).load,
+        );
+        const lojas = [
+          'Intermarché',
+          'Pingo Doce',
+          'Continente',
+          'Mercadona',
+          'E.Leclerc',
+          'Lidl',
+        ];
+        await _mostrar(
+          t,
+          DonutLojas(itens: [for (final l in lojas) _item(l, 123400)]),
+          largura: largura + 32,
+          escala: EscalaAndroid(letra),
+        );
+        expect(t.takeException(), isNull);
+        expect([
+          for (final l in lojas) ...palavrasPartidas(t, find.text(l)),
+        ], isEmpty);
+        final alturas = {
+          for (final e in find.text(formatarEuros(123400)).evaluate())
+            e.size!.height,
+        };
+        expect(alturas.single, lessThan(EscalaAndroid(letra).scale(14) * 2));
+      });
+    }
   });
 
   group('LinhasCategoria', () {

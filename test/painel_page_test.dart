@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cabaz_mensal/core/formatos.dart';
 import 'package:cabaz_mensal/core/tema.dart';
 import 'package:cabaz_mensal/data/providers.dart';
@@ -8,9 +10,14 @@ import 'package:cabaz_mensal/domain/produto_online.dart';
 import 'package:cabaz_mensal/features/painel/painel_page.dart';
 import 'package:cabaz_mensal/features/shell/shell.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+
+import 'escala_android.dart';
+import 'palavras.dart';
 
 const _lojas = [
   Loja(id: 'l1', slug: 'continente', nome: 'Continente', cor: '#eb6834'),
@@ -86,8 +93,30 @@ class _EstatisticasFalsas implements EstatisticasRepository {
   Future<List<ProdutoOnline>> produtosOnline() => throw UnimplementedError();
 }
 
+/// Linhas que o texto ocupa. Um valor tem um espaço que não parte antes do "€":
+/// se não couber, parte na mesma.
+int _linhas(WidgetTester t, Finder texto) {
+  final p = t.renderObject<RenderParagraph>(
+    find.descendant(of: texto, matching: find.byType(RichText)),
+  );
+  final n = p.text.toPlainText().length;
+  return {
+    for (final c in p.getBoxesForSelection(
+      TextSelection(baseOffset: 0, extentOffset: n),
+    ))
+      c.top.round(),
+  }.length;
+}
+
 void main() {
-  setUpAll(() => initializeDateFormatting('pt_PT'));
+  setUpAll(() async {
+    await initializeDateFormatting('pt_PT');
+    // A letra da app: na de teste cada carácter tem a largura do tamanho.
+    final fonte = File('assets/fonts/InstrumentSans.ttf').readAsBytesSync();
+    await (FontLoader(
+      'Roboto',
+    )..addFont(Future.value(ByteData.sublistView(fonte)))).load();
+  });
 
   Future<void> abrir(
     WidgetTester t,
@@ -96,6 +125,7 @@ void main() {
     double menu = 0,
     bool amplo = false,
     Brightness brilho = Brightness.light,
+    TextScaler? escala,
   }) async {
     t.view.physicalSize = Size(largura, 3000);
     t.view.devicePixelRatio = 1;
@@ -129,6 +159,10 @@ void main() {
         ],
         child: MaterialApp(
           theme: construirTema(brilho, fontesGoogle: false),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: escala),
+            child: child!,
+          ),
           // [menu] simula o menu fixo do ecrã largo, ao lado da página.
           home: home,
         ),
@@ -252,6 +286,78 @@ void main() {
       t.getTopLeft(find.text('Poupança')).dy,
       greaterThan(t.getTopLeft(find.text('Compras')).dy),
     );
+  });
+
+  group('cartões com a escala da letra do Android 14', () {
+    const rotulos = ['Compras', 'Média por compra', 'Poupança'];
+    const dados = DadosPainel(
+      totalCent: 37035,
+      nCompras: 3,
+      poupancaCent: 23456,
+      porMes: [],
+      porLoja: [],
+      porCategoria: [],
+      artigos: [],
+    );
+    final valores = [
+      formatarInteiro(3),
+      formatarCent(12345), // 37035 / 3
+      formatarCent(23456),
+    ];
+
+    test('a escala de teste não é linear, como a do Android', () {
+      const escala = EscalaAndroid(2);
+      expect(escala.scale(11), 22);
+      expect(escala.scale(16), 28);
+      expect(escala.scale(100), 100);
+      expect(const EscalaAndroid(1).scale(16), 16);
+      expect(const EscalaAndroid(1.25).scale(100), closeTo(100, 0.001));
+    });
+
+    for (final (letra, numaLinha) in [
+      (1.0, true),
+      (1.25, null),
+      (2.0, false),
+    ]) {
+      testWidgets('letra ×$letra a 360 px: nenhuma palavra nem valor parte', (
+        t,
+      ) async {
+        await abrir(
+          t,
+          _EstatisticasFalsas(() async => const ResultadoPainel(dados)),
+          largura: 360,
+          escala: EscalaAndroid(letra),
+        );
+        expect(t.takeException(), isNull);
+        Finder nosCartoes(String texto) => find.descendant(
+          of: find.byWidgetPredicate(
+            (w) =>
+                w is Card &&
+                w.shape is RoundedRectangleBorder &&
+                (w.shape! as RoundedRectangleBorder).borderRadius ==
+                    BorderRadius.circular(CoresCabaz.raioKpi),
+          ),
+          matching: find.text(texto),
+        );
+        final partidos = [
+          for (final r in rotulos) ...palavrasPartidas(t, nosCartoes(r)),
+          for (final v in valores)
+            if (_linhas(t, nosCartoes(v)) > 1) v,
+        ];
+        expect(partidos, isEmpty);
+        // Os três ficam sempre iguais: numa linha ou um por linha.
+        final topos = {
+          for (final r in rotulos)
+            t
+                .getTopLeft(
+                  find.ancestor(of: nosCartoes(r), matching: find.byType(Card)),
+                )
+                .dy,
+        };
+        expect(topos.length, anyOf(1, 3));
+        if (numaLinha != null) expect(topos.length, numaLinha ? 1 : 3);
+      });
+    }
   });
 
   testWidgets('com Amplo a 360 px e letra 1,3: sem transbordos', (t) async {

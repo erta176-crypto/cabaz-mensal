@@ -1,8 +1,11 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/formatos.dart';
+import '../../core/medir_texto.dart';
 import '../../core/tema.dart';
 import '../../data/providers.dart';
 import '../../domain/estatisticas.dart';
@@ -204,6 +207,18 @@ class _PainelPageState extends ConsumerState<PainelPage> {
     final tema = Theme.of(context);
     final esquema = tema.colorScheme;
     final ok = CoresCabaz.of(context).ok;
+    const margem = 12.0;
+    final estiloValor = tema.textTheme.titleMedium!.copyWith(
+      fontWeight: FontWeight.bold,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final estiloRotulo = tema.textTheme.labelSmall!.copyWith(
+      color: esquema.onSurfaceVariant,
+    );
+    // Largura que a maior palavra dos rótulos e o maior valor pedem. Medida,
+    // porque a escala da letra do Android não é linear (a letra pequena cresce
+    // muito mais do que a grande).
+    var minimo = 0.0;
     Widget cartao(
       String rotulo,
       String valor,
@@ -211,47 +226,43 @@ class _PainelPageState extends ConsumerState<PainelPage> {
       Color fundo,
       Color cor, {
       Color? corValor,
-    }) => Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(CoresCabaz.raioKpi),
-        side: tema.brightness == Brightness.dark
-            ? const BorderSide(color: Cores.contornoCartaoEscuro)
-            : BorderSide.none,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                color: fundo,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Icon(icone, size: 14, color: cor),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              valor,
-              style: tema.textTheme.titleMedium?.copyWith(
-                color: corValor,
-                fontWeight: FontWeight.bold,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-            Text(
-              rotulo,
-              style: tema.textTheme.labelSmall?.copyWith(
-                color: esquema.onSurfaceVariant,
-              ),
-            ),
-          ],
+    }) {
+      minimo = [
+        minimo,
+        larguraMaiorPalavra(context, rotulo, estiloRotulo) + 2 * margem,
+        larguraMaior(context, [valor], estiloValor) + 2 * margem,
+      ].reduce(max);
+      return Card(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(CoresCabaz.raioKpi),
+          side: tema.brightness == Brightness.dark
+              ? const BorderSide(color: Cores.contornoCartaoEscuro)
+              : BorderSide.none,
         ),
-      ),
-    );
+        child: Padding(
+          padding: const EdgeInsets.all(margem),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: fundo,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Icon(icone, size: 14, color: cor),
+              ),
+              const SizedBox(height: 8),
+              Text(valor, style: estiloValor.copyWith(color: corValor)),
+              Text(rotulo, style: estiloRotulo),
+            ],
+          ),
+        ),
+      );
+    }
+
     final cartoes = [
       cartao(
         'Compras',
@@ -278,8 +289,7 @@ class _PainelPageState extends ConsumerState<PainelPage> {
     ];
     return LayoutBuilder(
       builder: (context, c) {
-        final escala = MediaQuery.textScalerOf(context);
-        final numaLinha = (c.maxWidth - 16) / 3 >= escala.scale(100);
+        final numaLinha = (c.maxWidth - 16) / 3 >= minimo;
         return numaLinha
             // Os três com a altura do mais alto (um rótulo pode partir).
             ? IntrinsicHeight(

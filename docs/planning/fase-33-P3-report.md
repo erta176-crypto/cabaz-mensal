@@ -1,6 +1,6 @@
 # Fase 33 · P3 · Relatório
 
-**Executor:** Claude Opus, a pedido do utilizador. **Data:** 2026-12-27. **Estado:** aprovado; portão confirmado no telemóvel a 2026-12-27.
+**Executor:** Claude Opus, a pedido do utilizador. **Data:** 2026-12-27. **Estado:** aprovado; portão confirmado no telemóvel a 2026-12-27, à segunda prova. A primeira falhou nos três cartões (ver a secção 8).
 
 ## 0. Commit base
 `fe2deef` (P2C, publicado; "Build APK" e "Deploy web" com sucesso), com a árvore limpa.
@@ -43,7 +43,7 @@ A suite correu em duas metades ao mesmo tempo: 1080 testes passaram. O teste sal
 | Testes da Fase 32 (`test/painel/`) e `painel_orcamento_test.dart` sem alterações | cumprido |
 | Lógica da previsão sem alterações | cumprido |
 
-As capturas são de testes, a 360 px, com dados fictícios. Não foi visto no Chrome. O portão no telemóvel (letra a 125 % e a 200 %, claro e escuro) confirmou o Painel.
+As capturas são de testes, a 360 px, com dados fictícios. Não foi visto no Chrome. A primeira prova no telemóvel passou, exceto nos três cartões; a segunda passou (secção 8).
 
 ## 4. Testes que mudaram
 - `graficos_painel_test.dart`: "Lidl: 123,45 €" passou a "Lidl: 123,45 €, 100 %", como previsto.
@@ -61,3 +61,17 @@ As capturas são de testes, a 360 px, com dados fictícios. Não foi visto no Ch
 
 ## 7. Visto fora do âmbito (não corrigido)
 - No Histórico a 200 %, a inicial da loja continua cortada no quadrado (em `notas.md`).
+
+## 8. Provas no telemóvel (2026-12-27)
+### Primeira prova: falhou nos três cartões
+A mensagem do commit `472eff4` diz "Portão confirmado", mas o registo adiantou-se: a prova ainda não tinha acabado.
+
+- **Falhou:** cartões "Compras", "Média por compra" e "Poupança". A 200 % partiam palavras e valores a meio. A 125 %, com 12 meses, o "€" da poupança caía para a linha de baixo.
+- **Passou:** o resto do Painel e o menu.
+- **Porque é que os testes não viram:** usavam uma escala linear, em que os cartões já passavam a um por linha. A do Android 14 ou mais recente não é linear.
+- **Correção:** Pré-requisito 0 da P4, em `fase-33.md`.
+
+### Segunda prova, com a correção: passou
+- Os três cartões ficam bem a 100 %, 125 % e 200 %, em "Este mês" e "Últimos 12 meses"; a 200 % também no tema escuro.
+- "Por loja" e o resto do Painel continuam bem.
+- O portão da P3 fica confirmado.
