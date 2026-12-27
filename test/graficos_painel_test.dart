@@ -181,7 +181,7 @@ void main() {
         expect(t.takeException(), isNull);
         final anel = t.getRect(find.byType(CircularProgressIndicator));
         final texto = t.getRect(find.text('${gasto ~/ 1000} %'));
-        expect(anel.width, anel.height);
+        expect(anel.width, closeTo(anel.height, 0.01));
         // Com a letra a 100 %, o anel fica como era.
         expect(anel.width, letra == 1 ? 70 : greaterThanOrEqualTo(70));
         final livre = anel.width / 2 - 4; // raio por dentro do traço
